@@ -6,6 +6,7 @@ import { computePaystackFee } from '@/lib/paystack/fees'
 import { formatNaira } from '@/lib/format'
 import { Field } from '@/components/dashboard/FormField'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function DepositForm() {
   const [state, formAction] = useFormState<WalletDepositState, FormData>(initiateWalletDeposit, undefined)
@@ -14,7 +15,7 @@ export function DepositForm() {
   const total = typeof amount === 'number' && amount >= 100 ? amount + fee : 0
 
   return (
-    <form action={formAction} className="space-y-4">
+    <ActionForm action={formAction} className="space-y-4">
       <Field
         name="amount"
         label="Amount to add (₦)"
@@ -36,6 +37,6 @@ export function DepositForm() {
       >
         Fund wallet
       </SubmitButton>
-    </form>
+    </ActionForm>
   )
 }

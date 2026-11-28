@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { GoogleSignInButton } from './GoogleSignInButton'
+import { ActionForm } from '@/components/ui/action-form'
 
 function Dots({ step }: { step: 1 | 2 | 3 }) {
   return (
@@ -75,10 +76,10 @@ export function SignupWizard({ refCode }: { refCode: string | null }) {
           ) : (
             <>
               <p className="mb-2">{t('signup.nothingYet')}</p>
-              <form action={resendAction}>
+              <ActionForm action={resendAction}>
                 <input type="hidden" name="email" value={email} />
                 <ResendButton />
-              </form>
+              </ActionForm>
               {resendState?.errorCode && <p className="mt-1 text-red-400">{t(`errors.${resendState.errorCode}`)}</p>}
             </>
           )}
@@ -95,7 +96,7 @@ export function SignupWizard({ refCode }: { refCode: string | null }) {
   }
 
   return (
-    <form action={formAction}>
+    <ActionForm action={formAction}>
       <Dots step={step} />
       {/* Single source of truth for the submitted username */}
       <input type="hidden" name="username" value={username} />
@@ -207,6 +208,6 @@ export function SignupWizard({ refCode }: { refCode: string | null }) {
           <div className="flex-1"><SubmitButton /></div>
         </div>
       </div>
-    </form>
+    </ActionForm>
   )
 }

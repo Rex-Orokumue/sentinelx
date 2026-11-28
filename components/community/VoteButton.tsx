@@ -3,6 +3,7 @@ import { useFormState, useFormStatus } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import { castBestPlayVote, type VoteState } from '@/lib/community/best-play-actions'
+import { ActionForm } from '@/components/ui/action-form'
 
 function VoteSubmitButton({ disabled, voteCount }: { disabled: boolean; voteCount: number }) {
   const { pending } = useFormStatus()
@@ -40,10 +41,10 @@ export function VoteButton({
   }
 
   return (
-    <form action={action} className="shrink-0">
+    <ActionForm action={action} className="shrink-0">
       <input type="hidden" name="nominationId" value={nominationId} />
       <VoteSubmitButton disabled={disabled} voteCount={voteCount} />
       {state?.error && <p className="mt-1 text-[10px] text-red-400">{state.error}</p>}
-    </form>
+    </ActionForm>
   )
 }

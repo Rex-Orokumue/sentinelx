@@ -6,6 +6,7 @@ import { placeWager, type WagerState } from '@/lib/wagers/actions'
 import { estimateWagerPayout, MIN_WAGER_STAKE, MAX_WAGER_STAKE, type WagerPools } from '@/lib/wagers/market'
 import { coinsToNaira } from '@/lib/coins/value'
 import type { MembershipTier } from '@/lib/membership/tiers'
+import { ActionForm } from '@/components/ui/action-form'
 
 function SubmitButton() {
   const { pending } = useFormStatus()
@@ -92,7 +93,7 @@ export function WagerWidget({
       ) : disabledReason ? (
         <p className="rounded-lg border border-slate-800 bg-slate-950 p-3 text-center text-xs text-slate-500">{disabledReason}</p>
       ) : (
-        <form action={formAction} className="space-y-3">
+        <ActionForm action={formAction} className="space-y-3">
           <input type="hidden" name="matchId" value={matchId} />
           <p className="text-center text-xs text-slate-500">Your balance: {coinBalance.toLocaleString()} coins</p>
           <div className="grid grid-cols-2 gap-2">
@@ -127,7 +128,7 @@ export function WagerWidget({
               ? `Your wager: ${myWager.stakeCoins.toLocaleString()} coins on ${myWager.pickPlayerId === playerAId ? playerAName : playerBName}`
               : 'Your wager: none yet'}
           </p>
-        </form>
+        </ActionForm>
       )}
     </div>
   )

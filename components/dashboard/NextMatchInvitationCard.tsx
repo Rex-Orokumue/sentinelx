@@ -3,6 +3,7 @@ import { useFormState, useFormStatus } from 'react-dom'
 import { acceptMastersInvitation, declineMastersInvitation, type InvitationResponseState } from '@/lib/seasons/player-actions'
 import { formatNaira } from '@/lib/format'
 import Link from 'next/link'
+import { ActionForm } from '@/components/ui/action-form'
 
 function AcceptButton({ label }: { label: string }) {
   const { pending } = useFormStatus()
@@ -64,21 +65,21 @@ export function NextMatchInvitationCard({
       {invitation.fee > 0 && <p className="mt-2 text-xs text-sx-gray">Wallet balance: {formatNaira(walletBalance)}</p>}
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
         {invitation.fee > 0 && walletBalance >= invitation.fee && (
-          <form action={acceptAction} className="flex-1">
+          <ActionForm action={acceptAction} className="flex-1">
             <input type="hidden" name="invitationId" value={invitation.id} />
             <input type="hidden" name="paymentMethod" value="wallet" />
             <AcceptButton label={`Pay ${formatNaira(invitation.fee)} from wallet`} />
-          </form>
+          </ActionForm>
         )}
-        <form action={acceptAction} className="flex-1">
+        <ActionForm action={acceptAction} className="flex-1">
           <input type="hidden" name="invitationId" value={invitation.id} />
           <input type="hidden" name="paymentMethod" value="paystack" />
           <AcceptButton label={invitation.fee > 0 ? 'Pay with Paystack' : 'Accept free entry'} />
-        </form>
-        {!accepted && <form action={declineAction}>
+        </ActionForm>
+        {!accepted && <ActionForm action={declineAction}>
           <input type="hidden" name="invitationId" value={invitation.id} />
           <DeclineButton />
-        </form>}
+        </ActionForm>}
       </div>
       {invitation.fee > walletBalance && <Link href="/dashboard/wallet" className="mt-2 block text-xs font-semibold text-amber-300">Add money to your wallet →</Link>}
       <Link href={`/tournaments/${invitation.slug}`} className="mt-2 block text-xs text-sx-gray underline">View tournament</Link>

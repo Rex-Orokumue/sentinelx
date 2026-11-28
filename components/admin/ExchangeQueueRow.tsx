@@ -4,6 +4,7 @@ import { approveListing, removeListingAdmin, type ActionState } from '@/lib/exch
 import { formatNaira } from '@/lib/format'
 import { CATEGORY_LABELS, type ListingCategory } from '@/lib/exchange/schema'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface PendingListing {
   id: string
@@ -38,14 +39,14 @@ export function ExchangeQueueRow({ listing }: { listing: PendingListing }) {
         </div>
       </div>
       <div className="mt-3 flex gap-2">
-        <form action={approve}>
+        <ActionForm action={approve}>
           <input type="hidden" name="id" value={listing.id} />
           <SubmitButton pendingLabel="Approving…" className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-500">Approve</SubmitButton>
-        </form>
-        <form action={remove}>
+        </ActionForm>
+        <ActionForm action={remove}>
           <input type="hidden" name="id" value={listing.id} />
           <SubmitButton pendingLabel="Removing…" className="rounded-lg bg-red-600 px-4 py-2 text-xs font-bold text-white hover:bg-red-500">Remove</SubmitButton>
-        </form>
+        </ActionForm>
       </div>
       {err && <p className="mt-2 text-xs text-red-400">{err}</p>}
     </div>

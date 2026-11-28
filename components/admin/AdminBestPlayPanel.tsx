@@ -2,6 +2,7 @@
 import { useFormState, useFormStatus } from 'react-dom'
 import { confirmBestPlayWinner, type AdminActionState } from '@/lib/community/admin-actions'
 import type { AdminNominationRow } from '@/lib/community/admin-query'
+import { ActionForm } from '@/components/ui/action-form'
 
 function ConfirmWinnerButton({ disabled }: { disabled: boolean }) {
   const { pending } = useFormStatus()
@@ -50,10 +51,10 @@ function NominationRow({ nomination: n, disabled }: { nomination: AdminNominatio
         {n.isWinner ? (
           <span className="text-xs font-bold text-emerald-400">🎯 Winner</span>
         ) : (
-          <form action={action}>
+          <ActionForm action={action}>
             <input type="hidden" name="nominationId" value={n.nominationId} />
             <ConfirmWinnerButton disabled={disabled} />
-          </form>
+          </ActionForm>
         )}
       </div>
       {state?.error && <p className="text-[11px] text-red-400">{state.error}</p>}

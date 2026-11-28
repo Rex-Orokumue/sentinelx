@@ -2,6 +2,7 @@
 import { useFormState } from 'react-dom'
 import { updateWhatsappPrefs, type PrefsState } from '@/lib/settings/notification-prefs'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface WhatsappPrefs {
   match_reminder: boolean
@@ -31,7 +32,7 @@ export function NotificationPrefsForm({ prefs, whatsappNumber }: { prefs: Whatsa
         {whatsappNumber ? `Sent to your WhatsApp number: ${whatsappNumber}` : 'No WhatsApp number set — notifications are paused.'}
         {' '}(Update in Profile settings above)
       </p>
-      <form action={formAction} className="mt-4 space-y-3 border-t border-sx-border pt-4">
+      <ActionForm action={formAction} className="mt-4 space-y-3 border-t border-sx-border pt-4">
         {LABELS.map(([key, label]) => (
           <label key={key} className="flex items-center justify-between text-sm text-white">
             {label}
@@ -43,7 +44,7 @@ export function NotificationPrefsForm({ prefs, whatsappNumber }: { prefs: Whatsa
         <SubmitButton pendingLabel="Saving…" className="rounded-lg bg-sx-purple px-5 py-2.5 text-sm font-bold text-white hover:bg-sx-purple-light">
           Save Changes
         </SubmitButton>
-      </form>
+      </ActionForm>
     </section>
   )
 }

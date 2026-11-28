@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useFormState, useFormStatus } from 'react-dom'
 import { recordManualPayment, type ManualPaymentState } from '@/lib/seasons/manual-payment-actions'
+import { ActionForm } from '@/components/ui/action-form'
 
 function SubmitButton() {
   const { pending } = useFormStatus()
@@ -31,7 +32,7 @@ export function ManualPaymentForm({ tournamentId, playerId, username, fee }: {
   )
 
   return (
-    <form action={action} className="mt-2 min-w-64 space-y-2 rounded-xl border border-emerald-900 bg-slate-950 p-3 text-left">
+    <ActionForm action={action} className="mt-2 min-w-64 space-y-2 rounded-xl border border-emerald-900 bg-slate-950 p-3 text-left">
       <input type="hidden" name="tournamentId" value={tournamentId} />
       <input type="hidden" name="playerId" value={playerId} />
       <p className="text-xs text-slate-300">Record a verified transfer for <strong>{username}</strong>. Check your bank records first; this does not collect money.</p>
@@ -65,6 +66,6 @@ export function ManualPaymentForm({ tournamentId, playerId, username, fee }: {
         <SubmitButton />
         <button type="button" onClick={() => setOpen(false)} className="px-3 py-2 text-xs text-slate-400">Cancel</button>
       </div>
-    </form>
+    </ActionForm>
   )
 }

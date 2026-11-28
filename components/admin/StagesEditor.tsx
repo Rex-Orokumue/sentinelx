@@ -8,6 +8,7 @@ import {
 } from '@/lib/tournaments/stage-admin-actions'
 import type { StagePlanIssue } from '@/lib/tournaments/stage-plan'
 import { openStage, type LobbyState } from '@/lib/tournaments/lobby-admin-actions'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface StageRow {
   id: string
@@ -94,7 +95,7 @@ function StageCard({ stage }: { stage: StageRow }) {
 
       {stage.status === 'pending' && <OpenStageForm stageId={stage.id} />}
 
-      <form action={formAction} className="space-y-3">
+      <ActionForm action={formAction} className="space-y-3">
         <input type="hidden" name="stageId" value={stage.id} />
         <StageFields
           disabled={locked}
@@ -110,14 +111,14 @@ function StageCard({ stage }: { stage: StageRow }) {
         {state?.error && <p className="text-xs text-red-400">{state.error}</p>}
         {state?.success && <p className="text-xs text-emerald-400">Saved.</p>}
         {!locked && <SubmitButton label="Save stage" />}
-      </form>
+      </ActionForm>
 
       {!locked && (
-        <form action={deleteAction} className="mt-3 border-t border-slate-800 pt-3">
+        <ActionForm action={deleteAction} className="mt-3 border-t border-slate-800 pt-3">
           <input type="hidden" name="stageId" value={stage.id} />
           {deleteState?.error && <p className="mb-2 text-xs text-red-400">{deleteState.error}</p>}
           <DeleteButton />
-        </form>
+        </ActionForm>
       )}
     </div>
   )
@@ -126,14 +127,14 @@ function StageCard({ stage }: { stage: StageRow }) {
 function OpenStageForm({ stageId }: { stageId: string }) {
   const [state, formAction] = useFormState<LobbyState, FormData>(openStage, undefined)
   return (
-    <form action={formAction} className="mb-3 border-b border-slate-800 pb-3">
+    <ActionForm action={formAction} className="mb-3 border-b border-slate-800 pb-3">
       <input type="hidden" name="stageId" value={stageId} />
       <p className="mb-2 text-xs text-slate-400">
         Opening this stage draws round 1&apos;s lobbies from the entrants who qualified for it.
       </p>
       {state?.error && <p className="mb-2 text-xs text-red-400">{state.error}</p>}
       <OpenStageButton />
-    </form>
+    </ActionForm>
   )
 }
 
@@ -160,7 +161,7 @@ function NewStageForm({
   const [state, formAction] = useFormState<StageFormState, FormData>(createStage, undefined)
 
   return (
-    <form action={formAction} className="rounded-2xl border border-dashed border-slate-700 p-4">
+    <ActionForm action={formAction} className="rounded-2xl border border-dashed border-slate-700 p-4">
       <h3 className="mb-3 text-sm font-bold text-white">Add a stage</h3>
       <input type="hidden" name="tournamentId" value={tournamentId} />
       <div className="space-y-3">
@@ -180,7 +181,7 @@ function NewStageForm({
         {state?.success && <p className="text-xs text-emerald-400">Stage added.</p>}
         <SubmitButton label="Add stage" />
       </div>
-    </form>
+    </ActionForm>
   )
 }
 

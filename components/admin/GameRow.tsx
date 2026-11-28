@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useFormState } from 'react-dom'
 import { toggleGameActive, type GameFormState } from '@/lib/games/admin-actions'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function GameRow({
   game,
@@ -43,7 +44,7 @@ export function GameRow({
             {game.active ? 'Deactivate' : 'Activate'}
           </button>
         ) : (
-          <form action={action} className="flex shrink-0 items-center gap-2">
+          <ActionForm action={action} className="flex shrink-0 items-center gap-2">
             <input type="hidden" name="id" value={game.id} />
             <input type="hidden" name="nextActive" value={String(nextActive)} />
             <SubmitButton
@@ -63,7 +64,7 @@ export function GameRow({
             >
               Cancel
             </button>
-          </form>
+          </ActionForm>
         )}
       </div>
       {state?.error && <p className="mt-2 text-xs text-red-400">{state.error}</p>}

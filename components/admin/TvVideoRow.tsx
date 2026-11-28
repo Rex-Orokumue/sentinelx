@@ -5,6 +5,7 @@ import { toggleVideoActive, deleteVideo, type TvVideoState } from '@/lib/tv/admi
 import { CATEGORY_LABELS, type TvCategory } from '@/lib/tv/schema'
 import { TvVideoForm } from '@/components/admin/TvVideoForm'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface AdminTvVideo {
   id: string
@@ -57,7 +58,7 @@ export function TvVideoRow({ video }: { video: AdminTvVideo }) {
         >
           Edit
         </button>
-        <form action={toggleAction}>
+        <ActionForm action={toggleAction}>
           <input type="hidden" name="id" value={video.id} />
           <input type="hidden" name="active" value={String(video.active)} />
           <SubmitButton
@@ -66,8 +67,8 @@ export function TvVideoRow({ video }: { video: AdminTvVideo }) {
           >
             {video.active ? 'Hide' : 'Unhide'}
           </SubmitButton>
-        </form>
-        <form action={deleteAction}>
+        </ActionForm>
+        <ActionForm action={deleteAction}>
           <input type="hidden" name="id" value={video.id} />
           <SubmitButton
             pendingLabel="Deleting…"
@@ -75,7 +76,7 @@ export function TvVideoRow({ video }: { video: AdminTvVideo }) {
           >
             Delete
           </SubmitButton>
-        </form>
+        </ActionForm>
       </div>
       {(toggleState?.error || deleteState?.error) && (
         <span className="text-xs text-red-400">{toggleState?.error ?? deleteState?.error}</span>

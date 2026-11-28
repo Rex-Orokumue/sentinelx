@@ -1,11 +1,12 @@
 'use client'
 import { useFormState, useFormStatus } from 'react-dom'
 import { adminCreditWallet, type AdminCreditState } from '@/lib/wallet/admin-actions'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function WalletCreditForm() {
   const [state, formAction] = useFormState<AdminCreditState, FormData>(adminCreditWallet, undefined)
   return (
-    <form action={formAction} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+    <ActionForm action={formAction} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
       <h3 className="text-sm font-bold text-white">Credit a player&apos;s wallet</h3>
       <div className="grid grid-cols-2 gap-3">
         <input
@@ -33,7 +34,7 @@ export function WalletCreditForm() {
       {state?.error && <p className="text-sm text-red-400">{state.error}</p>}
       {state?.success && <p className="text-sm text-emerald-400">Credited.</p>}
       <SubmitButton />
-    </form>
+    </ActionForm>
   )
 }
 

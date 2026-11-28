@@ -6,6 +6,7 @@ import { createRegistrationField, updateRegistrationField, deleteRegistrationFie
 import type { RegistrationFieldActionState } from '@/lib/games/registration-fields-actions'
 import type { RegistrationField } from '@/lib/tournaments/registration-fields'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 type FieldRow = RegistrationField & { id: string }
 
@@ -34,13 +35,13 @@ export function RegistrationFieldsPanel({ gameId, fields }: { gameId: string; fi
               <button type="button" onClick={() => setEditingId(f.id)} className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-200 hover:border-slate-500">
                 Edit
               </button>
-              <form action={deleteAction}>
+              <ActionForm action={deleteAction}>
                 <input type="hidden" name="gameId" value={gameId} />
                 <input type="hidden" name="id" value={f.id} />
                 <SubmitButton pendingLabel="Removing…" className="rounded-lg border border-red-900 px-3 py-1.5 text-xs font-bold text-red-400 hover:border-red-700">
                   Remove
                 </SubmitButton>
-              </form>
+              </ActionForm>
             </div>
           </div>
         ),

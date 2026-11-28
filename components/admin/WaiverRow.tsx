@@ -3,6 +3,7 @@ import { useFormState } from 'react-dom'
 import { revokeWaiver, type WaiverFormState } from '@/lib/tournaments/waiver-admin-actions'
 import { formatDateTime } from '@/lib/format'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface AdminWaiver {
   id: string
@@ -41,7 +42,7 @@ export function WaiverRow({
         </p>
       </div>
       {!waiver.redeemedAt && canRevoke && (
-        <form action={action}>
+        <ActionForm action={action}>
           <input type="hidden" name="id" value={waiver.id} />
           <input type="hidden" name="tournamentId" value={tournamentId} />
           <SubmitButton
@@ -50,7 +51,7 @@ export function WaiverRow({
           >
             Revoke
           </SubmitButton>
-        </form>
+        </ActionForm>
       )}
       {state?.error && <p className="text-xs text-red-400">{state.error}</p>}
     </div>

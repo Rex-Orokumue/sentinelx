@@ -5,6 +5,7 @@ import type { AdminRegistrationRow } from './RegistrationsTable'
 import { removeFromWaitlist, promoteFromWaitlist, type DisqualifyState } from '@/lib/tournaments/registrations-admin-actions'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { pickDisplayValue, type RegistrationField } from '@/lib/tournaments/registration-fields'
+import { ActionForm } from '@/components/ui/action-form'
 
 function WaitlistRemoveButton({ registrationId, tournamentId }: { registrationId: string; tournamentId: string }) {
   const [state, action] = useFormState<DisqualifyState, FormData>(removeFromWaitlist, undefined)
@@ -12,7 +13,7 @@ function WaitlistRemoveButton({ registrationId, tournamentId }: { registrationId
   if (state?.success) return <span className="text-xs text-slate-500">Removed</span>
 
   return (
-    <form
+    <ActionForm
       action={action}
       onSubmit={(e) => {
         if (!window.confirm('Remove this player from the waitlist?')) {
@@ -29,7 +30,7 @@ function WaitlistRemoveButton({ registrationId, tournamentId }: { registrationId
         ✕
       </SubmitButton>
       {state?.error && <p className="mt-1 text-xs text-red-400">{state.error}</p>}
-    </form>
+    </ActionForm>
   )
 }
 
@@ -49,7 +50,7 @@ function WaitlistPromoteButton({
   if (state?.success) return <span className="text-xs font-bold text-emerald-400">Added ✓</span>
 
   return (
-    <form
+    <ActionForm
       action={action}
       onSubmit={(e) => {
         if (!window.confirm('Add this player to the tournament? They will be marked as paid (fee waived).')) {
@@ -68,7 +69,7 @@ function WaitlistPromoteButton({
         Add
       </SubmitButton>
       {state?.error && <p className="mt-1 text-xs text-red-400">{state.error}</p>}
-    </form>
+    </ActionForm>
   )
 }
 

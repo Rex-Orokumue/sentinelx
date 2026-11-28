@@ -5,6 +5,7 @@ import { formatDateTime } from '@/lib/format'
 import { adminDeleteStatus, type AdminActionState } from '@/lib/community/admin-actions'
 import type { AdminStatusRow } from '@/lib/community/admin-query'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function AdminStatusList({ statuses }: { statuses: AdminStatusRow[] }) {
   if (statuses.length === 0) {
@@ -53,12 +54,12 @@ function AdminStatusRowItem({ status }: { status: AdminStatusRow }) {
             Delete
           </button>
         ) : (
-          <form action={action} className="shrink-0">
+          <ActionForm action={action} className="shrink-0">
             <input type="hidden" name="id" value={status.id} />
             <SubmitButton pendingLabel="Deleting…" className="text-xs font-bold text-red-400 hover:text-red-300">
               Confirm
             </SubmitButton>
-          </form>
+          </ActionForm>
         )}
       </div>
       {state?.error && <p className="mt-1 text-[11px] text-red-400">{state.error}</p>}

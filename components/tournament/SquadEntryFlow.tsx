@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useFormState } from 'react-dom'
 import { createSquad, lookupSquadByCode, type CreateSquadState, type SquadLookupState } from '@/lib/tournaments/squad-actions'
 import { squadInviteShareUrl } from '@/lib/tournaments/squad-share'
+import { ActionForm } from '@/components/ui/action-form'
 
 type Choice = { squadId: string; squadName: string; inviteCode?: string }
 
@@ -115,7 +116,7 @@ function CreateSquadForm({
   }
 
   return (
-    <form action={formAction} className="space-y-3">
+    <ActionForm action={formAction} className="space-y-3">
       <input type="hidden" name="tournamentId" value={tournamentId} />
       <input
         type="text"
@@ -135,7 +136,7 @@ function CreateSquadForm({
           Create Squad
         </button>
       </div>
-    </form>
+    </ActionForm>
   )
 }
 
@@ -171,7 +172,7 @@ function JoinSquadForm({
   }
 
   return (
-    <form action={formAction} className="space-y-3">
+    <ActionForm action={formAction} className="space-y-3">
       <input type="hidden" name="tournamentId" value={tournamentId} />
       <input
         type="text"
@@ -190,6 +191,6 @@ function JoinSquadForm({
           Find Squad
         </button>
       </div>
-    </form>
+    </ActionForm>
   )
 }

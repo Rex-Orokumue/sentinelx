@@ -3,6 +3,7 @@ import { useFormState } from 'react-dom'
 import { removeListing, type ActionState } from '@/lib/exchange/actions'
 import { formatNaira } from '@/lib/format'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface MyListing {
   id: string
@@ -45,13 +46,13 @@ function Row({ listing }: { listing: MyListing }) {
         </p>
       </div>
       {(listing.status === 'pending' || listing.status === 'active') && (
-        <form action={action} className="shrink-0">
+        <ActionForm action={action} className="shrink-0">
           <input type="hidden" name="id" value={listing.id} />
           <SubmitButton pendingLabel="Removing…" className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-200 hover:border-slate-500">
             Remove
           </SubmitButton>
           {state?.error && <span className="ml-2 text-xs text-red-400">{state.error}</span>}
-        </form>
+        </ActionForm>
       )}
     </div>
   )

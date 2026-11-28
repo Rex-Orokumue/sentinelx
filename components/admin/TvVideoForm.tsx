@@ -3,6 +3,7 @@ import { useFormState } from 'react-dom'
 import { addVideo, updateVideo, type TvVideoState } from '@/lib/tv/admin-actions'
 import { TV_CATEGORIES, CATEGORY_LABELS } from '@/lib/tv/schema'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface TvVideoDefaults {
   id?: string
@@ -20,7 +21,7 @@ export function TvVideoForm({ defaults, onDone }: { defaults?: TvVideoDefaults; 
   if (state?.success && onDone) onDone()
 
   return (
-    <form action={formAction} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-4">
+    <ActionForm action={formAction} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-4">
       {editing && <input type="hidden" name="id" value={defaults!.id} />}
       <Field label="Title" name="title" defaultValue={defaults?.title} required />
       <div className="space-y-1.5">
@@ -55,7 +56,7 @@ export function TvVideoForm({ defaults, onDone }: { defaults?: TvVideoDefaults; 
         {state?.success && <span className="text-xs text-emerald-400">Saved.</span>}
         {state?.error && <span className="text-xs text-red-400">{state.error}</span>}
       </div>
-    </form>
+    </ActionForm>
   )
 }
 

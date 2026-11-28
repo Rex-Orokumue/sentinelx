@@ -2,6 +2,7 @@
 import { useFormState, useFormStatus } from 'react-dom'
 import { resolveWalletWithdrawal, type WalletWithdrawalResolveState } from '@/lib/wallet/admin-actions'
 import { formatNaira } from '@/lib/format'
+import { ActionForm } from '@/components/ui/action-form'
 
 // Two submit buttons share one form here, so a generic SubmitButton can't
 // tell which one was clicked — `data` is the pending submission's FormData,
@@ -35,8 +36,9 @@ export function WalletWithdrawalQueueRow({ req }: { req: PendingWalletWithdrawal
   const [state, action] = useFormState<WalletWithdrawalResolveState, FormData>(resolveWalletWithdrawal, undefined)
 
   return (
-    <form action={action} className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
-      <input type="hidden" name="id" value={req.id} />
+    <ActionForm action={action} className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+      {/* Not name="id": that shadows form.id, and React 19 then drops the clicked button's value. */}
+      <input type="hidden" name="requestId" value={req.id} />
       <div className="flex items-center justify-between gap-3">
         <p className="min-w-0 truncate font-bold text-white">{req.playerName}</p>
         <p className="shrink-0 font-black text-white">{formatNaira(req.amount)}</p>
@@ -59,6 +61,6 @@ export function WalletWithdrawalQueueRow({ req }: { req: PendingWalletWithdrawal
           Reject
         </ResolveButton>
       </div>
-    </form>
+    </ActionForm>
   )
 }

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useFormState, useFormStatus } from 'react-dom'
 import { addBanner, updateBanner, type BannerFormState } from '@/lib/banners/admin-actions'
 import { createClient } from '@/lib/supabase/client'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface BannerDefaults {
   id?: string
@@ -54,7 +55,7 @@ export function BannerForm({ defaults, onDone }: { defaults?: BannerDefaults; on
   }
 
   return (
-    <form action={formAction} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-4">
+    <ActionForm action={formAction} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-4">
       {editing && <input type="hidden" name="id" value={defaults!.id} />}
       <div className="space-y-1.5">
         <label htmlFor="title" className="text-xs font-medium text-slate-400">
@@ -109,6 +110,6 @@ export function BannerForm({ defaults, onDone }: { defaults?: BannerDefaults; on
         {state?.success && <span className="text-xs text-emerald-400">Saved.</span>}
         {state?.error && <span className="text-xs text-red-400">{state.error}</span>}
       </div>
-    </form>
+    </ActionForm>
   )
 }

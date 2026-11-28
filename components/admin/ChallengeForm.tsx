@@ -7,6 +7,7 @@ import {
   type ChallengeActionState,
 } from '@/lib/admin/challenge-actions'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface AdminChallenge {
   id: string
@@ -39,7 +40,7 @@ export function ChallengeForm(props: ChallengeFormProps) {
 function CreateChallengeForm() {
   const [state, action] = useFormState<ChallengeActionState, FormData>(createChallenge, undefined)
   return (
-    <form action={action} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+    <ActionForm action={action} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
       <h3 className="text-sm font-bold text-white">Add weekly challenge</h3>
       <div className="grid grid-cols-2 gap-3">
         <input name="slug" placeholder="weekly_something" required className={inputClass} />
@@ -64,7 +65,7 @@ function CreateChallengeForm() {
       <SubmitButton pendingLabel="Adding…" className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-bold text-white hover:bg-violet-500">
         Add challenge
       </SubmitButton>
-    </form>
+    </ActionForm>
   )
 }
 
@@ -85,7 +86,7 @@ function EditChallengeRow({ item }: { item: AdminChallenge }) {
         </p>
       </td>
       <td className="pr-3">
-        <form action={updateAction} className="flex flex-col gap-2">
+        <ActionForm action={updateAction} className="flex flex-col gap-2">
           <input type="hidden" name="id" value={item.id} />
           <input name="title" defaultValue={item.title} required className={inputClass} />
           <input name="description" defaultValue={item.description} required className={inputClass} />
@@ -97,11 +98,11 @@ function EditChallengeRow({ item }: { item: AdminChallenge }) {
               Save
             </SubmitButton>
           </div>
-        </form>
+        </ActionForm>
         {updateState?.error && <p className="mt-1 text-xs text-red-400">{updateState.error}</p>}
       </td>
       <td className="pr-3">
-        <form action={toggleAction}>
+        <ActionForm action={toggleAction}>
           <input type="hidden" name="id" value={item.id} />
           <input type="hidden" name="active" value={String(item.active)} />
           <SubmitButton
@@ -112,7 +113,7 @@ function EditChallengeRow({ item }: { item: AdminChallenge }) {
           >
             {item.active ? 'Active' : 'Inactive'}
           </SubmitButton>
-        </form>
+        </ActionForm>
         {toggleState?.error && <p className="mt-1 text-xs text-red-400">{toggleState.error}</p>}
       </td>
     </tr>

@@ -1,6 +1,7 @@
 'use client'
 import { useFormState, useFormStatus } from 'react-dom'
 import { checkInToMatch, type CheckInState } from '@/lib/matches/check-in-actions'
+import { ActionForm } from '@/components/ui/action-form'
 
 function SubmitButton() {
   const { pending } = useFormStatus()
@@ -48,11 +49,11 @@ export function CheckInPanel({
           ✓ You&apos;re checked in
         </p>
       ) : (
-        <form action={action} className="mt-3">
+        <ActionForm action={action} className="mt-3">
           <input type="hidden" name="matchId" value={matchId} />
           {state?.error && <p className="mb-2 text-center text-sm text-red-400">{state.error}</p>}
           <SubmitButton />
-        </form>
+        </ActionForm>
       )}
     </div>
   )

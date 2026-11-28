@@ -7,6 +7,7 @@ import {
   type StoreActionState,
 } from '@/lib/admin/store-actions'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface AdminStoreItem {
   id: string
@@ -36,7 +37,7 @@ export function StoreItemForm(props: StoreItemFormProps) {
 function CreateStoreItemForm() {
   const [state, action] = useFormState<StoreActionState, FormData>(createStoreItem, undefined)
   return (
-    <form action={action} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+    <ActionForm action={action} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
       <h3 className="text-sm font-bold text-white">Add store item</h3>
       <div className="grid grid-cols-2 gap-3">
         <input name="slug" placeholder="slug_like_this" required className={inputClass} />
@@ -70,7 +71,7 @@ function CreateStoreItemForm() {
       >
         Add item
       </SubmitButton>
-    </form>
+    </ActionForm>
   )
 }
 
@@ -91,7 +92,7 @@ function EditStoreItemRow({ item }: { item: AdminStoreItem }) {
       </td>
       <td className="pr-3 text-xs text-slate-400">{item.category}</td>
       <td className="pr-3">
-        <form action={updateAction} className="flex items-center gap-2">
+        <ActionForm action={updateAction} className="flex items-center gap-2">
           <input type="hidden" name="id" value={item.id} />
           <input
             name="priceCoins"
@@ -107,11 +108,11 @@ function EditStoreItemRow({ item }: { item: AdminStoreItem }) {
           >
             Save
           </SubmitButton>
-        </form>
+        </ActionForm>
         {updateState?.error && <p className="mt-1 text-xs text-red-400">{updateState.error}</p>}
       </td>
       <td className="pr-3">
-        <form action={toggleAction}>
+        <ActionForm action={toggleAction}>
           <input type="hidden" name="id" value={item.id} />
           <input type="hidden" name="active" value={String(item.active)} />
           <SubmitButton
@@ -122,7 +123,7 @@ function EditStoreItemRow({ item }: { item: AdminStoreItem }) {
           >
             {item.active ? 'Active' : 'Inactive'}
           </SubmitButton>
-        </form>
+        </ActionForm>
         {toggleState?.error && <p className="mt-1 text-xs text-red-400">{toggleState.error}</p>}
       </td>
       <td></td>

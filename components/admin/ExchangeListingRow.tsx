@@ -11,6 +11,7 @@ import { CATEGORY_LABELS, LISTING_BADGES, type ListingBadge, type ListingCategor
 import { BADGE_PRESENTATION } from '@/lib/exchange/badges'
 import { WhatsAppChip } from '@/components/shared/WhatsAppChip'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 function MarkSoldButton({ canMarkSold }: { canMarkSold: boolean }) {
   const { pending } = useFormStatus()
@@ -92,7 +93,7 @@ export function ExchangeListingRow({ listing }: { listing: AdminListing }) {
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {showMarkSold && (
-          <form
+          <ActionForm
             action={markSold}
             onSubmit={(e) => {
               if (!listing.canMarkSold) return
@@ -103,9 +104,9 @@ export function ExchangeListingRow({ listing }: { listing: AdminListing }) {
           >
             <input type="hidden" name="id" value={listing.id} />
             <MarkSoldButton canMarkSold={listing.canMarkSold} />
-          </form>
+          </ActionForm>
         )}
-        <form
+        <ActionForm
           action={del}
           onSubmit={(e) => {
             if (!listing.canDelete) return
@@ -116,12 +117,12 @@ export function ExchangeListingRow({ listing }: { listing: AdminListing }) {
         >
           <input type="hidden" name="id" value={listing.id} />
           <DeleteListingButton canDelete={listing.canDelete} />
-        </form>
+        </ActionForm>
         <WhatsAppChip name={`Message @${listing.sellerName}`} url={listing.whatsappUrl} />
       </div>
 
       {/* Merchandising: the promo badge and the was-price behind the discount pill. */}
-      <form action={saveMerch} className="mt-3 flex flex-wrap items-end gap-2 border-t border-slate-800 pt-3">
+      <ActionForm action={saveMerch} className="mt-3 flex flex-wrap items-end gap-2 border-t border-slate-800 pt-3">
         <input type="hidden" name="id" value={listing.id} />
         <label className="flex flex-col gap-1">
           <span className="text-[11px] font-medium text-slate-400">Badge</span>
@@ -153,7 +154,7 @@ export function ExchangeListingRow({ listing }: { listing: AdminListing }) {
           Save
         </SubmitButton>
         {merchState?.success && <span className="text-xs text-emerald-400">Saved</span>}
-      </form>
+      </ActionForm>
 
       {err && <p className="mt-2 text-xs text-red-400">{err}</p>}
     </div>

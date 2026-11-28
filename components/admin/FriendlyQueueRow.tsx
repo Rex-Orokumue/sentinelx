@@ -3,6 +3,7 @@ import { useFormState } from 'react-dom'
 import { confirmFriendlyResult, disputeFriendlyResult, type FriendlyAdminState } from '@/lib/friendly-matches/admin-actions'
 import { formatNaira } from '@/lib/format'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface FriendlySubmission {
   submittedBy: 'challenger' | 'opponent'
@@ -54,7 +55,7 @@ export function FriendlyQueueRow({ req }: { req: PendingFriendlyMatch }) {
         ))}
       </div>
 
-      <form action={disputeAction} className="mt-3">
+      <ActionForm action={disputeAction} className="mt-3">
         <input type="hidden" name="id" value={req.id} />
         <textarea
           name="note"
@@ -68,9 +69,9 @@ export function FriendlyQueueRow({ req }: { req: PendingFriendlyMatch }) {
         >
           Dispute
         </SubmitButton>
-      </form>
+      </ActionForm>
 
-      <form action={confirmAction} className="mt-3 space-y-2">
+      <ActionForm action={confirmAction} className="mt-3 space-y-2">
         <input type="hidden" name="id" value={req.id} />
         <div className="flex items-end gap-3">
           <ScoreField label={req.challengerName} name="scoreChallenger" defaultValue={req.prefillScoreChallenger ?? undefined} />
@@ -80,7 +81,7 @@ export function FriendlyQueueRow({ req }: { req: PendingFriendlyMatch }) {
         <SubmitButton pendingLabel="Confirming…" className="w-full rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-500">
           Confirm official result
         </SubmitButton>
-      </form>
+      </ActionForm>
 
       {(confirmState?.error || disputeState?.error) && (
         <p className="mt-2 text-sm text-red-400">{confirmState?.error || disputeState?.error}</p>

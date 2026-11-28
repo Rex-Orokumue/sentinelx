@@ -5,6 +5,7 @@ import { formatDateTime } from '@/lib/format'
 import { togglePin, adminDeletePost, nominateBestPlay, type AdminActionState } from '@/lib/community/admin-actions'
 import type { AdminPostRow as AdminPostRowData } from '@/lib/community/admin-query'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 const TYPE_LABEL: Record<string, string> = {
   manual: 'Manual',
@@ -31,27 +32,27 @@ export function AdminPostRow({ post }: { post: AdminPostRowData }) {
           <p className="mt-1 line-clamp-2 text-sm text-slate-200">{post.content}</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1.5">
-          <form action={pinAction}>
+          <ActionForm action={pinAction}>
             <input type="hidden" name="id" value={post.id} />
             <input type="hidden" name="pinned" value={(!post.isPinned).toString()} />
             <SubmitButton pendingLabel="…" className="text-xs font-semibold text-violet-400 hover:text-violet-300">
               {post.isPinned ? 'Unpin' : 'Pin'}
             </SubmitButton>
-          </form>
+          </ActionForm>
           {(post.postType === 'manual' || post.postType === 'match_result') && (
-            <form action={nomAction}>
+            <ActionForm action={nomAction}>
               <input type="hidden" name="postId" value={post.id} />
               <SubmitButton pendingLabel="Nominating…" className="text-xs font-semibold text-amber-400 hover:text-amber-300">
                 Nominate Best Play
               </SubmitButton>
-            </form>
+            </ActionForm>
           )}
           {!showDelete ? (
             <button type="button" onClick={() => setShowDelete(true)} className="text-xs font-semibold text-red-400 hover:text-red-300">
               Delete
             </button>
           ) : (
-            <form action={delAction} className="flex items-center gap-1">
+            <ActionForm action={delAction} className="flex items-center gap-1">
               <input type="hidden" name="id" value={post.id} />
               <input
                 name="reason"
@@ -61,7 +62,7 @@ export function AdminPostRow({ post }: { post: AdminPostRowData }) {
               <SubmitButton pendingLabel="Deleting…" className="text-xs font-bold text-red-400 hover:text-red-300">
                 Confirm
               </SubmitButton>
-            </form>
+            </ActionForm>
           )}
         </div>
       </div>

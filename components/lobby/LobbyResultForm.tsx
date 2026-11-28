@@ -9,6 +9,7 @@ import {
   type LobbyResultState,
 } from '@/lib/tournaments/lobby-result-actions'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function LobbyResultForm({
   lobbyId,
@@ -181,13 +182,13 @@ function ConfirmedResult({
           You have raised a dispute. An admin will review it.
         </p>
       ) : (
-        <form action={formAction}>
+        <ActionForm action={formAction}>
           <input type="hidden" name="lobbyId" value={lobbyId} />
           {state?.error && <p className="mb-2 text-xs text-red-400">{state.error}</p>}
           <SubmitButton pendingLabel="Raising dispute…" className="text-xs font-semibold text-red-400 hover:text-red-300">
             Something wrong? Raise a dispute
           </SubmitButton>
-        </form>
+        </ActionForm>
       )}
     </div>
   )

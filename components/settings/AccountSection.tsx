@@ -17,6 +17,7 @@ import { deletionDueAt, daysRemaining } from '@/lib/settings/grace'
 import { createClient } from '@/lib/supabase/client'
 import { formatNaira } from '@/lib/format'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function AccountSection({
   email,
@@ -136,7 +137,7 @@ function ChangeEmailPanel({
       )}
 
       {open && (
-        <form action={formAction} className="space-y-2 rounded-xl border border-sx-border bg-slate-950/40 p-3">
+        <ActionForm action={formAction} className="space-y-2 rounded-xl border border-sx-border bg-slate-950/40 p-3">
           {/* A hint, not a gate. Setting a password through the reset flow
               leaves no 'email' identity behind, so accounts that DO have a
               password can land here looking like they don't — the server
@@ -209,7 +210,7 @@ function ChangeEmailPanel({
               {t('cancel')}
             </button>
           </div>
-        </form>
+        </ActionForm>
       )}
     </div>
   )
@@ -319,7 +320,7 @@ function DeleteAccountPanel({ username }: { username: string | null }) {
 
   return (
     <div className="space-y-3">
-      <form action={formAction} className="space-y-2 rounded-xl border border-red-900/50 bg-red-950/10 p-4">
+      <ActionForm action={formAction} className="space-y-2 rounded-xl border border-red-900/50 bg-red-950/10 p-4">
         {/* A date, not a duration — "in 15 days" is far easier to misread than
             a day someone can put in their calendar. */}
         <p className="text-sm font-bold text-white">
@@ -357,7 +358,7 @@ function DeleteAccountPanel({ username }: { username: string | null }) {
             {t('cancel')}
           </button>
         </div>
-      </form>
+      </ActionForm>
 
       {/* Secondary by design: skipping the grace period removes the safety net
           that lets someone undo a deletion they regret. */}
@@ -372,7 +373,7 @@ function DeleteAccountPanel({ username }: { username: string | null }) {
               {t('deleteNowTitle')}
             </button>
           ) : (
-            <form action={nowAction} className="space-y-2">
+            <ActionForm action={nowAction} className="space-y-2">
               <p className="text-xs font-bold text-red-300">{t('deleteNowTitle')}</p>
               <p className="text-xs leading-relaxed text-sx-gray">{t('deleteNowWarning')}</p>
               <label className="block text-xs text-sx-gray" htmlFor="confirm-now">
@@ -398,7 +399,7 @@ function DeleteAccountPanel({ username }: { username: string | null }) {
                   {t('cancel')}
                 </button>
               </div>
-            </form>
+            </ActionForm>
           )}
         </div>
       )}
@@ -440,7 +441,7 @@ function ChangePasswordButton({ email }: { email: string }) {
   // boolean) — render it directly rather than a hardcoded string.
   const [state, formAction] = useFormState<ActionState, FormData>(requestReset, undefined)
   return (
-    <form action={formAction} className="space-y-1.5">
+    <ActionForm action={formAction} className="space-y-1.5">
       <input type="hidden" name="email" value={email} />
       <div className="flex items-center justify-between">
         <span className="text-sx-gray">Password</span>
@@ -454,6 +455,6 @@ function ChangePasswordButton({ email }: { email: string }) {
       {state?.noticeCode && (
         <p className="text-xs text-emerald-400">{tAuth(`notices.${state.noticeCode}`)}</p>
       )}
-    </form>
+    </ActionForm>
   )
 }

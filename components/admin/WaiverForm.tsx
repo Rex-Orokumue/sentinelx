@@ -2,12 +2,13 @@
 import { useFormState } from 'react-dom'
 import { grantWaiver, type WaiverFormState } from '@/lib/tournaments/waiver-admin-actions'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function WaiverForm({ tournamentId }: { tournamentId: string }) {
   const [state, action] = useFormState<WaiverFormState, FormData>(grantWaiver, undefined)
 
   return (
-    <form action={action} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-4">
+    <ActionForm action={action} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-4">
       <input type="hidden" name="tournamentId" value={tournamentId} />
       <h3 className="text-sm font-bold text-white">Grant free entry</h3>
       <div className="space-y-1.5">
@@ -42,6 +43,6 @@ export function WaiverForm({ tournamentId }: { tournamentId: string }) {
         {state?.error && <span className="text-xs text-red-400">{state.error}</span>}
       </div>
       {state?.warning && <p className="text-xs text-amber-400">{state.warning}</p>}
-    </form>
+    </ActionForm>
   )
 }

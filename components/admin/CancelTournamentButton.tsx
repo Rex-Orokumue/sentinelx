@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useFormState } from 'react-dom'
 import { cancelTournament, type TournamentFormState } from '@/lib/tournaments/admin-actions'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function CancelTournamentButton({
   id,
@@ -28,7 +29,7 @@ export function CancelTournamentButton({
     )
   }
   return (
-    <form action={action} className="flex flex-col gap-2">
+    <ActionForm action={action} className="flex flex-col gap-2">
       <input type="hidden" name="id" value={id} />
       <p className="text-xs font-semibold text-amber-400">
         Confirm — cancel {title}? {paidRegistrations} paid registration
@@ -50,6 +51,6 @@ export function CancelTournamentButton({
         </button>
       </div>
       {state?.error && <p className="text-xs text-red-400">{state.error}</p>}
-    </form>
+    </ActionForm>
   )
 }

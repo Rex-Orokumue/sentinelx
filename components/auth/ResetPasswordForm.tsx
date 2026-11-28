@@ -7,6 +7,7 @@ import { resetPassword, type ActionState } from '@/lib/auth/actions'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { ActionForm } from '@/components/ui/action-form'
 
 function SubmitButton() {
   const t = useTranslations('auth.reset')
@@ -23,7 +24,7 @@ export function ResetPasswordForm() {
   const [state, formAction] = useFormState<ActionState, FormData>(resetPassword, undefined)
   const [show, setShow] = useState(false)
   return (
-    <form action={formAction} className="space-y-4">
+    <ActionForm action={formAction} className="space-y-4">
       <div className="space-y-1.5">
         <Label htmlFor="password">{t('reset.newPassword')}</Label>
         <div className="relative">
@@ -48,6 +49,6 @@ export function ResetPasswordForm() {
       </div>
       {state?.errorCode && <p className="text-sm text-red-400">{t(`errors.${state.errorCode}`)}</p>}
       <SubmitButton />
-    </form>
+    </ActionForm>
   )
 }

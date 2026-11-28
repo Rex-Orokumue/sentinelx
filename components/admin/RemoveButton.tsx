@@ -2,6 +2,7 @@
 import { useFormState } from 'react-dom'
 import { removeRegistration, type DisqualifyState } from '@/lib/tournaments/registrations-admin-actions'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function RemoveButton({
   registrationId,
@@ -19,7 +20,7 @@ export function RemoveButton({
   if (state?.success) return <span className="text-xs font-bold text-amber-400">Removed</span>
 
   return (
-    <form
+    <ActionForm
       action={action}
       onSubmit={(e) => {
         if (!window.confirm('Remove this player? No score penalty will be applied.')) {
@@ -38,6 +39,6 @@ export function RemoveButton({
         Remove
       </SubmitButton>
       {state?.error && <p className="mt-1 text-xs text-red-400">{state.error}</p>}
-    </form>
+    </ActionForm>
   )
 }

@@ -2,6 +2,7 @@
 import { useFormState } from 'react-dom'
 import { addSubstitute, type DisqualifyState } from '@/lib/tournaments/registrations-admin-actions'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function SubstituteForm({
   tournamentId,
@@ -18,7 +19,7 @@ export function SubstituteForm({
   if (state?.success) return <span className="text-xs font-bold text-emerald-400">Substitute added</span>
 
   return (
-    <form action={action} className="flex items-center gap-1.5">
+    <ActionForm action={action} className="flex items-center gap-1.5">
       <input type="hidden" name="tournamentId" value={tournamentId} />
       <input type="hidden" name="disqualifiedRegistrationId" value={disqualifiedRegistrationId} />
       <input
@@ -43,6 +44,6 @@ export function SubstituteForm({
         Add substitute
       </SubmitButton>
       {state?.error && <p className="text-xs text-red-400">{state.error}</p>}
-    </form>
+    </ActionForm>
   )
 }

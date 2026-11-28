@@ -2,6 +2,7 @@
 import { useFormState } from 'react-dom'
 import { sendFriendRequest, type FriendActionState } from '@/lib/friends/actions'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function AddFriendButton({ recipientId }: { recipientId: string }) {
   const [state, action] = useFormState<FriendActionState, FormData>(sendFriendRequest, undefined)
@@ -9,7 +10,7 @@ export function AddFriendButton({ recipientId }: { recipientId: string }) {
     return <p className="text-sm text-emerald-400">Request sent.</p>
   }
   return (
-    <form action={action}>
+    <ActionForm action={action}>
       <input type="hidden" name="recipientId" value={recipientId} />
       <SubmitButton
         pendingLabel="Sending…"
@@ -18,6 +19,6 @@ export function AddFriendButton({ recipientId }: { recipientId: string }) {
         Add friend
       </SubmitButton>
       {state?.error && <p className="mt-1 text-xs text-red-400">{state.error}</p>}
-    </form>
+    </ActionForm>
   )
 }

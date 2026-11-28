@@ -1,6 +1,7 @@
 'use client'
 import { useFormState, useFormStatus } from 'react-dom'
 import { creditThirdPlace, type CreditThirdPlaceState } from '@/lib/matches/verify-actions'
+import { ActionForm } from '@/components/ui/action-form'
 
 function SubmitButton() {
   const { pending } = useFormStatus()
@@ -27,7 +28,7 @@ export function ThirdPlaceCreditForm({
   if (players.length === 0) return null
 
   return (
-    <form
+    <ActionForm
       action={action}
       className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900 p-4"
     >
@@ -53,6 +54,6 @@ export function ThirdPlaceCreditForm({
       <SubmitButton />
       {state?.error && <p className="w-full text-xs text-red-400">{state.error}</p>}
       {state?.success && <p className="w-full text-xs text-emerald-400">Credited.</p>}
-    </form>
+    </ActionForm>
   )
 }

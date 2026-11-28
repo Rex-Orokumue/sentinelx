@@ -6,6 +6,7 @@ import {
   updateLobbyDetails,
   type LobbyState,
 } from '@/lib/tournaments/lobby-admin-actions'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface LobbyView {
   id: string
@@ -98,7 +99,7 @@ function StageBlock({ stage, tournamentId }: { stage: StageLobbies; tournamentId
       )}
 
       {roundsRemaining && (
-        <form action={formAction} className="mt-4">
+        <ActionForm action={formAction} className="mt-4">
           <input type="hidden" name="stageId" value={stage.id} />
           {/* Disabled with a reason rather than hidden, so an admin can see why
               it is unavailable instead of wondering where it went. */}
@@ -110,7 +111,7 @@ function StageBlock({ stage, tournamentId }: { stage: StageLobbies; tournamentId
           )}
           {state?.error && <p className="mb-2 text-xs text-red-400">{state.error}</p>}
           <NextRoundButton round={currentRound + 1} disabled={unconfirmed > 0} />
-        </form>
+        </ActionForm>
       )}
     </div>
   )
@@ -121,7 +122,7 @@ function LobbyCard({ lobby, tournamentId }: { lobby: LobbyView; tournamentId: st
   const locked = lobby.status === 'confirmed'
 
   return (
-    <form action={formAction} className="rounded-2xl border border-slate-700 bg-slate-900/40 p-4">
+    <ActionForm action={formAction} className="rounded-2xl border border-slate-700 bg-slate-900/40 p-4">
       <input type="hidden" name="lobbyId" value={lobby.id} />
       <div className="mb-3 flex items-center justify-between">
         <h4 className="text-sm font-bold text-white">
@@ -166,7 +167,7 @@ function LobbyCard({ lobby, tournamentId }: { lobby: LobbyView; tournamentId: st
           <SaveButton />
         </div>
       )}
-    </form>
+    </ActionForm>
   )
 }
 

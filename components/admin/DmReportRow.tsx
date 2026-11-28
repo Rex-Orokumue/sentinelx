@@ -6,6 +6,7 @@ import { resolveDmReport, setMessagingMuted, type AdminActionState } from '@/lib
 import { stickerById } from '@/lib/messages/stickers'
 import type { DmReportView } from '@/lib/messages/admin-query'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function DmReportRow({ report }: { report: DmReportView }) {
   const [resolveState, resolveAction] = useFormState<AdminActionState, FormData>(resolveDmReport, undefined)
@@ -69,7 +70,7 @@ export function DmReportRow({ report }: { report: DmReportView }) {
       )}
 
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <form action={muteAction}>
+        <ActionForm action={muteAction}>
           <input type="hidden" name="playerId" value={report.reportedId} />
           <input type="hidden" name="muted" value={(!report.reportedMuted).toString()} />
           <SubmitButton
@@ -78,9 +79,9 @@ export function DmReportRow({ report }: { report: DmReportView }) {
           >
             {report.reportedMuted ? 'Unmute messaging' : 'Mute messaging'}
           </SubmitButton>
-        </form>
+        </ActionForm>
         {!report.resolvedAt && (
-          <form action={resolveAction} className="ml-auto flex items-center gap-2">
+          <ActionForm action={resolveAction} className="ml-auto flex items-center gap-2">
             <input type="hidden" name="id" value={report.id} />
             {report.flaggedMessageId && (
               <label className="flex items-center gap-1 text-[11px] text-slate-400">
@@ -90,7 +91,7 @@ export function DmReportRow({ report }: { report: DmReportView }) {
             <SubmitButton pendingLabel="Resolving…" className="rounded-lg bg-green-600/80 px-3 py-1 text-xs font-bold text-white hover:bg-green-600">
               Resolve
             </SubmitButton>
-          </form>
+          </ActionForm>
         )}
       </div>
       {resolveState?.error && <p className="mt-1 text-[11px] text-red-400">{resolveState.error}</p>}

@@ -10,6 +10,7 @@ import {
 } from '@/lib/seasons/invitation-actions'
 import { canRecordManualPayment } from '@/lib/seasons/manual-payment-policy'
 import { ManualPaymentForm } from './ManualPaymentForm'
+import { ActionForm } from '@/components/ui/action-form'
 
 interface InvitationRow {
   id: string
@@ -61,18 +62,18 @@ export function InvitationsPanel({ tournamentId, tournamentStatus, registrationF
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap gap-3">
-        <form action={sendAction}>
+        <ActionForm action={sendAction}>
           <input type="hidden" name="tournamentId" value={tournamentId} />
           <ActionButton label="Send Invitations" pendingLabel="Sending…" />
-        </form>
-        <form action={cascadeAction}>
+        </ActionForm>
+        <ActionForm action={cascadeAction}>
           <input type="hidden" name="tournamentId" value={tournamentId} />
           <ActionButton label="Check & Cascade Now" pendingLabel="Checking…" />
-        </form>
-        <form action={reinviteAction}>
+        </ActionForm>
+        <ActionForm action={reinviteAction}>
           <input type="hidden" name="tournamentId" value={tournamentId} />
           <ActionButton label="Re-invite expired & fill" pendingLabel="Re-inviting…" />
-        </form>
+        </ActionForm>
       </div>
       {sendState?.error && <p className="text-sm text-red-400">{sendState.error}</p>}
       {sendState?.success && <p className="text-sm text-emerald-400">Invited {sendState.invited} players.</p>}
@@ -118,11 +119,11 @@ export function InvitationsPanel({ tournamentId, tournamentStatus, registrationF
                 <td className="px-4 py-3 text-slate-400">{row.registrationStatus ?? 'None'}</td>
                 <td className="px-4 py-3">
                   {(row.status === 'pending' || row.status === 'expired') && (
-                    <form action={resendAction}>
+                    <ActionForm action={resendAction}>
                       <input type="hidden" name="tournamentId" value={tournamentId} />
                       <input type="hidden" name="playerId" value={row.playerId} />
                       <ActionButton label={row.status === 'expired' || new Date(row.expiresAt) <= new Date() ? 'Revive & resend' : 'Resend'} pendingLabel="Sending…" />
-                    </form>
+                    </ActionForm>
                   )}
                   {row.status === 'accepted' && row.paymentStatus !== 'paid' && <span className="text-xs text-amber-300">Player can pay on dashboard</span>}
                   {canRecordManualPayment({ isAdmin, tournamentStatus, invitationStatus: row.status,
@@ -142,7 +143,7 @@ export function InvitationsPanel({ tournamentId, tournamentStatus, registrationF
 
       <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
         <h3 className="mb-3 text-sm font-bold text-white">Manually add a player</h3>
-        <form action={addAction} className="flex gap-2">
+        <ActionForm action={addAction} className="flex gap-2">
           <input type="hidden" name="tournamentId" value={tournamentId} />
           <input
             name="username"
@@ -151,7 +152,7 @@ export function InvitationsPanel({ tournamentId, tournamentStatus, registrationF
             className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-violet-500 focus:outline-none"
           />
           <ActionButton label="Add" pendingLabel="Adding…" />
-        </form>
+        </ActionForm>
         {addState?.error && <p className="mt-2 text-sm text-red-400">{addState.error}</p>}
         {addState?.success && <p className="mt-2 text-sm text-emerald-400">Player added.</p>}
       </div>

@@ -8,6 +8,7 @@ import {
 } from '@/lib/friends/actions'
 import { Avatar } from '@/components/shared/Avatar'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface FriendRequestRow {
   id: string
@@ -99,18 +100,18 @@ function IncomingRequestRow({ req }: { req: FriendRequestRow }) {
         frameUrl={req.requesterFrameUrl}
       />
       <div className="flex shrink-0 gap-2">
-        <form action={action}>
+        <ActionForm action={action}>
           <input type="hidden" name="id" value={req.id} />
           <SubmitButton pendingLabel="Accepting…" className="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-violet-500">
             Accept
           </SubmitButton>
-        </form>
-        <form action={declineAction}>
+        </ActionForm>
+        <ActionForm action={declineAction}>
           <input type="hidden" name="id" value={req.id} />
           <SubmitButton pendingLabel="Declining…" className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:border-slate-500">
             Decline
           </SubmitButton>
-        </form>
+        </ActionForm>
       </div>
       {(state?.error || declineState?.error) && (
         <p className="text-xs text-red-400">{state?.error || declineState?.error}</p>
@@ -129,12 +130,12 @@ function FriendRow({ friend }: { friend: FriendRow }) {
         name={friend.friendName}
         frameUrl={friend.friendFrameUrl}
       />
-      <form action={action}>
+      <ActionForm action={action}>
         <input type="hidden" name="id" value={friend.id} />
         <SubmitButton pendingLabel="Removing…" className="shrink-0 text-xs font-semibold text-red-400 hover:text-red-300">
           Remove
         </SubmitButton>
-      </form>
+      </ActionForm>
       {state?.error && <p className="text-xs text-red-400">{state.error}</p>}
     </div>
   )

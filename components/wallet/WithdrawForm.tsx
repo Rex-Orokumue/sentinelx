@@ -4,6 +4,7 @@ import { requestWalletWithdrawal, type WalletWithdrawalState } from '@/lib/walle
 import { formatNaira } from '@/lib/format'
 import { Field } from '@/components/dashboard/FormField'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function WithdrawForm({ balance, hasActive }: { balance: number; hasActive: boolean }) {
   const [state, formAction] = useFormState<WalletWithdrawalState, FormData>(requestWalletWithdrawal, undefined)
@@ -17,7 +18,7 @@ export function WithdrawForm({ balance, hasActive }: { balance: number; hasActiv
   }
 
   return (
-    <form action={formAction} className="space-y-4">
+    <ActionForm action={formAction} className="space-y-4">
       <Field name="amount" label={`Amount (₦, up to ${formatNaira(balance)})`} type="number" min={100} max={balance} placeholder="100" />
       <p className="text-xs text-sx-gray">Available: {formatNaira(balance)} · Min: ₦100</p>
       {state?.error && <p className="text-sm text-red-400">{state.error}</p>}
@@ -27,6 +28,6 @@ export function WithdrawForm({ balance, hasActive }: { balance: number; hasActiv
       >
         Withdraw
       </SubmitButton>
-    </form>
+    </ActionForm>
   )
 }

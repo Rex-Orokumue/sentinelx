@@ -4,6 +4,7 @@ import { useFormState } from 'react-dom'
 import { refundRegistration, type RefundState } from '@/lib/tournaments/admin-actions'
 import { formatNaira } from '@/lib/format'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function RefundButton({
   registrationId,
@@ -33,7 +34,7 @@ export function RefundButton({
     )
   }
   return (
-    <form action={action} className="flex flex-col gap-1.5">
+    <ActionForm action={action} className="flex flex-col gap-1.5">
       <input type="hidden" name="registrationId" value={registrationId} />
       <input type="hidden" name="tournamentId" value={tournamentId} />
       <input type="hidden" name="playerId" value={playerId} />
@@ -56,6 +57,6 @@ export function RefundButton({
         </button>
       </div>
       {state?.error && <p className="text-xs text-red-400">{state.error}</p>}
-    </form>
+    </ActionForm>
   )
 }

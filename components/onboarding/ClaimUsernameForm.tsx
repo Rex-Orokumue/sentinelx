@@ -8,6 +8,7 @@ import { useUsernameAvailability } from '@/hooks/useUsernameAvailability'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { ActionForm } from '@/components/ui/action-form'
 
 function SubmitButton({ disabled }: { disabled: boolean }) {
   const t = useTranslations('auth.usernameStep')
@@ -32,7 +33,7 @@ export function ClaimUsernameForm({
   const availability = useUsernameAvailability(username)
 
   return (
-    <form action={formAction} className="space-y-4">
+    <ActionForm action={formAction} className="space-y-4">
       {next && <input type="hidden" name="next" value={next} />}
       <div className="space-y-1.5">
         <Label htmlFor="username-input">{t('common.username')}</Label>
@@ -65,6 +66,6 @@ export function ClaimUsernameForm({
       </div>
       {state?.errorCode && <p className="text-sm text-red-400">{t(`errors.${state.errorCode}`)}</p>}
       <SubmitButton disabled={availability !== 'available' && availability !== 'unknown'} />
-    </form>
+    </ActionForm>
   )
 }

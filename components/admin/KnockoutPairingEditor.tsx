@@ -6,6 +6,7 @@ import {
   swapKnockoutPairing,
   type KnockoutPairingState,
 } from '@/lib/tournaments/knockout-pairing-actions'
+import { ActionForm } from '@/components/ui/action-form'
 
 interface Participant {
   id: string
@@ -101,7 +102,7 @@ export function KnockoutPairingEditor({
           : `Change the pairings for this unplayed round. Affected ${nounPlural} are re-notified.`}
       </p>
 
-      <form action={formAction} className="mt-3 space-y-2">
+      <ActionForm action={formAction} className="mt-3 space-y-2">
         <input type="hidden" name="tournamentId" value={tournamentId} />
         <input type="hidden" name="round" value={round} />
         <input type="hidden" name="assignment" value={JSON.stringify(assignment)} />
@@ -143,7 +144,7 @@ export function KnockoutPairingEditor({
         <fieldset disabled={!valid} className="disabled:opacity-60">
           <SubmitButton label={mode === 'create' ? `Create ${label}` : `Save ${label} pairings`} />
         </fieldset>
-      </form>
+      </ActionForm>
     </div>
   )
 }

@@ -2,6 +2,7 @@
 import { useFormState, useFormStatus } from 'react-dom'
 import { purchaseStoreItem, equipStoreItem } from '@/lib/coins/actions'
 import { ImagePlaceholder } from '@/components/ui/ImagePlaceholder'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface StoreItem {
   id: string
@@ -59,15 +60,15 @@ export function StoreItemCard({
       ) : equipped ? (
         <span className="block rounded-lg bg-sx-green/20 px-3 py-2 text-center text-xs font-bold text-sx-green">Equipped</span>
       ) : owned ? (
-        <form action={equipAction}>
+        <ActionForm action={equipAction}>
           <input type="hidden" name="itemId" value={item.id} />
           <SubmitButton variant="equip">Equip</SubmitButton>
-        </form>
+        </ActionForm>
       ) : (
-        <form action={purchaseAction}>
+        <ActionForm action={purchaseAction}>
           <input type="hidden" name="itemId" value={item.id} />
           <SubmitButton variant="buy">Buy</SubmitButton>
-        </form>
+        </ActionForm>
       )}
       {purchaseState?.error && <p className="mt-1 text-[10px] text-red-400">{purchaseState.error}</p>}
       {equipState?.error && <p className="mt-1 text-[10px] text-red-400">{equipState.error}</p>}

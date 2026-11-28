@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { useFormState, useFormStatus } from 'react-dom'
 import { sendChallenge, type FriendlyActionState } from '@/lib/friendly-matches/actions'
+import { ActionForm } from '@/components/ui/action-form'
 
 function SendChallengeButton({ showStake }: { showStake: boolean }) {
   const { pending } = useFormStatus()
@@ -23,7 +24,7 @@ export function ChallengeButton({ opponentId }: { opponentId: string }) {
   if (state?.success) return <p className="text-sm text-emerald-400">Challenge sent.</p>
 
   return (
-    <form action={action} className="space-y-2">
+    <ActionForm action={action} className="space-y-2">
       <input type="hidden" name="opponentId" value={opponentId} />
       <input
         name="gameCode"
@@ -59,6 +60,6 @@ export function ChallengeButton({ opponentId }: { opponentId: string }) {
       )}
       <SendChallengeButton showStake={showStake} />
       {state?.error && <p className="text-xs text-red-400">{state.error}</p>}
-    </form>
+    </ActionForm>
   )
 }

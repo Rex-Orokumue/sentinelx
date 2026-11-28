@@ -6,6 +6,7 @@ import { submitFriendlyResult } from '@/lib/friendly-matches/result-actions'
 import { acceptChallenge, declineChallenge, setGameCode, type FriendlyActionState } from '@/lib/friendly-matches/actions'
 import { createClient } from '@/lib/supabase/client'
 import { SITE_URL } from '@/lib/seo/site'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function MatchRoom({
   matchId,
@@ -53,13 +54,13 @@ export function MatchRoom({
         {myPaid ? (
           <p className="text-sm font-semibold text-emerald-400">You&apos;ve paid — waiting on your opponent.</p>
         ) : (
-          <form action={payAction}>
+          <ActionForm action={payAction}>
             <input type="hidden" name="id" value={matchId} />
             <button type="submit" className="rounded-xl bg-violet-600 px-6 py-3 text-sm font-bold text-white hover:bg-violet-500">
               Pay {stakeLabel}
             </button>
             {payState?.error && <p className="mt-2 text-xs text-red-400">{payState.error}</p>}
-          </form>
+          </ActionForm>
         )}
       </div>
     )
@@ -152,18 +153,18 @@ function PendingChallenge({ matchId, isChallenger }: { matchId: string; isChalle
     <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5 text-center">
       <p className="text-sm text-slate-300">You&apos;ve been challenged to a friendly match.</p>
       <div className="flex justify-center gap-3">
-        <form action={acceptAction}>
+        <ActionForm action={acceptAction}>
           <input type="hidden" name="id" value={matchId} />
           <button type="submit" className="rounded-xl bg-violet-600 px-6 py-3 text-sm font-bold text-white hover:bg-violet-500">
             Accept
           </button>
-        </form>
-        <form action={declineAction}>
+        </ActionForm>
+        <ActionForm action={declineAction}>
           <input type="hidden" name="id" value={matchId} />
           <button type="submit" className="rounded-xl border border-slate-700 px-6 py-3 text-sm font-semibold text-slate-300 hover:border-slate-500">
             Decline
           </button>
-        </form>
+        </ActionForm>
       </div>
       {(acceptState?.error || declineState?.error) && (
         <p className="text-xs text-red-400">{acceptState?.error || declineState?.error}</p>
@@ -272,7 +273,7 @@ function ResultForm({ matchId }: { matchId: string }) {
   }
 
   return (
-    <form action={action} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-4">
+    <ActionForm action={action} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-4">
       <input type="hidden" name="id" value={matchId} />
       <input type="hidden" name="screenshotPath" value={screenshotPath} />
       <p className="text-sm font-bold text-white">Submit the result</p>
@@ -290,6 +291,6 @@ function ResultForm({ matchId }: { matchId: string }) {
       )}
       {state?.error && <p className="text-xs text-red-400">{state.error}</p>}
       <ResultSubmitButton screenshotPath={screenshotPath} uploading={uploading} />
-    </form>
+    </ActionForm>
   )
 }

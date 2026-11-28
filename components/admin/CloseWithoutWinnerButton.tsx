@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useFormState } from 'react-dom'
 import { closeTournamentWithoutWinner, type CloseNoWinnerState } from '@/lib/tournaments/no-winner-actions'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function CloseWithoutWinnerButton({ id, title }: { id: string; title: string }) {
   const [state, action] = useFormState<CloseNoWinnerState, FormData>(closeTournamentWithoutWinner, undefined)
@@ -20,7 +21,7 @@ export function CloseWithoutWinnerButton({ id, title }: { id: string; title: str
     )
   }
   return (
-    <form action={action} className="flex w-full flex-col gap-2 sm:w-80">
+    <ActionForm action={action} className="flex w-full flex-col gap-2 sm:w-80">
       <input type="hidden" name="id" value={id} />
       <p className="text-xs font-semibold text-amber-400">
         Close {title} with the final left undecided? Neither finalist gets a prize, season points, coins or XP.
@@ -50,6 +51,6 @@ export function CloseWithoutWinnerButton({ id, title }: { id: string; title: str
         </button>
       </div>
       {state?.error && <p className="text-xs text-red-400">{state.error}</p>}
-    </form>
+    </ActionForm>
   )
 }

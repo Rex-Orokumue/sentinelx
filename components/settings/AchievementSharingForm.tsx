@@ -2,6 +2,7 @@
 import { useFormState } from 'react-dom'
 import { updateAchievementSharingPrefs, type PrefsState } from '@/lib/settings/notification-prefs'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface AchievementSharingPrefs {
   tournament: boolean
@@ -28,7 +29,7 @@ export function AchievementSharingForm({ prefs }: { prefs: AchievementSharingPre
       <p className="mt-1 text-xs text-sx-gray">
         When you unlock an achievement, auto-post it to the community feed for others to celebrate.
       </p>
-      <form action={formAction} className="mt-4 space-y-3 border-t border-sx-border pt-4">
+      <ActionForm action={formAction} className="mt-4 space-y-3 border-t border-sx-border pt-4">
         {LABELS.map(([key, label]) => (
           <label key={key} className="flex items-center justify-between text-sm text-white">
             {label}
@@ -40,7 +41,7 @@ export function AchievementSharingForm({ prefs }: { prefs: AchievementSharingPre
         <SubmitButton pendingLabel="Saving…" className="rounded-lg bg-sx-purple px-5 py-2.5 text-sm font-bold text-white hover:bg-sx-purple-light">
           Save Changes
         </SubmitButton>
-      </form>
+      </ActionForm>
     </section>
   )
 }

@@ -3,6 +3,7 @@ import { useFormState, useFormStatus } from 'react-dom'
 import { confirmLobby, type LobbyResultState } from '@/lib/tournaments/lobby-result-actions'
 import type { LobbyGridRow } from '@/lib/tournaments/lobby-grid'
 import type { LobbyFlag } from '@/lib/tournaments/lobby-validation'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function LobbyResultGrid({
   lobbyId,
@@ -57,7 +58,7 @@ export function LobbyResultGrid({
   }
 
   return (
-    <form action={formAction} className="space-y-4">
+    <ActionForm action={formAction} className="space-y-4">
       <input type="hidden" name="lobbyId" value={lobbyId} />
 
       {blocking.map((f, i) => (
@@ -138,7 +139,7 @@ export function LobbyResultGrid({
       {state?.error && <p className="text-xs text-red-400">{state.error}</p>}
       {state?.success && <p className="text-xs text-emerald-400">Lobby confirmed.</p>}
       <ConfirmButton blocked={blocking.length > 0} />
-    </form>
+    </ActionForm>
   )
 }
 

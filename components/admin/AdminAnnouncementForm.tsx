@@ -3,18 +3,21 @@ import { useRef } from 'react'
 import { useFormState } from 'react-dom'
 import { createAnnouncement, type AdminActionState } from '@/lib/community/admin-actions'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function AdminAnnouncementForm() {
-  const [state, action] = useFormState<AdminActionState, FormData>(createAnnouncement, undefined)
   const formRef = useRef<HTMLFormElement>(null)
+  // Clear the box only once the post has gone through, so a failed post keeps the text.
+  const [state, action] = useFormState<AdminActionState, FormData>(async (previous, formData) => {
+    const result = await createAnnouncement(previous, formData)
+    if (!result?.error) formRef.current?.reset()
+    return result
+  }, undefined)
 
   return (
-    <form
+    <ActionForm
       ref={formRef}
-      action={(fd) => {
-        action(fd)
-        formRef.current?.reset()
-      }}
+      action={action}
       className="rounded-2xl border border-slate-800 bg-slate-900 p-4"
     >
       <p className="text-sm font-bold text-white">Post an announcement</p>
@@ -32,6 +35,6 @@ export function AdminAnnouncementForm() {
         </SubmitButton>
       </div>
       {state?.error && <p className="mt-2 text-xs text-red-400">{state.error}</p>}
-    </form>
+    </ActionForm>
   )
 }

@@ -5,6 +5,7 @@ import { completeProfileOnboarding, type CompleteProfileOnboardingState } from '
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { ActionForm } from '@/components/ui/action-form'
 
 const ERROR_MESSAGES: Record<string, string> = {
   invalid_input: 'Please fill in every field and pick at least one game.',
@@ -51,7 +52,7 @@ export function OnboardingProfileForm({
   }
 
   return (
-    <form action={formAction} className="space-y-4">
+    <ActionForm action={formAction} className="space-y-4">
       {next && <input type="hidden" name="next" value={next} />}
       <div className="space-y-1.5">
         <Label htmlFor="country">Country</Label>
@@ -113,6 +114,6 @@ export function OnboardingProfileForm({
 
       {state?.errorCode && <p className="text-sm text-red-400">{ERROR_MESSAGES[state.errorCode]}</p>}
       <SubmitButton />
-    </form>
+    </ActionForm>
   )
 }

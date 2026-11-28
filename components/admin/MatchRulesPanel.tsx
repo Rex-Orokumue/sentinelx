@@ -5,6 +5,7 @@ import { MatchRuleForm, type MatchRuleRow } from './MatchRuleForm'
 import { createMatchRule, updateMatchRule, deleteMatchRule, reactivateMatchRule, reorderMatchRules } from '@/lib/games/match-rule-actions'
 import type { MatchRuleActionState } from '@/lib/games/match-rule-actions'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 function reordered(ids: string[], index: number, direction: -1 | 1): string[] {
   const target = index + direction
@@ -36,25 +37,25 @@ export function MatchRulesPanel({ gameId, modeId, matchRules }: { gameId: string
             <p className="text-sm font-semibold text-white">{r.name}</p>
             <div className="flex gap-1.5">
               {i > 0 && (
-                <form action={reorderAction}>
+                <ActionForm action={reorderAction}>
                   <input type="hidden" name="gameId" value={gameId} />
                   <input type="hidden" name="orderedIds" value={JSON.stringify(reordered(ids, i, -1))} />
                   <SubmitButton pendingLabel="…" className="rounded-lg border border-slate-700 px-2 py-1 text-xs font-bold text-slate-200 hover:border-slate-500">↑</SubmitButton>
-                </form>
+                </ActionForm>
               )}
               {i < activeRules.length - 1 && (
-                <form action={reorderAction}>
+                <ActionForm action={reorderAction}>
                   <input type="hidden" name="gameId" value={gameId} />
                   <input type="hidden" name="orderedIds" value={JSON.stringify(reordered(ids, i, 1))} />
                   <SubmitButton pendingLabel="…" className="rounded-lg border border-slate-700 px-2 py-1 text-xs font-bold text-slate-200 hover:border-slate-500">↓</SubmitButton>
-                </form>
+                </ActionForm>
               )}
               <button type="button" onClick={() => setEditingId(r.id)} className="rounded-lg border border-slate-700 px-2.5 py-1 text-xs font-bold text-slate-200 hover:border-slate-500">Edit</button>
-              <form action={deleteAction}>
+              <ActionForm action={deleteAction}>
                 <input type="hidden" name="gameId" value={gameId} />
                 <input type="hidden" name="id" value={r.id} />
                 <SubmitButton pendingLabel="…" className="rounded-lg border border-red-900 px-2.5 py-1 text-xs font-bold text-red-400 hover:border-red-700">Remove</SubmitButton>
-              </form>
+              </ActionForm>
             </div>
           </div>
         ),
@@ -74,11 +75,11 @@ export function MatchRulesPanel({ gameId, modeId, matchRules }: { gameId: string
           {inactiveRules.map((r) => (
             <div key={r.id} className="flex items-center justify-between rounded-lg border border-slate-800/60 bg-slate-950/50 p-2.5 opacity-60">
               <p className="text-sm text-slate-400">{r.name}</p>
-              <form action={reactivateAction}>
+              <ActionForm action={reactivateAction}>
                 <input type="hidden" name="gameId" value={gameId} />
                 <input type="hidden" name="id" value={r.id} />
                 <SubmitButton pendingLabel="…" className="rounded-lg border border-slate-700 px-2.5 py-1 text-xs font-bold text-slate-200 hover:border-slate-500">Reactivate</SubmitButton>
-              </form>
+              </ActionForm>
             </div>
           ))}
           {reactivateState?.error && <p className="text-xs text-red-400">{reactivateState.error}</p>}

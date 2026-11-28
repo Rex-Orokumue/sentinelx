@@ -11,6 +11,7 @@ import { CancelTournamentButton } from './CancelTournamentButton'
 import { CloseWithoutWinnerButton } from './CloseWithoutWinnerButton'
 import { GameBadge } from '@/components/game/GameBadge'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 function OpenRegistrationButton({ canPublish }: { canPublish: boolean }) {
   const { pending } = useFormStatus()
@@ -119,13 +120,13 @@ export function TournamentListRow({ t, isAdmin }: { t: AdminTournamentRow; isAdm
             </Link>
           )}
           {isDraft && (
-            <form action={openAction}>
+            <ActionForm action={openAction}>
               <input type="hidden" name="id" value={t.id} />
               <OpenRegistrationButton canPublish={canPublish} />
-            </form>
+            </ActionForm>
           )}
           {isDraft && isAdmin && (
-            <form action={delAction}>
+            <ActionForm action={delAction}>
               <input type="hidden" name="id" value={t.id} />
               <SubmitButton
                 pendingLabel="Deleting…"
@@ -133,7 +134,7 @@ export function TournamentListRow({ t, isAdmin }: { t: AdminTournamentRow; isAdm
               >
                 Delete
               </SubmitButton>
-            </form>
+            </ActionForm>
           )}
           {canCloseWithoutWinner && <CloseWithoutWinnerButton id={t.id} title={t.title} />}
           {canCancel && (

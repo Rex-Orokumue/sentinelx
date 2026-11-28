@@ -4,6 +4,7 @@ import { useFormState } from 'react-dom'
 import { manualCreditWalletFormAction, type ManualCreditFormState } from '@/lib/admin/wallet-actions'
 import { formatNaira, formatDateTime } from '@/lib/format'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface AdminWalletRow {
   playerId: string
@@ -48,7 +49,7 @@ export function WalletListRow({ wallet }: { wallet: AdminWalletRow }) {
           Credit wallet…
         </button>
       ) : (
-        <form action={action} className="mt-3 space-y-2">
+        <ActionForm action={action} className="mt-3 space-y-2">
           <input type="hidden" name="playerId" value={wallet.playerId} />
           <input name="amount" type="number" min={1} placeholder="Amount (₦)" required className={inputClass} />
           <input name="reason" placeholder="Reason (required)" required className={`w-full ${inputClass}`} />
@@ -68,7 +69,7 @@ export function WalletListRow({ wallet }: { wallet: AdminWalletRow }) {
               Cancel
             </button>
           </div>
-        </form>
+        </ActionForm>
       )}
       {state?.success && (
         <p className="mt-2 text-xs text-emerald-400">Credited — new balance {formatNaira(state.balance ?? 0)}.</p>

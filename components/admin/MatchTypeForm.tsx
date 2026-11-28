@@ -1,6 +1,7 @@
 'use client'
 import { useFormState } from 'react-dom'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface MatchTypeRow {
   id: string
@@ -25,7 +26,7 @@ export function MatchTypeForm({
   if (state?.success) onDone?.()
 
   return (
-    <form action={formAction} className="space-y-3 rounded-xl border border-slate-800 bg-slate-950 p-4">
+    <ActionForm action={formAction} className="space-y-3 rounded-xl border border-slate-800 bg-slate-950 p-4">
       {existing && <input type="hidden" name="id" value={existing.id} />}
       <input
         name="name"
@@ -42,6 +43,6 @@ export function MatchTypeForm({
       <SubmitButton pendingLabel="Saving…" className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-bold text-white hover:bg-violet-500">
         {existing ? 'Save match type' : 'Add match type'}
       </SubmitButton>
-    </form>
+    </ActionForm>
   )
 }

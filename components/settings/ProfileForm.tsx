@@ -7,6 +7,7 @@ import { compressImageToWebp } from '@/lib/avatars/compress'
 import { HexAvatar } from '@/components/shared/HexAvatar'
 import type { MembershipTier } from '@/lib/membership/tiers'
 import type { SettingsCountryOptions } from '@/lib/profile/country-options'
+import { ActionForm } from '@/components/ui/action-form'
 
 function SaveButton({ disabled }: { disabled: boolean }) {
   const { pending } = useFormStatus()
@@ -110,7 +111,7 @@ export function ProfileForm({
   return (
     <section className="rounded-2xl border border-sx-border bg-sx-surface p-5">
       <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-white">Profile</h2>
-      <form action={formAction} className="space-y-4">
+      <ActionForm action={formAction} className="space-y-4">
         <input type="hidden" name="avatarUrl" value={avatarUrl ?? ''} />
         <div className="flex items-center gap-4">
           <HexAvatar src={avatarUrl} username={profile.displayName ?? profile.username} tier={profile.membershipTier} size="lg" frameUrl={profile.frameUrl} />
@@ -201,7 +202,7 @@ export function ProfileForm({
         {state?.error && <p className="text-sm text-red-400">{state.error}</p>}
         {state?.success && <p className="text-sm text-emerald-400">Profile updated.</p>}
         <SaveButton disabled={uploading || selectedGames.size === 0} />
-      </form>
+      </ActionForm>
     </section>
   )
 }

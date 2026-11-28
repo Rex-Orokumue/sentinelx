@@ -13,6 +13,7 @@ import { SquadEntryFlow } from './SquadEntryFlow'
 import { squadInviteShareUrl } from '@/lib/tournaments/squad-share'
 import type { RegistrationField } from '@/lib/tournaments/registration-fields'
 import { NextMatchInvitationCard } from '@/components/dashboard/NextMatchInvitationCard'
+import { ActionForm } from '@/components/ui/action-form'
 
 const box = 'rounded-2xl border border-slate-800 bg-slate-900 p-5'
 
@@ -270,7 +271,7 @@ function WaitlistForm({
   }
 
   return (
-    <form action={formAction} className="space-y-3">
+    <ActionForm action={formAction} className="space-y-3">
       <input type="hidden" name="tournamentId" value={tournamentId} />
       <Field name="displayName" label="Display name" defaultValue={prefill.displayName} />
       <Field
@@ -306,7 +307,7 @@ function WaitlistForm({
         actionLabel="Join waitlist"
         pendingLabel="Joining…"
       />
-    </form>
+    </ActionForm>
   )
 }
 
@@ -407,7 +408,7 @@ function RegisterForm({
 
   return (
     <>
-      <form action={formAction} className="space-y-3">
+      <ActionForm action={formAction} className="space-y-3">
         <input type="hidden" name="tournamentId" value={tournamentId} />
         {squadId && <input type="hidden" name="squadId" value={squadId} />}
         <Field name="displayName" label="Display name" defaultValue={prefill.displayName} />
@@ -471,7 +472,7 @@ function RegisterForm({
           actionLabel={label}
           pendingLabel={pendingLabel}
         />
-      </form>
+      </ActionForm>
       <p className="mt-2 text-center text-xs text-slate-500">
         {youPay === 0 && tier !== '0'
           ? 'Free entry — coins cover the full fee.'

@@ -8,6 +8,7 @@ import { unlinkGoogle, type UnlinkState } from '@/lib/auth/identities'
 import { createClient } from '@/lib/supabase/client'
 import { willGoogleRelink } from '@/lib/auth/relink'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export type SignInMethod = { provider: string; email: string | null }
 
@@ -132,7 +133,7 @@ function UnlinkGoogle({
   }
 
   return (
-    <form action={formAction} className="w-full space-y-2 rounded-xl border border-sx-border bg-slate-950/40 p-3">
+    <ActionForm action={formAction} className="w-full space-y-2 rounded-xl border border-sx-border bg-slate-950/40 p-3">
       <p className="text-xs leading-relaxed text-sx-gray">{t('unlinkExplain')}</p>
       {/* Unlinking on its own does not hold while the two addresses match —
           GoTrue re-attaches the identity on the next Google sign-in. Saying so
@@ -179,6 +180,6 @@ function UnlinkGoogle({
           {t('cancel')}
         </button>
       </div>
-    </form>
+    </ActionForm>
   )
 }

@@ -9,6 +9,7 @@ import {
 } from '@/lib/admin/player-economy-actions'
 import { formatDateTime } from '@/lib/format'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface UnlockedAchievement {
   achievementId: string
@@ -88,7 +89,7 @@ export function PlayerEconomyPanel({
 function GrantCoinsForm({ playerId }: { playerId: string }) {
   const [state, action] = useFormState<EconomyActionState, FormData>(grantCoins, undefined)
   return (
-    <form action={action} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+    <ActionForm action={action} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
       <h3 className="text-sm font-bold text-white">Grant SX Coins</h3>
       <input type="hidden" name="playerId" value={playerId} />
       <div className="grid grid-cols-2 gap-3">
@@ -103,14 +104,14 @@ function GrantCoinsForm({ playerId }: { playerId: string }) {
       >
         Grant coins
       </SubmitButton>
-    </form>
+    </ActionForm>
   )
 }
 
 function DeductCoinsForm({ playerId }: { playerId: string }) {
   const [state, action] = useFormState<EconomyActionState, FormData>(deductCoins, undefined)
   return (
-    <form action={action} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+    <ActionForm action={action} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
       <h3 className="text-sm font-bold text-white">Deduct SX Coins</h3>
       <input type="hidden" name="playerId" value={playerId} />
       <div className="grid grid-cols-2 gap-3">
@@ -125,14 +126,14 @@ function DeductCoinsForm({ playerId }: { playerId: string }) {
       >
         Deduct coins
       </SubmitButton>
-    </form>
+    </ActionForm>
   )
 }
 
 function GrantXpForm({ playerId }: { playerId: string }) {
   const [state, action] = useFormState<EconomyActionState, FormData>(grantXp, undefined)
   return (
-    <form action={action} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+    <ActionForm action={action} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
       <h3 className="text-sm font-bold text-white">Grant XP</h3>
       <input type="hidden" name="playerId" value={playerId} />
       <div className="grid grid-cols-2 gap-3">
@@ -147,7 +148,7 @@ function GrantXpForm({ playerId }: { playerId: string }) {
       >
         Grant XP
       </SubmitButton>
-    </form>
+    </ActionForm>
   )
 }
 
@@ -155,7 +156,7 @@ function ManualUnlockForm({ playerId, locked }: { playerId: string; locked: Admi
   const [state, action] = useFormState<EconomyActionState, FormData>(manuallyUnlockAchievement, undefined)
   if (locked.length === 0) return null
   return (
-    <form action={action} className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3">
+    <ActionForm action={action} className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3">
       <input type="hidden" name="playerId" value={playerId} />
       <select name="achievementId" required className={inputClass}>
         <option value="">Manually unlock…</option>
@@ -173,6 +174,6 @@ function ManualUnlockForm({ playerId, locked }: { playerId: string; locked: Admi
       </SubmitButton>
       {state?.error && <p className="w-full text-xs text-red-400">{state.error}</p>}
       {state?.success && <p className="w-full text-xs text-emerald-400">Unlocked.</p>}
-    </form>
+    </ActionForm>
   )
 }

@@ -4,6 +4,7 @@ import { useFormState, useFormStatus } from 'react-dom'
 import { equipStoreItem } from '@/lib/coins/actions'
 import { STORE_CATEGORY_LABELS } from '@/components/store/StoreGrid'
 import type { OwnedItem } from '@/lib/dashboard/owned-items'
+import { ActionForm } from '@/components/ui/action-form'
 
 // No seeded store item currently sets preview_url (supabase/migrations/052_sx_coins_store.sql),
 // so this fallback is the default render today, not a rare edge case — kept intentionally
@@ -32,11 +33,11 @@ function SubmitButton() {
 function EquipButton({ itemId }: { itemId: string }) {
   const [state, action] = useFormState(equipStoreItem, undefined)
   return (
-    <form action={action} className="shrink-0">
+    <ActionForm action={action} className="shrink-0">
       <input type="hidden" name="itemId" value={itemId} />
       <SubmitButton />
       {state?.error && <p className="mt-1 text-[10px] text-red-400">{state.error}</p>}
-    </form>
+    </ActionForm>
   )
 }
 

@@ -1,6 +1,7 @@
 'use client'
 import { useFormState, useFormStatus } from 'react-dom'
 import { movePlayerToGroup, type MoveGroupState } from '@/lib/tournaments/group-admin-actions'
+import { ActionForm } from '@/components/ui/action-form'
 
 function MoveButton() {
   const { pending } = useFormStatus()
@@ -34,7 +35,7 @@ export function MovePlayerForm({
   if (otherGroups.length === 0) return null
 
   return (
-    <form action={action} className="flex items-center justify-end gap-1">
+    <ActionForm action={action} className="flex items-center justify-end gap-1">
       <input type="hidden" name="tournamentId" value={tournamentId} />
       <input type="hidden" name="playerId" value={playerId} />
       <select
@@ -54,6 +55,6 @@ export function MovePlayerForm({
       </select>
       <MoveButton />
       {state?.error && <span className="text-[11px] text-red-400">{state.error}</span>}
-    </form>
+    </ActionForm>
   )
 }

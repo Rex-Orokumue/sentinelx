@@ -11,6 +11,7 @@ import type { MatchRuleRow } from './MatchRuleForm'
 import { createMode, updateMode, deleteMode, reactivateMode, reorderModes } from '@/lib/games/mode-actions'
 import type { ModeActionState } from '@/lib/games/mode-actions'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 function reordered(ids: string[], index: number, direction: -1 | 1): string[] {
   const target = index + direction
@@ -61,25 +62,25 @@ export function ModesPanel({
               </button>
               <div className="flex shrink-0 gap-1.5">
                 {i > 0 && (
-                  <form action={reorderAction}>
+                  <ActionForm action={reorderAction}>
                     <input type="hidden" name="gameId" value={gameId} />
                     <input type="hidden" name="orderedIds" value={JSON.stringify(reordered(ids, i, -1))} />
                     <SubmitButton pendingLabel="…" className="rounded-lg border border-slate-700 px-2 py-1.5 text-xs font-bold text-slate-200 hover:border-slate-500">↑</SubmitButton>
-                  </form>
+                  </ActionForm>
                 )}
                 {i < activeModes.length - 1 && (
-                  <form action={reorderAction}>
+                  <ActionForm action={reorderAction}>
                     <input type="hidden" name="gameId" value={gameId} />
                     <input type="hidden" name="orderedIds" value={JSON.stringify(reordered(ids, i, 1))} />
                     <SubmitButton pendingLabel="…" className="rounded-lg border border-slate-700 px-2 py-1.5 text-xs font-bold text-slate-200 hover:border-slate-500">↓</SubmitButton>
-                  </form>
+                  </ActionForm>
                 )}
                 <button type="button" onClick={() => setEditingId(m.id)} className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-200 hover:border-slate-500">Edit</button>
-                <form action={deleteAction}>
+                <ActionForm action={deleteAction}>
                   <input type="hidden" name="gameId" value={gameId} />
                   <input type="hidden" name="id" value={m.id} />
                   <SubmitButton pendingLabel="Removing…" className="rounded-lg border border-red-900 px-3 py-1.5 text-xs font-bold text-red-400 hover:border-red-700">Remove</SubmitButton>
-                </form>
+                </ActionForm>
               </div>
             </div>
             {expandedId === m.id && (
@@ -107,11 +108,11 @@ export function ModesPanel({
           {inactiveModes.map((m) => (
             <div key={m.id} className="flex items-center justify-between rounded-xl border border-slate-800/60 bg-slate-900/50 p-3 opacity-60">
               <p className="text-sm text-slate-400">{m.name} <span className="text-slate-600">({m.competitionFormat})</span></p>
-              <form action={reactivateAction}>
+              <ActionForm action={reactivateAction}>
                 <input type="hidden" name="gameId" value={gameId} />
                 <input type="hidden" name="id" value={m.id} />
                 <SubmitButton pendingLabel="…" className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-200 hover:border-slate-500">Reactivate</SubmitButton>
-              </form>
+              </ActionForm>
             </div>
           ))}
           {reactivateState?.error && <p className="text-xs text-red-400">{reactivateState.error}</p>}

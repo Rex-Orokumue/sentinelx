@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useFormState } from 'react-dom'
 import { triggerResolvePendingMatches, type ResolveState } from '@/lib/matches/noshow-actions'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function ResolvePendingMatchesButton({ tournamentId }: { tournamentId: string }) {
   const [state, action] = useFormState<ResolveState, FormData>(triggerResolvePendingMatches, undefined)
@@ -20,7 +21,7 @@ export function ResolvePendingMatchesButton({ tournamentId }: { tournamentId: st
     )
   }
   return (
-    <form action={action} className="flex flex-col items-start gap-1.5">
+    <ActionForm action={action} className="flex flex-col items-start gap-1.5">
       <input type="hidden" name="tournamentId" value={tournamentId} />
       <p className="text-xs text-amber-400">
         Flags any match past its deadline with no confirmed result for your review — nothing is scored
@@ -43,6 +44,6 @@ export function ResolvePendingMatchesButton({ tournamentId }: { tournamentId: st
       </div>
       {state?.success && <span className="text-xs text-emerald-400">Flagged {state.flagged} match(es) for review.</span>}
       {state?.error && <span className="text-xs text-red-400">{state.error}</span>}
-    </form>
+    </ActionForm>
   )
 }

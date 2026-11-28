@@ -3,6 +3,7 @@ import { useFormState } from 'react-dom'
 import { SubmitButton } from '@/components/ui/submit-button'
 import type { RegistrationFieldActionState } from '@/lib/games/registration-fields-actions'
 import type { RegistrationField } from '@/lib/tournaments/registration-fields'
+import { ActionForm } from '@/components/ui/action-form'
 
 type Action = (prev: RegistrationFieldActionState, fd: FormData) => Promise<RegistrationFieldActionState>
 
@@ -21,7 +22,7 @@ export function RegistrationFieldForm({
   if (state?.success) onDone?.()
 
   return (
-    <form action={formAction} className="space-y-3 rounded-xl border border-slate-800 bg-slate-950 p-4">
+    <ActionForm action={formAction} className="space-y-3 rounded-xl border border-slate-800 bg-slate-950 p-4">
       <input type="hidden" name="gameId" value={gameId} />
       {existing && <input type="hidden" name="id" value={existing.id} />}
       <input
@@ -71,6 +72,6 @@ export function RegistrationFieldForm({
       <SubmitButton pendingLabel="Saving…" className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-bold text-white hover:bg-violet-500">
         {existing ? 'Save field' : 'Add field'}
       </SubmitButton>
-    </form>
+    </ActionForm>
   )
 }

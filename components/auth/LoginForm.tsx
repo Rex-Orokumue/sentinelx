@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { GoogleSignInButton } from './GoogleSignInButton'
+import { ActionForm } from '@/components/ui/action-form'
 
 function SubmitButton() {
   const t = useTranslations('auth.login')
@@ -45,7 +46,7 @@ export function LoginForm() {
 
   return (
     <div className="space-y-4">
-      <form action={formAction} className="space-y-4">
+      <ActionForm action={formAction} className="space-y-4">
         <input type="hidden" name="next" value={next} />
         <div className="space-y-1.5">
           <Label htmlFor="email">{t('common.email')}</Label>
@@ -82,14 +83,14 @@ export function LoginForm() {
         </div>
         {state?.errorCode && <p className="text-sm text-red-400">{t(`errors.${state.errorCode}`)}</p>}
         <SubmitButton />
-      </form>
+      </ActionForm>
 
       {state?.needsConfirmation && !resendState?.noticeCode && (
         <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-3 text-sm text-slate-300">
-          <form action={resendAction}>
+          <ActionForm action={resendAction}>
             <input type="hidden" name="email" value={email} />
             <ResendButton />
-          </form>
+          </ActionForm>
           <p className="mt-1 text-xs text-slate-500">{t('login.resendHint')}</p>
         </div>
       )}

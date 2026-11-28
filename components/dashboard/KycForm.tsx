@@ -3,6 +3,7 @@ import { useState, useTransition } from 'react'
 import { useFormState, useFormStatus } from 'react-dom'
 import { submitKyc, resolveAccountName, type KycState } from '@/lib/kyc/actions'
 import { Field } from './FormField'
+import { ActionForm } from '@/components/ui/action-form'
 
 function SaveButton({ resolvedName }: { resolvedName: string | null }) {
   const { pending } = useFormStatus()
@@ -43,7 +44,7 @@ export function KycForm({
   }
 
   return (
-    <form action={formAction} className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+    <ActionForm action={formAction} className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-5">
       <p className="text-sm text-slate-400">
         Add your payout bank account once — this is the account that will receive every
         future prize withdrawal.
@@ -100,6 +101,6 @@ export function KycForm({
 
       {state?.error && <p className="text-sm text-red-400">{state.error}</p>}
       <SaveButton resolvedName={resolvedName} />
-    </form>
+    </ActionForm>
   )
 }

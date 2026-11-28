@@ -15,7 +15,7 @@ export async function resolveWalletWithdrawal(
   formData: FormData,
 ): Promise<WalletWithdrawalResolveState> {
   await requireAdmin()
-  const id = String(formData.get('id') ?? '')
+  const id = String(formData.get('requestId') ?? '')
   const action = String(formData.get('action') ?? '')
   const note = String(formData.get('note') ?? '').trim()
   if (!id) return { error: 'Missing request.' }

@@ -4,6 +4,7 @@ import { cancelBuyRequest, type ActionState } from '@/lib/exchange/requests-acti
 import { canBuyerCancel, type BuyRequestStatus } from '@/lib/exchange/requests-guards'
 import { formatNaira } from '@/lib/format'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface MyBuyRequest {
   id: string
@@ -45,13 +46,13 @@ function Row({ request }: { request: MyBuyRequest }) {
         </p>
       </div>
       {canBuyerCancel(request.status) && (
-        <form action={action} className="shrink-0">
+        <ActionForm action={action} className="shrink-0">
           <input type="hidden" name="id" value={request.id} />
           <SubmitButton pendingLabel="Cancelling…" className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-200 hover:border-slate-500">
             Cancel
           </SubmitButton>
           {state?.error && <span className="ml-2 text-xs text-red-400">{state.error}</span>}
-        </form>
+        </ActionForm>
       )}
     </div>
   )

@@ -4,6 +4,7 @@ import { useFormState } from 'react-dom'
 import { toggleBannerActive, deleteBanner, type BannerFormState } from '@/lib/banners/admin-actions'
 import { BannerForm } from '@/components/admin/BannerForm'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface AdminBanner {
   id: string
@@ -53,7 +54,7 @@ export function BannerRow({ banner }: { banner: AdminBanner }) {
         >
           Edit
         </button>
-        <form action={toggleAction}>
+        <ActionForm action={toggleAction}>
           <input type="hidden" name="id" value={banner.id} />
           <input type="hidden" name="active" value={String(banner.active)} />
           <SubmitButton
@@ -62,8 +63,8 @@ export function BannerRow({ banner }: { banner: AdminBanner }) {
           >
             {banner.active ? 'Hide' : 'Unhide'}
           </SubmitButton>
-        </form>
-        <form action={deleteAction}>
+        </ActionForm>
+        <ActionForm action={deleteAction}>
           <input type="hidden" name="id" value={banner.id} />
           <SubmitButton
             pendingLabel="Deleting…"
@@ -71,7 +72,7 @@ export function BannerRow({ banner }: { banner: AdminBanner }) {
           >
             Delete
           </SubmitButton>
-        </form>
+        </ActionForm>
       </div>
       {(toggleState?.error || deleteState?.error) && (
         <span className="text-xs text-red-400">{toggleState?.error ?? deleteState?.error}</span>

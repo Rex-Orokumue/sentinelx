@@ -1,6 +1,7 @@
 'use client'
 import { useFormState } from 'react-dom'
 import { moveSquadMember, refundUnplacedPlayer, removeSquadMember, type SquadMoveState } from '@/lib/tournaments/squad-actions'
+import { ActionForm } from '@/components/ui/action-form'
 
 type SquadRow = {
   id: string
@@ -75,7 +76,7 @@ function SquadCard({ tournamentId, squad, teamSize }: { tournamentId: string; sq
 function RemoveRow({ tournamentId, playerId, name, role }: { tournamentId: string; playerId: string; name: string; role: string }) {
   const [state, formAction] = useFormState<SquadMoveState, FormData>(removeSquadMember, undefined)
   return (
-    <form action={formAction} className="flex items-center justify-between text-sm">
+    <ActionForm action={formAction} className="flex items-center justify-between text-sm">
       <input type="hidden" name="tournamentId" value={tournamentId} />
       <input type="hidden" name="playerId" value={playerId} />
       <span className="text-slate-300">
@@ -85,7 +86,7 @@ function RemoveRow({ tournamentId, playerId, name, role }: { tournamentId: strin
         Remove
       </button>
       {state?.error && <p className="text-xs text-red-400">{state.error}</p>}
-    </form>
+    </ActionForm>
   )
 }
 
@@ -104,7 +105,7 @@ function UnassignedRow({
   const [refundState, refundAction] = useFormState<SquadMoveState, FormData>(refundUnplacedPlayer, undefined)
   return (
     <div className="space-y-1">
-    <form action={formAction} className="flex items-center gap-2 text-sm">
+    <ActionForm action={formAction} className="flex items-center gap-2 text-sm">
       <input type="hidden" name="tournamentId" value={tournamentId} />
       <input type="hidden" name="playerId" value={playerId} />
       <span className="flex-1 text-slate-300">{name}</span>
@@ -120,8 +121,8 @@ function UnassignedRow({
         Move
       </button>
       {state?.error && <p className="text-xs text-red-400">{state.error}</p>}
-    </form>
-    <form action={refundAction} className="flex items-center justify-end gap-2 text-xs">
+    </ActionForm>
+    <ActionForm action={refundAction} className="flex items-center justify-end gap-2 text-xs">
       <input type="hidden" name="tournamentId" value={tournamentId} />
       <input type="hidden" name="playerId" value={playerId} />
       <span className="text-slate-500">No room in any squad?</span>
@@ -129,7 +130,7 @@ function UnassignedRow({
         Refund &amp; remove
       </button>
       {refundState?.error && <p className="text-red-400">{refundState.error}</p>}
-    </form>
+    </ActionForm>
     </div>
   )
 }

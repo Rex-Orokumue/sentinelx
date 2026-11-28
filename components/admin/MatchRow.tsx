@@ -4,6 +4,7 @@ import { useFormState } from 'react-dom'
 import { updateMatch, toggleMatchLive, type MatchAdminState } from '@/lib/matches/admin-actions'
 import { WhatsAppChip } from '@/components/shared/WhatsAppChip'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface AdminMatchRow {
   id: string
@@ -61,7 +62,7 @@ export function MatchRow({ match }: { match: AdminMatchRow }) {
         <WhatsAppChip name={match.playerBName} url={match.playerBWhatsAppUrl} />
       </div>
 
-      <form action={saveAction} className="grid gap-3 sm:grid-cols-3">
+      <ActionForm action={saveAction} className="grid gap-3 sm:grid-cols-3">
         <input type="hidden" name="id" value={match.id} />
         <div className="flex items-center gap-3 text-xs sm:col-span-3">
           <label className="flex items-center gap-1.5 text-slate-400">
@@ -101,10 +102,10 @@ export function MatchRow({ match }: { match: AdminMatchRow }) {
           </SubmitButton>
           {saveState?.success && <span className="text-xs text-emerald-400">Saved.</span>}
         </div>
-      </form>
+      </ActionForm>
 
       {canToggle && (
-        <form action={liveAction} className="mt-2">
+        <ActionForm action={liveAction} className="mt-2">
           <input type="hidden" name="id" value={match.id} />
           <SubmitButton
             pendingLabel="Working…"
@@ -116,7 +117,7 @@ export function MatchRow({ match }: { match: AdminMatchRow }) {
           >
             {match.status === 'live' ? 'End live' : 'Go live'}
           </SubmitButton>
-        </form>
+        </ActionForm>
       )}
 
       {err && <p className="mt-2 text-xs text-red-400">{err}</p>}

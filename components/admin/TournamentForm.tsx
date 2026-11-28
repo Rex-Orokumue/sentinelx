@@ -12,6 +12,7 @@ import {
 } from '@/lib/tournaments/mode-selection'
 import type { ModeCatalogue } from '@/lib/tournaments/mode-catalogue'
 import { seasonTierLabelsFor } from '@/lib/games/season-tier-labels'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface TournamentFormValues {
   id?: string
@@ -113,7 +114,7 @@ export function TournamentForm({
   // generic label set when no game is picked yet or the game has none of its own.
   const tierLabels = seasonTierLabelsFor(games.find((g) => g.id === gameId)?.slug ?? '')
   return (
-    <form action={formAction} className="space-y-4">
+    <ActionForm action={formAction} className="space-y-4">
       {initial.id && <input type="hidden" name="id" value={initial.id} />}
 
       <Field label="Title" name="title" defaultValue={initial.title} required />
@@ -571,7 +572,7 @@ export function TournamentForm({
       {state?.error && <p className="text-sm text-red-400">{state.error}</p>}
       {state?.success && <p className="text-sm text-emerald-400">Saved.</p>}
       <SubmitButton label={submitLabel} />
-    </form>
+    </ActionForm>
   )
 }
 

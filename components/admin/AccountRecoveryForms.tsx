@@ -6,6 +6,7 @@ import {
   type RecoveryState,
 } from '@/lib/admin/recovery-actions'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 function Result({ state }: { state: RecoveryState }) {
   if (!state) return null
@@ -20,7 +21,7 @@ function Result({ state }: { state: RecoveryState }) {
 export function ReleaseUsernameForm() {
   const [state, formAction] = useFormState<RecoveryState, FormData>(releaseUsername, undefined)
   return (
-    <form action={formAction} className="space-y-2 rounded-2xl border border-sx-border bg-sx-surface p-5">
+    <ActionForm action={formAction} className="space-y-2 rounded-2xl border border-sx-border bg-sx-surface p-5">
       <h2 className="text-sm font-bold uppercase tracking-wide text-white">Release a username</h2>
       <p className="text-xs leading-relaxed text-sx-gray">
         Makes a retired handle claimable again. Once retired there is no record of who held it, so
@@ -40,7 +41,7 @@ export function ReleaseUsernameForm() {
       >
         Release username
       </SubmitButton>
-    </form>
+    </ActionForm>
   )
 }
 
@@ -50,7 +51,7 @@ export function ClearIdentifierForm() {
     undefined,
   )
   return (
-    <form action={formAction} className="space-y-2 rounded-2xl border border-sx-border bg-sx-surface p-5">
+    <ActionForm action={formAction} className="space-y-2 rounded-2xl border border-sx-border bg-sx-surface p-5">
       <h2 className="text-sm font-bold uppercase tracking-wide text-white">
         Clear a banned identifier
       </h2>
@@ -71,6 +72,6 @@ export function ClearIdentifierForm() {
       >
         Clear identifier
       </SubmitButton>
-    </form>
+    </ActionForm>
   )
 }

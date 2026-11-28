@@ -5,6 +5,7 @@ import { requestPhoneCode, confirmPhoneCode, type PhoneActionState } from '@/lib
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { ActionForm } from '@/components/ui/action-form'
 
 function SubmitButton({ label, pendingLabel }: { label: string; pendingLabel: string }) {
   const { pending } = useFormStatus()
@@ -38,7 +39,7 @@ export function PhoneVerifyForm({ onVerified }: { onVerified?: () => void }) {
 
   if (stage === 'code') {
     return (
-      <form action={confirmAction} className="space-y-4">
+      <ActionForm action={confirmAction} className="space-y-4">
         <p className="text-sm text-slate-400">Enter the 6-digit code we sent on WhatsApp.</p>
         <div className="space-y-1.5">
           <Label htmlFor="code">Code</Label>
@@ -53,18 +54,18 @@ export function PhoneVerifyForm({ onVerified }: { onVerified?: () => void }) {
         >
           Use a different number
         </button>
-      </form>
+      </ActionForm>
     )
   }
 
   return (
-    <form action={requestAction} className="space-y-4">
+    <ActionForm action={requestAction} className="space-y-4">
       <div className="space-y-1.5">
         <Label htmlFor="phone">Phone number</Label>
         <Input id="phone" name="phone" type="tel" placeholder="+2348012345678" required autoFocus />
       </div>
       {requestState?.error && <p className="text-sm text-red-400">{requestState.error}</p>}
       <SubmitButton label="Send code" pendingLabel="Sending…" />
-    </form>
+    </ActionForm>
   )
 }

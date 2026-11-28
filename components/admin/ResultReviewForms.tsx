@@ -2,6 +2,7 @@
 import { useFormState } from 'react-dom'
 import { confirmResult, disputeResult, type VerifyState } from '@/lib/matches/verify-actions'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function ResultReviewForms({
   matchId,
@@ -32,7 +33,7 @@ export function ResultReviewForms({
 
   return (
     <div className="space-y-4">
-      <form action={confirmAction} className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+      <ActionForm action={confirmAction} className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-5">
         <input type="hidden" name="id" value={matchId} />
         <h3 className="text-sm font-bold text-white">Confirm official result</h3>
         <div className="flex items-end gap-3">
@@ -47,9 +48,9 @@ export function ResultReviewForms({
         >
           Confirm result
         </SubmitButton>
-      </form>
+      </ActionForm>
 
-      <form action={disputeAction} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+      <ActionForm action={disputeAction} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
         <input type="hidden" name="id" value={matchId} />
         <h3 className="text-sm font-bold text-white">Dispute</h3>
         <textarea
@@ -66,7 +67,7 @@ export function ResultReviewForms({
         >
           Mark disputed
         </SubmitButton>
-      </form>
+      </ActionForm>
     </div>
   )
 }

@@ -9,6 +9,7 @@ import {
 } from '@/lib/tournaments/bracket-admin-actions'
 import { groupCountFor, validGroupCounts } from '@/lib/tournaments/draw'
 import { todayDateLocal } from '@/lib/format'
+import { ActionForm } from '@/components/ui/action-form'
 
 function SubmitButton({
   pendingLabel,
@@ -101,7 +102,7 @@ export function BracketActions({
   return (
     <div className="mb-6 rounded-2xl border border-slate-800 bg-slate-900 p-4">
       {status === 'registration_open' && (
-        <form action={closeAction} className="flex flex-wrap items-center gap-3">
+        <ActionForm action={closeAction} className="flex flex-wrap items-center gap-3">
           <input type="hidden" name="id" value={tournamentId} />
           {groupPicker}
           {roundSchedulingFields}
@@ -111,11 +112,11 @@ export function BracketActions({
           >
             Close registration & generate bracket
           </SubmitButton>
-        </form>
+        </ActionForm>
       )}
       {status === 'registration_closed' && (
         <div className="flex flex-wrap items-center gap-2">
-          <form
+          <ActionForm
             action={rollAction}
             className="flex flex-wrap items-center gap-3"
             onSubmit={(e) => {
@@ -133,8 +134,8 @@ export function BracketActions({
             >
               Re-roll draw
             </SubmitButton>
-          </form>
-          <form action={pubAction}>
+          </ActionForm>
+          <ActionForm action={pubAction}>
             <input type="hidden" name="id" value={tournamentId} />
             <SubmitButton
               pendingLabel="Publishing…"
@@ -142,8 +143,8 @@ export function BracketActions({
             >
               Publish bracket
             </SubmitButton>
-          </form>
-          <form
+          </ActionForm>
+          <ActionForm
             action={reopenAction}
             onSubmit={(e) => {
               if (!window.confirm('Reopen registration? This clears the current bracket and lets you add or remove players.')) {
@@ -158,7 +159,7 @@ export function BracketActions({
             >
               Reopen registration
             </SubmitButton>
-          </form>
+          </ActionForm>
           <p className="w-full text-xs text-slate-500">
             Preview below is staff-only until you publish.
           </p>

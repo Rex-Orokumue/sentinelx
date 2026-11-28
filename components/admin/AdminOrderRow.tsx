@@ -4,6 +4,7 @@ import { formatNaira, formatDateTime } from '@/lib/format'
 import { buildZolaruxWhatsAppUrl } from '@/lib/exchange/escrow'
 import { cancelOrderAdmin, type ActionState } from '@/lib/exchange/admin-actions'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface AdminOrderRow {
   id: string
@@ -56,7 +57,7 @@ export function AdminOrderRow({ order }: { order: AdminOrderRow }) {
           Notify Zolarux
         </a>
         {canCancel && (
-          <form
+          <ActionForm
             action={cancelAction}
             onSubmit={(e) => {
               if (!window.confirm(`Cancel this order for "${order.listingTitle}"? This marks it refunded and frees up the listing.`)) {
@@ -71,7 +72,7 @@ export function AdminOrderRow({ order }: { order: AdminOrderRow }) {
             >
               Cancel order
             </SubmitButton>
-          </form>
+          </ActionForm>
         )}
       </div>
     </div>

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useFormState } from 'react-dom'
 import { declareNoShowWinner, type NoShowState } from '@/lib/matches/noshow-actions'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function DeclareNoShowWinnerForm({
   matchId,
@@ -29,7 +30,7 @@ export function DeclareNoShowWinnerForm({
   }
 
   return (
-    <form action={action} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+    <ActionForm action={action} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
       <input type="hidden" name="id" value={matchId} />
       <h3 className="text-sm font-bold text-white">Declare no-show winner</h3>
       <p className="text-xs text-slate-500">
@@ -72,6 +73,6 @@ export function DeclareNoShowWinnerForm({
       >
         Declare winner
       </SubmitButton>
-    </form>
+    </ActionForm>
   )
 }

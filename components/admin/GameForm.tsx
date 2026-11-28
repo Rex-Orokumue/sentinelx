@@ -2,6 +2,7 @@
 import { useFormState } from 'react-dom'
 import { createGame, type GameFormState } from '@/lib/games/admin-actions'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export function GameForm() {
   const [state, action] = useFormState<GameFormState, FormData>(createGame, undefined)
@@ -9,7 +10,7 @@ export function GameForm() {
   if (state?.success) return <p className="text-sm text-emerald-400">Game added. Find it in the list below to configure its fields.</p>
 
   return (
-    <form action={action} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-4">
+    <ActionForm action={action} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-4">
       <h3 className="text-sm font-bold text-white">Add a game</h3>
       <input
         name="name"
@@ -39,6 +40,6 @@ export function GameForm() {
       <SubmitButton pendingLabel="Adding…" className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-bold text-white hover:bg-violet-500">
         Add game
       </SubmitButton>
-    </form>
+    </ActionForm>
   )
 }

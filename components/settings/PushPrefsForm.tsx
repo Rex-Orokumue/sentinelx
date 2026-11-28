@@ -6,6 +6,7 @@ import { requestPushPermission, disablePush } from '@/components/notifications/u
 import { sendTestPush, type TestPushResult } from '@/lib/notifications/test-push'
 import { MuteTypeRow } from './MuteTypeRow'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { ActionForm } from '@/components/ui/action-form'
 
 export interface PushPrefs {
   match_reminder: boolean
@@ -124,7 +125,7 @@ export function PushPrefsForm({
             {customize ? 'Hide' : 'Customize →'}
           </button>
           {customize && (
-            <form action={formAction} className="mt-3 space-y-3 border-t border-sx-border pt-4">
+            <ActionForm action={formAction} className="mt-3 space-y-3 border-t border-sx-border pt-4">
               {LABELS.map(([key, label]) => (
                 <label key={key} className="flex items-center justify-between text-sm text-white">
                   {label}
@@ -136,7 +137,7 @@ export function PushPrefsForm({
               <SubmitButton pendingLabel="Saving…" className="rounded-lg bg-sx-purple px-5 py-2.5 text-sm font-bold text-white hover:bg-sx-purple-light">
                 Save Changes
               </SubmitButton>
-            </form>
+            </ActionForm>
           )}
         </>
       )}

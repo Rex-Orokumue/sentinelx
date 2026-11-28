@@ -6,6 +6,7 @@ import { requestReset, type ActionState } from '@/lib/auth/actions'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { ActionForm } from '@/components/ui/action-form'
 
 function SubmitButton() {
   const t = useTranslations('auth.forgot')
@@ -31,7 +32,7 @@ export function ForgotPasswordForm() {
     )
   }
   return (
-    <form action={formAction} className="space-y-4">
+    <ActionForm action={formAction} className="space-y-4">
       <div className="space-y-1.5">
         <Label htmlFor="email">{t('common.email')}</Label>
         <Input id="email" name="email" type="email" autoComplete="email" required />
@@ -41,6 +42,6 @@ export function ForgotPasswordForm() {
       <p className="text-center text-sm text-slate-400">
         <Link href="/login" className="hover:text-white">{t('common.backToLogin')}</Link>
       </p>
-    </form>
+    </ActionForm>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 import { useFormState, useFormStatus } from 'react-dom'
 import { recomputeStandings, type RecomputeState } from '@/lib/tournaments/admin-actions'
+import { ActionForm } from '@/components/ui/action-form'
 
 function SubmitButton() {
   const { pending } = useFormStatus()
@@ -21,7 +22,7 @@ export function RecomputeStandingsButton({ tournamentId }: { tournamentId: strin
   const [state, action] = useFormState<RecomputeState, FormData>(recomputeStandings, undefined)
 
   return (
-    <form action={action} className="flex flex-wrap items-center gap-2">
+    <ActionForm action={action} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="tournamentId" value={tournamentId} />
       <SubmitButton />
       {state?.success && (
@@ -30,6 +31,6 @@ export function RecomputeStandingsButton({ tournamentId }: { tournamentId: strin
         </span>
       )}
       {state?.error && <span className="text-xs text-red-400">{state.error}</span>}
-    </form>
+    </ActionForm>
   )
 }
