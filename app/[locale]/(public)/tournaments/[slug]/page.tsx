@@ -44,11 +44,12 @@ async function getTournament(slug: string) {
   return data
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { slug: string; locale: Locale }
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ slug: string; locale: Locale }>
+  }
+): Promise<Metadata> {
+  const params = await props.params;
   const t = await getTournament(params.slug)
   if (!t || t.status === 'draft') return { title: 'Tournament — Sentinel X' }
   const title = `${t.title} — Sentinel X`
@@ -64,13 +65,14 @@ export async function generateMetadata({
   })
 }
 
-export default async function TournamentDetailPage({
-  params,
-  searchParams,
-}: {
-  params: { slug: string }
-  searchParams: { paid?: string; payment?: string }
-}) {
+export default async function TournamentDetailPage(
+  props: {
+    params: Promise<{ slug: string }>
+    searchParams: Promise<{ paid?: string; payment?: string }>
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const supabase = createClient()
   const t = await getTournament(params.slug)
   if (!t || t.status === 'draft') notFound()

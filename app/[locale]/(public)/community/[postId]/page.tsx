@@ -21,7 +21,8 @@ import { buildBreadcrumbJsonLd } from '@/lib/seo/schema/breadcrumb'
 // card now shows the post's own photo as a thumbnail (see
 // lib/og/community-post-card.tsx) instead of losing it, so nothing is
 // visually lost by removing this override.
-export async function generateMetadata({ params }: { params: { postId: string; locale: Locale } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ postId: string; locale: Locale }> }): Promise<Metadata> {
+  const params = await props.params;
   const { post } = (await fetchPostDetail(createClient(), params.postId, null)) ?? {}
   return buildMetadata({
     title: post ? `${post.content.slice(0, 80)} — Sentinel X Community` : 'Community Post — Sentinel X',
@@ -37,7 +38,8 @@ export async function generateMetadata({ params }: { params: { postId: string; l
   })
 }
 
-export default async function PostDetailPage({ params }: { params: { postId: string } }) {
+export default async function PostDetailPage(props: { params: Promise<{ postId: string }> }) {
+  const params = await props.params;
   const supabase = createClient()
   const {
     data: { user },

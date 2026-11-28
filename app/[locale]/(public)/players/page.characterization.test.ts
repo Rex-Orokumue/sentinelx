@@ -12,7 +12,7 @@ import PlayersPage from './page'
 async function render(searchParams: { q?: string }, user: { id: string } | null) {
   const fake = fakeSupabase(PROFILE_TABLES, { user })
   state.fake = fake
-  const tree = await PlayersPage({ searchParams })
+  const tree = await PlayersPage({ searchParams: Promise.resolve(searchParams) })
   return { tree: serializeTree(tree), queries: fake.queries }
 }
 

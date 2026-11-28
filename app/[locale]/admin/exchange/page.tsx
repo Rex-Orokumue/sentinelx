@@ -31,11 +31,12 @@ type Row = {
   listing_images: { image_url: string; display_order: number }[] | null
 }
 
-export default async function AdminExchangePage({
-  searchParams,
-}: {
-  searchParams: { before?: string; status?: string }
-}) {
+export default async function AdminExchangePage(
+  props: {
+    searchParams: Promise<{ before?: string; status?: string }>
+  }
+) {
+  const searchParams = await props.searchParams;
   await requireStaff()
   const supabase = createClient()
   const admin = createAdminClient()

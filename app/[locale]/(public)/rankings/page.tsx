@@ -23,11 +23,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   })
 }
 
-export default async function RankingsPage({
-  searchParams,
-}: {
-  searchParams: { game?: string; page?: string; region?: string; season?: string }
-}) {
+export default async function RankingsPage(
+  props: {
+    searchParams: Promise<{ game?: string; page?: string; region?: string; season?: string }>
+  }
+) {
+  const searchParams = await props.searchParams;
   const supabase = createClient()
   const gameSlug = searchParams.game?.trim() || null
   const regionFilter = searchParams.region?.trim() || null

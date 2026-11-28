@@ -4,7 +4,8 @@ import type { Locale } from '@/i18n/locales'
 import { createClient } from '@/lib/supabase/server'
 import { OnboardingPhoneClient } from './OnboardingPhoneClient'
 
-export async function generateMetadata({ params }: { params: { locale: Locale } }) {
+export async function generateMetadata(props: { params: Promise<{ locale: Locale }> }) {
+  const params = await props.params;
   const t = await getTranslations({ locale: params.locale, namespace: 'auth.meta' })
   return { title: t('phone'), robots: { index: false, follow: false } }
 }

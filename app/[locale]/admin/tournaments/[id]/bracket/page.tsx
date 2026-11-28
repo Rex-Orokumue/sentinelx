@@ -23,7 +23,8 @@ export const metadata: Metadata = { title: 'Bracket · Admin · SentinelX' }
 // shorter and a timeout here would cut an action off partway through.
 export const maxDuration = 60
 
-export default async function AdminBracketPage({ params }: { params: { id: string } }) {
+export default async function AdminBracketPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   await requireStaff()
   const supabase = createClient()
   const admin = createAdminClient()
@@ -173,5 +174,5 @@ export default async function AdminBracketPage({ params }: { params: { id: strin
         />
       )}
     </section>
-  )
+  );
 }

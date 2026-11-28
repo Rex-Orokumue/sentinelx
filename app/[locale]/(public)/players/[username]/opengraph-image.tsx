@@ -6,7 +6,8 @@ export const runtime = 'edge'
 export const size = OG_SIZE
 export const contentType = 'image/png'
 
-export default async function Image({ params }: { params: { username: string } }) {
+export default async function Image(props: { params: Promise<{ username: string }> }) {
+  const params = await props.params
   const supabase = createClient()
   const { data: p } = await supabase
     .from('profiles')

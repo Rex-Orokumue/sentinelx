@@ -77,7 +77,8 @@ function toCardData(r: Row): ListingCardData {
   }
 }
 
-export default async function ExchangePage({ searchParams }: { searchParams: SearchParams }) {
+export default async function ExchangePage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   const supabase = createClient()
   const category = searchParams.category as ListingCategory | undefined
   const activeCategory = category && LISTING_CATEGORIES.includes(category) ? category : undefined

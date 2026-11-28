@@ -9,11 +9,12 @@ import type { MembershipTier } from '@/lib/membership/tiers'
 
 export const metadata: Metadata = { title: 'Players · Admin · SentinelX' }
 
-export default async function AdminPlayersPage({
-  searchParams,
-}: {
-  searchParams: { q?: string }
-}) {
+export default async function AdminPlayersPage(
+  props: {
+    searchParams: Promise<{ q?: string }>
+  }
+) {
+  const searchParams = await props.searchParams;
   await requireStaff()
   const admin = createAdminClient()
   const { data: players } = await admin

@@ -31,11 +31,12 @@ async function getTournament(slug: string) {
   return data
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { slug: string; locale: Locale }
-}): Promise<Metadata> {
+export async function generateMetadata(
+  props: {
+    params: Promise<{ slug: string; locale: Locale }>
+  }
+): Promise<Metadata> {
+  const params = await props.params;
   const t = await getTournament(params.slug)
   if (!t) return { title: 'Bracket — Sentinel X' }
   return buildMetadata({
@@ -47,7 +48,8 @@ export async function generateMetadata({
   })
 }
 
-export default async function BracketPage({ params }: { params: { slug: string } }) {
+export default async function BracketPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const t = await getTournament(params.slug)
   if (!t) notFound()
   const game = firstGame(t.games)

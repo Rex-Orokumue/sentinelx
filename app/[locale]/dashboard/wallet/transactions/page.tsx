@@ -18,11 +18,12 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: 'deposits', label: 'Deposits' },
 ]
 
-export default async function WalletTransactionsPage({
-  searchParams,
-}: {
-  searchParams: { filter?: string; page?: string }
-}) {
+export default async function WalletTransactionsPage(
+  props: {
+    searchParams: Promise<{ filter?: string; page?: string }>
+  }
+) {
+  const searchParams = await props.searchParams;
   const supabase = createClient()
   const {
     data: { user },

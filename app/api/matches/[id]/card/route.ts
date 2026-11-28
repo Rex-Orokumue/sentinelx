@@ -8,7 +8,8 @@ export const runtime = 'edge'
 // blob for navigator.share()/an object URL, not a browser-triggered
 // download. Deliberately the same render path as opengraph-image.tsx so
 // the passive link preview and the active share/download never drift.
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
+export async function GET(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const supabase = createClient()
   const input = await loadMatchCardInput(supabase, params.id)
   if (!input) return new Response('Not found', { status: 404 })

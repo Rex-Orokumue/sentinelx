@@ -12,7 +12,8 @@ function formatWhen(iso: string | null): string {
   return new Date(iso).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' })
 }
 
-export default async function LobbyPage({ params }: { params: { id: string } }) {
+export default async function LobbyPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const supabase = createClient()
   const {
     data: { user },

@@ -9,7 +9,8 @@ import { parsePointsConfig, DEFAULT_POINTS_CONFIG } from '@/lib/tournaments/poin
 
 export const metadata: Metadata = { title: 'Stages · Admin · SentinelX' }
 
-export default async function StagesPage({ params }: { params: { id: string } }) {
+export default async function StagesPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   await requireStaff()
   const supabase = createClient()
 

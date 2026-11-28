@@ -6,7 +6,8 @@ import { PlayerEconomyPanel } from '@/components/admin/PlayerEconomyPanel'
 
 export const metadata: Metadata = { title: 'Player · Admin · SentinelX' }
 
-export default async function AdminPlayerDetailPage({ params }: { params: { id: string } }) {
+export default async function AdminPlayerDetailPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   await requireStaff()
   const admin = createAdminClient()
 

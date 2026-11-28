@@ -25,7 +25,8 @@ function firstGame(g: GameRef) {
 
 type SearchParams = { game?: string; status?: string }
 
-export default async function AdminTournamentsPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function AdminTournamentsPage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   const ctx = await requireStaff()
   const supabase = createClient()
 

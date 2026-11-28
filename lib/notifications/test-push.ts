@@ -31,7 +31,7 @@ export async function sendTestPush(): Promise<TestPushResult> {
 
   // The cookie identifies this browser specifically, so the test cannot
   // succeed on a different device and mislead.
-  const deviceToken = cookies().get(DEVICE_TOKEN_COOKIE)?.value
+  const deviceToken = (await cookies()).get(DEVICE_TOKEN_COOKIE)?.value
   if (!deviceToken) return { ok: false, reason: 'no-device-token' }
 
   const admin = createAdminClient()

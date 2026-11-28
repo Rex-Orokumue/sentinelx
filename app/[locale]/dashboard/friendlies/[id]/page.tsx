@@ -21,7 +21,8 @@ function nameOf(p: ReturnType<typeof first>): string {
   return p?.display_name ?? p?.username ?? 'Player'
 }
 
-export default async function MatchRoomPage({ params }: { params: { id: string } }) {
+export default async function MatchRoomPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const supabase = createClient()
   const {
     data: { user },

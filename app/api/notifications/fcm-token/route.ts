@@ -55,7 +55,7 @@ export async function POST(req: Request) {
   // Remember which token belongs to THIS browser, so signOut() — a plain
   // server action with no access to client state — can deregister only this
   // device instead of every device the player owns.
-  cookies().set(DEVICE_TOKEN_COOKIE, token, {
+  (await cookies()).set(DEVICE_TOKEN_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
@@ -78,12 +78,13 @@ export async function DELETE(req: Request) {
   // on a phone silently killed it on their laptop too, and a player could
   // never have two devices registered at once. Each device has its own row;
   // only this one should go.
-  const deviceToken = token ?? cookies().get(DEVICE_TOKEN_COOKIE)?.value
+  const cookieStore = await cookies()
+  const deviceToken = token ?? cookieStore.get(DEVICE_TOKEN_COOKIE)?.value
   const query = supabase.from('fcm_tokens').delete().eq('player_id', user.id)
   if (deviceToken) query.eq('token', deviceToken)
   const { error } = await query
   if (error) return NextResponse.json({ error: 'Could not remove token' }, { status: 500 })
 
-  cookies().delete(DEVICE_TOKEN_COOKIE)
+  cookieStore.delete(DEVICE_TOKEN_COOKIE)
   return NextResponse.json({ ok: true })
 }

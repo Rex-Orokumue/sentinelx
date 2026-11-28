@@ -12,7 +12,8 @@ function toLocalInput(iso: string | null): string {
   return iso ? iso.slice(0, 16) : ''
 }
 
-export default async function LobbiesPage({ params }: { params: { id: string } }) {
+export default async function LobbiesPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   await requireStaff()
   const supabase = createClient()
 

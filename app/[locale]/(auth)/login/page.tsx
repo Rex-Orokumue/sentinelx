@@ -3,7 +3,8 @@ import { getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/locales'
 import { LoginForm } from '@/components/auth/LoginForm'
 
-export async function generateMetadata({ params }: { params: { locale: Locale } }) {
+export async function generateMetadata(props: { params: Promise<{ locale: Locale }> }) {
+  const params = await props.params;
   const t = await getTranslations({ locale: params.locale, namespace: 'auth.meta' })
   return { title: t('login'), robots: { index: false, follow: false } }
 }

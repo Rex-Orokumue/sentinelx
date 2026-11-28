@@ -8,7 +8,8 @@ import { ModesPanel } from '@/components/admin/ModesPanel'
 
 export const metadata: Metadata = { title: 'Game Designer · Admin · SentinelX' }
 
-export default async function GameDesignerPage({ params }: { params: { id: string } }) {
+export default async function GameDesignerPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   await requireStaff()
   const supabase = createClient()
   const { data: game } = await supabase.from('games').select('id, name, category, active').eq('id', params.id).maybeSingle()

@@ -31,7 +31,8 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { buildPlayerJsonLd } from '@/lib/seo/schema/player'
 import { buildBreadcrumbJsonLd } from '@/lib/seo/schema/breadcrumb'
 
-export async function generateMetadata({ params }: { params: { username: string; locale: Locale } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ username: string; locale: Locale }> }): Promise<Metadata> {
+  const params = await props.params;
   const p = await loadProfile(createClient(), params.username)
   if (!p) return { title: 'Player not found — SentinelX Esports' }
   const name = p.display_name ?? p.username
@@ -47,7 +48,8 @@ export async function generateMetadata({ params }: { params: { username: string;
   })
 }
 
-export default async function PlayerProfilePage({ params }: { params: { username: string } }) {
+export default async function PlayerProfilePage(props: { params: Promise<{ username: string }> }) {
+  const params = await props.params;
   const supabase = createClient()
   const p = await loadProfile(supabase, params.username)
   if (!p) notFound()

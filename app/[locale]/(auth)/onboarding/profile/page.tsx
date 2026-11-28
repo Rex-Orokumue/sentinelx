@@ -6,16 +6,18 @@ import { safeInternalPath } from '@/lib/onboarding/safe-path'
 import { listCountries } from '@/lib/phone/number'
 import { OnboardingProfileForm } from '@/components/onboarding/OnboardingProfileForm'
 
-export async function generateMetadata({ params }: { params: { locale: Locale } }) {
+export async function generateMetadata(props: { params: Promise<{ locale: Locale }> }) {
+  const params = await props.params;
   const t = await getTranslations({ locale: params.locale, namespace: 'auth.meta' })
   return { title: t('profile'), robots: { index: false, follow: false } }
 }
 
-export default async function OnboardingProfilePage({
-  searchParams,
-}: {
-  searchParams: { next?: string }
-}) {
+export default async function OnboardingProfilePage(
+  props: {
+    searchParams: Promise<{ next?: string }>
+  }
+) {
+  const searchParams = await props.searchParams;
   const supabase = createClient()
   const {
     data: { user },

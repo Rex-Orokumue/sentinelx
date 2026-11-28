@@ -5,16 +5,18 @@ import { createClient } from '@/lib/supabase/server'
 import { safeInternalPath } from '@/lib/onboarding/safe-path'
 import { ClaimUsernameForm } from '@/components/onboarding/ClaimUsernameForm'
 
-export async function generateMetadata({ params }: { params: { locale: Locale } }) {
+export async function generateMetadata(props: { params: Promise<{ locale: Locale }> }) {
+  const params = await props.params;
   const t = await getTranslations({ locale: params.locale, namespace: 'auth.meta' })
   return { title: t('username'), robots: { index: false, follow: false } }
 }
 
-export default async function ClaimUsernamePage({
-  searchParams,
-}: {
-  searchParams: { next?: string }
-}) {
+export default async function ClaimUsernamePage(
+  props: {
+    searchParams: Promise<{ next?: string }>
+  }
+) {
+  const searchParams = await props.searchParams;
   const supabase = createClient()
   const {
     data: { user },

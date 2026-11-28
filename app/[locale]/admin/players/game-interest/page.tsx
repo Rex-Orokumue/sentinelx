@@ -7,11 +7,12 @@ import { GameInterestExportButtons } from '@/components/admin/GameInterestExport
 
 export const metadata: Metadata = { title: 'Game Interest · Admin · SentinelX' }
 
-export default async function AdminGameInterestPage({
-  searchParams,
-}: {
-  searchParams: { game?: string; country?: string }
-}) {
+export default async function AdminGameInterestPage(
+  props: {
+    searchParams: Promise<{ game?: string; country?: string }>
+  }
+) {
+  const searchParams = await props.searchParams;
   await requireAdmin()
   const admin = createAdminClient()
   const [{ data: games }, countries, rows] = await Promise.all([

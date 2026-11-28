@@ -10,7 +10,8 @@ import { buildSeasonJsonLd } from '@/lib/seo/schema/season'
 import { SeasonGameTabs } from '@/components/seasons/SeasonGameTabs'
 import { getSeasonBySlug, getSeasonSections } from '@/lib/seasons/service'
 
-export async function generateMetadata({ params }: { params: { slug: string; locale: Locale } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string; locale: Locale }> }): Promise<Metadata> {
+  const params = await props.params;
   const season = await getSeasonBySlug(createClient(), params.slug)
   if (!season) return { title: 'Season — Sentinel X' }
   return buildMetadata({
@@ -25,7 +26,8 @@ function formatMonthYear(iso: string): string {
   return new Date(iso).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 }
 
-export default async function SeasonPage({ params }: { params: { slug: string } }) {
+export default async function SeasonPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const supabase = createClient()
   const season = await getSeasonBySlug(supabase, params.slug)
   if (!season) notFound()

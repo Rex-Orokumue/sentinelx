@@ -41,7 +41,8 @@ async function load(id: string): Promise<ListingRow | null> {
   return (data as unknown as ListingRow | null) ?? null
 }
 
-export async function generateMetadata({ params }: { params: { id: string; locale: Locale } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ id: string; locale: Locale }> }): Promise<Metadata> {
+  const params = await props.params;
   const l = await load(params.id)
   if (!l) return { title: 'Listing not found — SentinelX Esports' }
   const title = `${l.title} — ${formatNaira(l.price)} · Gaming Exchange`
@@ -55,7 +56,8 @@ export async function generateMetadata({ params }: { params: { id: string; local
   })
 }
 
-export default async function ListingDetailPage({ params }: { params: { id: string } }) {
+export default async function ListingDetailPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const l = await load(params.id)
   if (!l) notFound()
 

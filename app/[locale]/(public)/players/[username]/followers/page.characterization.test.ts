@@ -15,12 +15,12 @@ vi.mock('next/navigation', () => ({
 import FollowersPage from './page'
 import FollowingPage from '../following/page'
 
-type Page = (a: { params: { username: string } }) => Promise<unknown>
+type Page = (a: { params: Promise<{ username: string }> }) => Promise<unknown>
 
 async function render(page: Page, username: string, user: { id: string } | null, tables = PROFILE_TABLES) {
   const fake = fakeSupabase(tables, { user })
   state.fake = fake
-  const tree = await page({ params: { username } })
+  const tree = await page({ params: Promise.resolve({ username }) })
   return { tree: serializeTree(tree as never), queries: fake.queries }
 }
 

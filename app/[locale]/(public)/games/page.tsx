@@ -59,11 +59,12 @@ const FALLBACK_BY_CATEGORY: Record<string, string> = {
   other: 'Compete for glory in this arena.',
 }
 
-export default async function GamesPage({
-  searchParams,
-}: {
-  searchParams: { genre?: string; q?: string }
-}) {
+export default async function GamesPage(
+  props: {
+    searchParams: Promise<{ genre?: string; q?: string }>
+  }
+) {
+  const searchParams = await props.searchParams;
   const supabase = createClient()
   const genre = searchParams.genre?.trim() || 'all'
   const q = searchParams.q?.trim().toLowerCase() || ''
@@ -334,5 +335,5 @@ function GameCard({
         )}
       </div>
     </div>
-  )
+  );
 }

@@ -10,7 +10,8 @@ import { ThreadMenu } from '@/components/messages/ThreadMenu'
 
 export const metadata: Metadata = { title: 'Conversation · SentinelX Esports', robots: { index: false, follow: false } }
 
-export default async function ThreadPage({ params }: { params: { threadId: string } }) {
+export default async function ThreadPage(props: { params: Promise<{ threadId: string }> }) {
+  const params = await props.params;
   const supabase = createClient()
   const {
     data: { user },

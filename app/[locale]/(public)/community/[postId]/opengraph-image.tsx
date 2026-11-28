@@ -27,7 +27,8 @@ function toCardPlayer(p: PlayerRef | null): CardPlayer {
 // the same rich two-player score card as Match Centre's own OG image
 // (lib/og/match-card.tsx) instead actually shows the match: both players,
 // avatars, and the score.
-export default async function Image({ params }: { params: { postId: string } }) {
+export default async function Image(props: { params: Promise<{ postId: string }> }) {
+  const params = await props.params
   const result = await fetchPostDetail(createClient(), params.postId, null)
   if (!result) {
     return renderCommunityPostCard({

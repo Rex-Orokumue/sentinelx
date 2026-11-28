@@ -14,7 +14,8 @@ type NamedProfile = { id: string; username: string; display_name: string | null;
 const loadNamedProfile = (username: string) =>
   findLiveProfileByUsername<NamedProfile>(createClient(), username, 'id, username, display_name, deleted_at')
 
-export async function generateMetadata({ params }: { params: { username: string; locale: Locale } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ username: string; locale: Locale }> }): Promise<Metadata> {
+  const params = await props.params;
   const p = await loadNamedProfile(params.username)
   if (!p) return { title: 'Player not found — SentinelX Esports' }
   const name = p.display_name ?? p.username
@@ -26,7 +27,8 @@ export async function generateMetadata({ params }: { params: { username: string;
   })
 }
 
-export default async function FollowingPage({ params }: { params: { username: string } }) {
+export default async function FollowingPage(props: { params: Promise<{ username: string }> }) {
+  const params = await props.params;
   const p = await loadNamedProfile(params.username)
   if (!p) notFound()
   const name = p.display_name ?? p.username

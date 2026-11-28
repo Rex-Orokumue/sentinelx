@@ -10,7 +10,8 @@ import { MessagesRealtime } from '@/components/messages/MessagesRealtime'
 
 export const metadata: Metadata = { title: 'Messages · SentinelX Esports', robots: { index: false, follow: false } }
 
-export default async function MessagesPage({ searchParams }: { searchParams: { box?: string } }) {
+export default async function MessagesPage(props: { searchParams: Promise<{ box?: string }> }) {
+  const searchParams = await props.searchParams;
   const supabase = createClient()
   const {
     data: { user },

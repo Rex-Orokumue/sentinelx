@@ -23,11 +23,12 @@ type Row = {
   buyer: BuyerRef | BuyerRef[]
 }
 
-export default async function AdminBuyRequestsPage({
-  searchParams,
-}: {
-  searchParams: { status?: string }
-}) {
+export default async function AdminBuyRequestsPage(
+  props: {
+    searchParams: Promise<{ status?: string }>
+  }
+) {
+  const searchParams = await props.searchParams;
   await requireStaff()
   const admin = createAdminClient()
 

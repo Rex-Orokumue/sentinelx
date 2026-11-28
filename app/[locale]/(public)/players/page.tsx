@@ -16,7 +16,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   })
 }
 
-export default async function PlayersPage({ searchParams }: { searchParams: { q?: string } }) {
+export default async function PlayersPage(props: { searchParams: Promise<{ q?: string }> }) {
+  const searchParams = await props.searchParams;
   const q = (searchParams.q ?? '').trim()
   const supabase = createClient()
   const {

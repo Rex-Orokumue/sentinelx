@@ -16,11 +16,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 // A handful of footer links (Terms, Privacy, Help Center, Rules, …) don't have
 // dedicated pages yet in Phase 1 — this is an honest placeholder rather than a
 // dead 404 or a link that goes nowhere. `feature` is display text only.
-export default function ComingSoonPage({
-  searchParams,
-}: {
-  searchParams: { feature?: string }
-}) {
+export default async function ComingSoonPage(
+  props: {
+    searchParams: Promise<{ feature?: string }>
+  }
+) {
+  const searchParams = await props.searchParams;
   const feature = searchParams.feature?.trim() || 'This page'
 
   return (

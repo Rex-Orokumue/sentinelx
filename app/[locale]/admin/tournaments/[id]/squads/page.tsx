@@ -3,7 +3,8 @@ import { requireStaff } from '@/lib/admin/auth'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { SquadAssemblyReview } from '@/components/admin/SquadAssemblyReview'
 
-export default async function AdminSquadsPage({ params }: { params: { id: string } }) {
+export default async function AdminSquadsPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   await requireStaff()
   const admin = createAdminClient()
 

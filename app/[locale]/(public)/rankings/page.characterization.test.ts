@@ -10,7 +10,7 @@ import RankingsPage from './page'
 
 async function render(searchParams: Record<string, string>, user: { id: string } | null) {
   state.fake = fakeSupabase(FIXTURE_TABLES, { user })
-  const tree = await RankingsPage({ searchParams })
+  const tree = await RankingsPage({ searchParams: Promise.resolve(searchParams) })
   return { tree: serializeTree(tree), queries: state.fake!.queries }
 }
 

@@ -16,7 +16,8 @@ function firstUsername(p: ProfileRef): string | null {
   return Array.isArray(p) ? p[0]?.username ?? null : p?.username ?? null
 }
 
-export default async function AdminRegistrationsPage({ params }: { params: { id: string } }) {
+export default async function AdminRegistrationsPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await requireStaff()
   const supabase = createClient()
   const { data: t } = await supabase

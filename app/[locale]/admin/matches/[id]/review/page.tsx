@@ -27,13 +27,14 @@ function nameOf(p: ProfileRef): string {
 // shorter and a timeout here would cut an action off partway through.
 export const maxDuration = 60
 
-export default async function ReviewMatchPage({
-  params,
-  searchParams,
-}: {
-  params: { id: string }
-  searchParams: { from?: string | string[] }
-}) {
+export default async function ReviewMatchPage(
+  props: {
+    params: Promise<{ id: string }>
+    searchParams: Promise<{ from?: string | string[] }>
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   await requireStaff()
   const supabase = createClient()
   const { data: mRaw } = await supabase

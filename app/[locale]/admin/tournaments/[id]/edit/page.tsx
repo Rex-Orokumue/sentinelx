@@ -18,7 +18,8 @@ function moneyStr(n: number | null): string {
   return n == null ? '' : String(n)
 }
 
-export default async function EditTournamentPage({ params }: { params: { id: string } }) {
+export default async function EditTournamentPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   await requireStaff()
   const supabase = createClient()
   const [{ data: t }, { data: games }, { data: seasons }, catalogue] = await Promise.all([
@@ -142,5 +143,5 @@ export default async function EditTournamentPage({ params }: { params: { id: str
         submitLabel="Save changes"
       />
     </section>
-  )
+  );
 }

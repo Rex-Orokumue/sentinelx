@@ -43,7 +43,8 @@ const TABS = [
   { key: 'completed', label: 'Completed' },
 ] as const
 
-export default async function TournamentsPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function TournamentsPage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   const supabase = createClient()
   const gameFilter = searchParams.game?.trim() || null
   const q = searchParams.q?.trim() || null

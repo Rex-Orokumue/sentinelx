@@ -27,7 +27,7 @@ async function render(username: string, user: { id: string } | null) {
   const admin = fakeSupabase(PROFILE_TABLES)
   state.fake = fake
   state.admin = admin
-  const tree = await PlayerProfilePage({ params: { username } })
+  const tree = await PlayerProfilePage({ params: Promise.resolve({ username }) })
   return { tree: serializeTree(tree), queries: fake.queries, adminQueries: admin.queries }
 }
 

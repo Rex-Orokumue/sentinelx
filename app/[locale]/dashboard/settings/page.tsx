@@ -17,11 +17,12 @@ import { settingsCountryOptions } from '@/lib/profile/country-options'
 
 export const metadata: Metadata = { title: 'Settings · SentinelX Esports', robots: { index: false, follow: false } }
 
-export default async function DashboardSettingsPage({
-  searchParams,
-}: {
-  searchParams: { email?: string; linked?: string }
-}) {
+export default async function DashboardSettingsPage(
+  props: {
+    searchParams: Promise<{ email?: string; linked?: string }>
+  }
+) {
+  const searchParams = await props.searchParams;
   const supabase = createClient()
   const {
     data: { user },

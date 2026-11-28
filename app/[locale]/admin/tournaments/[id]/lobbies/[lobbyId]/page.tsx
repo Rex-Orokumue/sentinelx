@@ -9,11 +9,12 @@ import { validateLobbyResults } from '@/lib/tournaments/lobby-validation'
 
 export const metadata: Metadata = { title: 'Lobby results · Admin · SentinelX' }
 
-export default async function LobbyResultsPage({
-  params,
-}: {
-  params: { id: string; lobbyId: string }
-}) {
+export default async function LobbyResultsPage(
+  props: {
+    params: Promise<{ id: string; lobbyId: string }>
+  }
+) {
+  const params = await props.params;
   await requireStaff()
   const supabase = createClient()
 

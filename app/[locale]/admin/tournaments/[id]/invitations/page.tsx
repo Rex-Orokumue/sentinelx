@@ -3,7 +3,8 @@ import { requireStaff } from '@/lib/admin/auth'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { InvitationsPanel } from '@/components/admin/InvitationsPanel'
 
-export default async function TournamentInvitationsPage({ params }: { params: { id: string } }) {
+export default async function TournamentInvitationsPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await requireStaff()
   const admin = createAdminClient()
   const { data: tournament } = await admin

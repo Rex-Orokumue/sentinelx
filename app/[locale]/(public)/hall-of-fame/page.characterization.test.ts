@@ -10,7 +10,7 @@ import HallOfFamePage from './page'
 
 async function render(searchParams: Record<string, string>) {
   state.fake = fakeSupabase(HALL_OF_FAME_FIXTURE_TABLES, { user: null })
-  const tree = await HallOfFamePage({ searchParams })
+  const tree = await HallOfFamePage({ searchParams: Promise.resolve(searchParams) })
   return { tree: serializeTree(tree), queries: state.fake!.queries }
 }
 

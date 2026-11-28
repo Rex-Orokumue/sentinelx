@@ -25,7 +25,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   })
 }
 
-export default async function HallOfFamePage({ searchParams }: { searchParams: { game?: string } }) {
+export default async function HallOfFamePage(props: { searchParams: Promise<{ game?: string }> }) {
+  const searchParams = await props.searchParams;
   const data = await getHallOfFame(createClient(), { gameSlug: searchParams.game?.trim() || null })
   const {
     activeGameList,

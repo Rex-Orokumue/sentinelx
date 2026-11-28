@@ -120,7 +120,8 @@ async function getMatch(id: string): Promise<MatchRow | null> {
   return data as MatchRow | null
 }
 
-export async function generateMetadata({ params }: { params: { id: string; locale: Locale } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ id: string; locale: Locale }> }): Promise<Metadata> {
+  const params = await props.params;
   const m = await getMatch(params.id)
   if (!m) return { title: 'Match — Sentinel X' }
   const title = `${sideAName(m)} vs ${sideBDisplayName(m)} — Sentinel X`
@@ -178,13 +179,14 @@ async function TeamRosters({
 // shorter and a timeout here would cut an action off partway through.
 export const maxDuration = 60
 
-export default async function MatchCentrePage({
-  params,
-  searchParams,
-}: {
-  params: { id: string }
-  searchParams: { from?: string | string[]; u?: string | string[] }
-}) {
+export default async function MatchCentrePage(
+  props: {
+    params: Promise<{ id: string }>
+    searchParams: Promise<{ from?: string | string[]; u?: string | string[] }>
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const supabase = createClient()
   const m = await getMatch(params.id)
   if (!m) notFound()

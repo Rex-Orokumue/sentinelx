@@ -89,7 +89,7 @@ export async function signup(_prev: ActionState, formData: FormData): Promise<Ac
 
   // Seeds the new player's language from whatever they were browsing in —
   // see docs/superpowers/specs/2026-08-23-multi-language-support-design.md §5.
-  const cookieLocale = cookies().get('NEXT_LOCALE')?.value
+  const cookieLocale = (await cookies()).get('NEXT_LOCALE')?.value
   const result = await performSignup(createClient(), createAdminClient(), { ...parsed.data, locale: cookieLocale })
   if (!result.ok) return { errorCode: result.errorCode }
   return { noticeCode: 'check_email' }
@@ -228,10 +228,11 @@ export async function signOut(): Promise<void> {
   // because signOut is a plain server action used directly as a form action
   // in three places and has no access to client state.
   try {
-    const deviceToken = cookies().get(DEVICE_TOKEN_COOKIE)?.value
+    const cookieStore = await cookies()
+    const deviceToken = cookieStore.get(DEVICE_TOKEN_COOKIE)?.value
     if (deviceToken) {
       await supabase.from('fcm_tokens').delete().eq('token', deviceToken)
-      cookies().delete(DEVICE_TOKEN_COOKIE)
+      cookieStore.delete(DEVICE_TOKEN_COOKIE)
     }
     // No cookie means a session predating this change. Deleting nothing is
     // the safe branch: the next sign-in on this browser re-upserts the same

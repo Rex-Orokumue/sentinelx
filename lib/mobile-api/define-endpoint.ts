@@ -27,9 +27,18 @@ export interface OpenApiParameter {
   schema: Record<string, unknown>
 }
 
+type Params = Record<string, string>
+
+export interface RouteHandler {
+  // Direct callers (tests) may pass plain params, or none.
+  (req: Request, context?: { params: Params }): Promise<Response>
+  // What Next 15 passes. Must stay last: Next's route type check reads the last overload.
+  (req: Request, context: { params: Promise<Params> }): Promise<Response>
+}
+
 export interface Endpoint {
   meta: EndpointMeta
-  handler: (req: Request, context?: { params: Record<string, string> }) => Promise<Response>
+  handler: RouteHandler
 }
 
 const HEADERS = { 'x-api-version': '1' }
@@ -75,7 +84,7 @@ export function defineEndpoint<
     parameters: def.parameters,
   }
 
-  async function handler(req: Request, context?: { params: Record<string, string> }): Promise<Response> {
+  async function handler(req: Request, context?: { params: Params | Promise<Params> }): Promise<Response> {
     try {
       gateVersion(req, def.skipVersionGate)
 
@@ -93,7 +102,7 @@ export function defineEndpoint<
 
       const runOnce = async (): Promise<{ status: number; body: unknown }> => {
         try {
-          const result = await def.handler({ ctx: ctx as never, body: body as never, req, params: context?.params ?? {} })
+          const result = await def.handler({ ctx: ctx as never, body: body as never, req, params: (await context?.params) ?? {} })
           // Enforces the published contract at runtime: a drifting handler 500s in dev/CI, not in a user's hand.
           const data = def.response.parse(result)
           return { status: 200, body: { data } }

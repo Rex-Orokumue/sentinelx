@@ -41,7 +41,8 @@ function groupNameOf(g: GroupRef): string | null {
 // shorter and a timeout here would cut an action off partway through.
 export const maxDuration = 60
 
-export default async function AdminMatchesPage({ params }: { params: { id: string } }) {
+export default async function AdminMatchesPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   await requireStaff()
   const supabase = createClient()
   const admin = createAdminClient()

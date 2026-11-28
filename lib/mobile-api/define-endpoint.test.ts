@@ -162,6 +162,20 @@ describe('defineEndpoint', () => {
     expect(await res.json()).toEqual({ data: { id: 'abc' } })
   })
 
+  it('awaits the promised params that Next 15 passes', async () => {
+    authenticate.mockResolvedValue(ctx())
+    const withParams = defineEndpoint({
+      operationId: 'getWithAsyncId', method: 'GET', path: '/things/{id}', summary: 't', auth: 'user',
+      response: z.object({ id: z.string() }),
+      handler: async ({ params }) => ({ id: params.id }),
+    })
+    const res = await withParams.handler(
+      new Request('https://x.test/api/mobile/v1/things/abc', { headers: { 'content-type': 'application/json' } }),
+      { params: Promise.resolve({ id: 'abc' }) },
+    )
+    expect(await res.json()).toEqual({ data: { id: 'abc' } })
+  })
+
   it('defaults params to an empty object when no context is passed (static routes)', async () => {
     authenticate.mockResolvedValue(ctx())
     const noParams = defineEndpoint({
