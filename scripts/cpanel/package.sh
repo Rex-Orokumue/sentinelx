@@ -23,7 +23,14 @@ if [ -n "$(find "$stage" -name '.env*')" ]; then
   echo "Refusing to pack: a .env file is in the output." >&2
   exit 1
 fi
-# The image optimiser is off. sharp must not ship (see next.config.mjs).
+# sharp must not ship. Next 15 traces it into the standalone output anyway, so
+# drop it, but only if the image optimiser (its sole user) is off in this build.
+node -e "process.exit(require('./.next/required-server-files.json').config.images.unoptimized === true ? 0 : 1)" || {
+  echo "Refusing to pack: images.unoptimized is not set, so the app would need sharp." >&2
+  exit 1
+}
+rm -rf "$stage/node_modules/sharp" "$stage/node_modules/@img"
+# Catch any copy nested deeper in node_modules.
 if [ -n "$(find "$stage" \( -path '*/node_modules/sharp' -o -path '*/node_modules/@img' \))" ]; then
   echo "Refusing to pack: sharp is in the output." >&2
   exit 1
