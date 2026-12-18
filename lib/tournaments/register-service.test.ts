@@ -170,3 +170,20 @@ describe('performRegisterForTournament', () => {
     spy.mockRestore()
   })
 })
+
+describe('performRegisterForTournament — registration name', () => {
+  it("records the account's username, not the name sent by the client", async () => {
+    const insert = vi.fn(() => ({ select: () => ({ single: async () => ({ data: { id: 'reg1' }, error: null }) }) }))
+    const admin = {
+      from: (table: string) =>
+        table === 'tournament_fee_waivers'
+          ? { select: () => ({ eq: () => ({ eq: () => ({ is: () => ({ maybeSingle: async () => ({ data: null }) }) }) }) }) }
+          : { insert },
+    } as never
+    const supabase = fakeSupabase({ profile: { username: 'ada' }, tournament: { ...defaultTournament, registration_fee: 0 } })
+
+    await performRegisterForTournament(supabase, admin, 'u1', 't1', { ...baseInput, displayName: 'Something Else' })
+
+    expect(insert).toHaveBeenCalledWith(expect.objectContaining({ reg_display_name: 'ada' }))
+  })
+})

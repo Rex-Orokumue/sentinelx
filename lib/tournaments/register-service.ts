@@ -97,7 +97,8 @@ export async function performRegisterForTournament(
   }
 
   const regFields = {
-    reg_display_name: input.displayName, reg_whatsapp: input.whatsapp,
+    // Always the account's username — input.displayName is accepted from older clients but never stored.
+    reg_display_name: callerProfile.username, reg_whatsapp: input.whatsapp,
     registration_details: input.registrationDetails,
   }
 

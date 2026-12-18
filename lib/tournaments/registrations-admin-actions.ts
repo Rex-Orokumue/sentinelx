@@ -105,7 +105,7 @@ export async function addSubstitute(_prev: DisqualifyState, formData: FormData):
 
   const { data: sub } = await admin
     .from('profiles')
-    .select('id, display_name, username, whatsapp_number')
+    .select('id, username, whatsapp_number')
     .ilike('username', parsed.data.username)
     .maybeSingle()
   if (!sub) return { error: `No player found with username "${parsed.data.username}".` }
@@ -145,7 +145,7 @@ export async function addSubstitute(_prev: DisqualifyState, formData: FormData):
       fee_waived: false,
       status: 'active',
       replaces_registration_id: removedReg.id,
-      reg_display_name: sub.display_name ?? sub.username,
+      reg_display_name: sub.username,
       reg_whatsapp: sub.whatsapp_number,
     })
     if (insErr) {
