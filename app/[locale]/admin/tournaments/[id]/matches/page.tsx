@@ -11,7 +11,7 @@ import { ResolvePendingMatchesButton } from '@/components/admin/ResolvePendingMa
 import { NoShowBanner, type FlaggedMatchRow } from '@/components/admin/NoShowBanner'
 import { buildAdminPlayerWhatsAppUrl, resolvePlayerPhone } from '@/lib/matches/admin-whatsapp'
 import { toDateTimeLocal } from '@/lib/format'
-import { sideName } from '@/lib/matches/sides'
+import { sideName, sideUsername } from '@/lib/matches/sides'
 
 export const metadata: Metadata = { title: 'Matches · Admin · SentinelX' }
 
@@ -181,6 +181,8 @@ export default async function AdminMatchesPage({ params }: { params: { id: strin
       id: m.id,
       playerAName: sideName(m.player_a, m.team_a),
       playerBName: sideName(m.player_b, m.team_b),
+      playerAUsername: sideUsername(m.player_a, m.team_a),
+      playerBUsername: sideUsername(m.player_b, m.team_b),
       round: m.round,
     }
   })

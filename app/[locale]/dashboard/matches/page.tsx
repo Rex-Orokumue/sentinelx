@@ -125,6 +125,7 @@ export default async function DashboardMatchesPage() {
       isFullDay: mm.is_full_day,
       round: mm.round,
       opponentName: opponent.name,
+      opponentUsername: opponent.username,
       opponentWhatsapp: opponent.contactPlayerId
         ? whatsappByKey.get(`${mm.tournament_id}:${opponent.contactPlayerId}`) ?? null
         : null,

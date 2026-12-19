@@ -8,6 +8,8 @@ export interface ReviewMatchInput {
   round: string
   playerAName: string
   playerBName: string
+  playerAUsername?: string
+  playerBUsername?: string
   playerAClubName?: string | null
   playerBClubName?: string | null
   tournamentTitle: string

@@ -1,4 +1,5 @@
 'use client'
+import { PlayerName } from '@/components/shared/PlayerName'
 import { useFormState } from 'react-dom'
 import { formatDateTime } from '@/lib/format'
 import type { AdminRegistrationRow } from './RegistrationsTable'
@@ -113,7 +114,7 @@ export function WaitlistPanel({
             {rows.map((r) => (
               <tr key={r.id} className="border-b border-amber-500/10 last:border-0">
                 <td className="px-3 py-2.5 font-semibold text-white">
-                  {r.regDisplayName ?? r.username ?? 'Unknown'}
+                  <PlayerName name={r.displayName ?? r.regDisplayName ?? r.username ?? 'Unknown'} username={r.username} />
                 </td>
                 <td className="px-2 py-2.5 text-slate-400">{r.username ?? '—'}</td>
                 <td className="px-2 py-2.5 text-slate-300">{r.regWhatsapp ?? '—'}</td>

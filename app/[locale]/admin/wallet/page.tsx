@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/admin/auth'
@@ -72,6 +73,7 @@ export default async function AdminWalletPage() {
     return {
       id: w.id,
       playerName: nameOf(firstP(w.profiles)),
+      playerUsername: firstP(w.profiles)?.username ?? undefined,
       amount: w.amount,
       bankName: w.bank_name,
       accountNumber: w.account_number,
@@ -91,6 +93,7 @@ export default async function AdminWalletPage() {
     return {
       id: r.id,
       playerName: nameOf(firstP(r.profiles)),
+      playerUsername: firstP(r.profiles)?.username ?? undefined,
       amount: r.amount,
       status: r.status,
       adminNote: r.admin_note,
@@ -139,7 +142,7 @@ export default async function AdminWalletPage() {
             {resolved.map((r) => (
               <div key={r.id} className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="min-w-0 truncate font-bold text-white">{r.playerName}</p>
+                  <p className="min-w-0 truncate font-bold text-white"><PlayerName name={r.playerName} username={r.playerUsername} /></p>
                   <p className="shrink-0 text-sm">
                     {formatNaira(r.amount)}{' '}
                     <span className={`font-semibold ${RESOLVED_STATUS[r.status] ?? 'text-slate-400'}`}>

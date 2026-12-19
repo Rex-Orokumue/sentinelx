@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -97,7 +98,7 @@ function Group({
                 href={`/dashboard/friendlies/${r.id}`}
                 className="block rounded-2xl border border-slate-800 bg-slate-900 p-4 transition-colors hover:border-slate-600"
               >
-                <p className="font-bold text-white">vs {nameOf(opponent)}</p>
+                <p className="font-bold text-white">vs <PlayerName name={nameOf(opponent)} username={opponent?.username} /></p>
                 <p className="mt-0.5 text-xs text-slate-500">
                   {r.stake_amount ? `₦${r.stake_amount} stake` : 'Free friendly'} · {r.status}
                 </p>

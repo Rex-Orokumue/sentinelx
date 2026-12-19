@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
@@ -88,7 +89,7 @@ export default async function MatchRoomPage({ params }: { params: { id: string }
     <div className="mx-auto max-w-lg px-4 pb-20 pt-6">
       <h1 className="mb-1 text-xl font-black text-white">Match Room</h1>
       <p className="mb-6 text-sm text-slate-400">
-        {nameOf(me)} vs {nameOf(opponent)}
+        <PlayerName name={nameOf(me)} username={me?.username} /> vs <PlayerName name={nameOf(opponent)} username={opponent?.username} />
         {data.stake_amount
           ? data.stake_currency === 'coins'
             ? ` · ${data.stake_amount} coins stake`

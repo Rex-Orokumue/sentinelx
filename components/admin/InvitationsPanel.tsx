@@ -1,4 +1,5 @@
 'use client'
+import { PlayerName } from '@/components/shared/PlayerName'
 import { useFormState, useFormStatus } from 'react-dom'
 import {
   sendInvitations,
@@ -16,6 +17,7 @@ interface InvitationRow {
   playerId: string
   username: string
   playerName: string
+  playerUsername?: string
   rank: number
   status: string
   invitedAt: string
@@ -105,7 +107,7 @@ export function InvitationsPanel({ tournamentId, tournamentStatus, registrationF
             {invitations.map((row) => (
               <tr key={row.id} className="border-b border-slate-900 last:border-0">
                 <td className="px-4 py-3 text-slate-400">#{row.rank}</td>
-                <td className="px-4 py-3 font-semibold text-white">{row.playerName}</td>
+                <td className="px-4 py-3 font-semibold text-white"><PlayerName name={row.playerName} username={row.playerUsername} /></td>
                 <td className={`px-4 py-3 font-semibold ${STATUS_STYLE[row.status] ?? 'text-slate-400'}`}>
                   {row.status}
                 </td>

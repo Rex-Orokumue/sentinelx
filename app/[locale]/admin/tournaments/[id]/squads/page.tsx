@@ -41,7 +41,7 @@ export default async function AdminSquadsPage({ params }: { params: { id: string
     .filter((r) => !placedIds.has(r.player_id))
     .map((r) => {
       const p = Array.isArray(r.profiles) ? r.profiles[0] : r.profiles
-      return { playerId: r.player_id as string, name: p?.display_name ?? p?.username ?? 'Player' }
+      return { playerId: r.player_id as string, name: p?.display_name ?? p?.username ?? 'Player', username: p?.username ?? undefined }
     })
 
   const squadRows = (squads ?? []).map((s) => ({
@@ -52,7 +52,7 @@ export default async function AdminSquadsPage({ params }: { params: { id: string
       .filter((m) => m.squad_id === s.id)
       .map((m) => {
         const p = Array.isArray(m.profiles) ? m.profiles[0] : m.profiles
-        return { playerId: m.player_id as string, role: m.role as string, name: p?.display_name ?? p?.username ?? 'Player' }
+        return { playerId: m.player_id as string, role: m.role as string, name: p?.display_name ?? p?.username ?? 'Player', username: p?.username ?? undefined }
       }),
   }))
 

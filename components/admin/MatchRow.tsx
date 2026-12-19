@@ -1,4 +1,5 @@
 'use client'
+import { PlayerName } from '@/components/shared/PlayerName'
 import { useState, type InputHTMLAttributes } from 'react'
 import { useFormState } from 'react-dom'
 import { updateMatch, toggleMatchLive, type MatchAdminState } from '@/lib/matches/admin-actions'
@@ -10,6 +11,8 @@ export interface AdminMatchRow {
   round: string
   playerAName: string
   playerBName: string | null // null => bye
+  playerAUsername?: string
+  playerBUsername?: string
   // Pre-built wa.me links (see lib/matches/admin-whatsapp.ts). Null => that
   // player has no reachable number. Built server-side so no phone number ever
   // reaches the client for a player admin can't message anyway.
@@ -33,7 +36,7 @@ export function MatchRow({ match }: { match: AdminMatchRow }) {
   if (match.status === 'bye' || match.playerBName === null) {
     return (
       <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
-        <p className="font-bold text-white">{match.playerAName}</p>
+        <p className="font-bold text-white"><PlayerName name={match.playerAName} username={match.playerAUsername} /></p>
         <p className="mt-0.5 text-xs text-slate-500">
           {match.round === 'third_place' ? 'Credited — no match played' : 'Bye — auto-advances'}
         </p>
@@ -51,7 +54,7 @@ export function MatchRow({ match }: { match: AdminMatchRow }) {
     <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
       <div className="mb-3 flex items-center justify-between gap-3">
         <p className="min-w-0 truncate font-bold text-white">
-          {match.playerAName} <span className="text-slate-500">vs</span> {match.playerBName}
+          <PlayerName name={match.playerAName} username={match.playerAUsername} /> <span className="text-slate-500">vs</span> <PlayerName name={match.playerBName} username={match.playerBUsername} />
         </p>
         <span className="shrink-0 text-xs font-semibold text-slate-400">{match.status}</span>
       </div>

@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import {
   buildOpponentWhatsAppUrl,
@@ -42,7 +43,7 @@ export function FixtureCard({ fixture }: { fixture: DashboardFixture }) {
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate font-bold text-white">
-              {fixture.status === 'bye' ? 'Bye — auto-advanced' : `vs ${fixture.opponentName}`}
+              {fixture.status === 'bye' ? 'Bye — auto-advanced' : <>vs <PlayerName name={fixture.opponentName} username={fixture.opponentUsername} /></>}
             </p>
             <p className="mt-0.5 truncate text-xs text-slate-500">
               {fixture.tournamentTitle} · {ROUND_LABELS[fixture.round] ?? fixture.round} ·{' '}

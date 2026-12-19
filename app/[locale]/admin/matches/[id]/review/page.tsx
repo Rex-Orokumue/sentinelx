@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -176,7 +177,7 @@ export default async function ReviewMatchPage({
         ← {backLink.label}
       </Link>
       <h2 className="mb-1 mt-2 text-base font-bold text-white">
-        {playerA} vs {playerB}
+        <PlayerName name={playerA} username={m.player_a?.username} /> vs <PlayerName name={playerB} username={m.player_b?.username} />
       </h2>
       <p className="mb-4 text-xs text-slate-500">Status: {m.status}</p>
 

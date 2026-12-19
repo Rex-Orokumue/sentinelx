@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import type { Metadata } from 'next'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireAdmin } from '@/lib/admin/auth'
@@ -37,12 +38,12 @@ export default async function AdminReferralsPage() {
 
   const totalCoinsDistributed = ((coinsRes.data ?? []) as { amount: number }[]).reduce((sum, t) => sum + t.amount, 0)
 
-  const countByReferrer = new Map<string, { name: string; count: number }>()
+  const countByReferrer = new Map<string, { name: string; username?: string; count: number }>()
   for (const raw of (allConvertedRes.data ?? []) as unknown[]) {
     const row = raw as { referrer_id: string; profiles: ProfileRef | ProfileRef[] }
     const existing = countByReferrer.get(row.referrer_id)
     const name = nameOf(firstP(row.profiles))
-    countByReferrer.set(row.referrer_id, { name, count: (existing?.count ?? 0) + 1 })
+    countByReferrer.set(row.referrer_id, { name, username: firstP(row.profiles)?.username ?? undefined, count: (existing?.count ?? 0) + 1 })
   }
   const topReferrers = Array.from(countByReferrer.values())
     .sort((a, b) => b.count - a.count)
@@ -78,7 +79,7 @@ export default async function AdminReferralsPage() {
             {topReferrers.map((r, i) => (
               <div key={`${r.name}-${i}`} className="flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900 p-4">
                 <p className="font-bold text-white">
-                  #{i + 1} {r.name}
+                  #{i + 1} <PlayerName name={r.name} username={r.username} />
                 </p>
                 <p className="text-sm text-slate-400">{r.count} converted</p>
               </div>
