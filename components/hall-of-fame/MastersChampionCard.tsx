@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import { HexAvatar } from '@/components/shared/HexAvatar'
 import { TierBadge } from '@/components/player/TierBadge'
@@ -13,6 +14,8 @@ export function MastersChampionCard({
   slug,
   prizePool,
   runnerUpName,
+  username,
+  runnerUpUsername,
   frameUrl,
 }: {
   title: string
@@ -23,6 +26,8 @@ export function MastersChampionCard({
   slug: string
   prizePool: number
   runnerUpName: string | null
+  username?: string | null
+  runnerUpUsername?: string | null
   frameUrl?: string
 }) {
   return (
@@ -35,7 +40,7 @@ export function MastersChampionCard({
       <div className="my-3 flex justify-center border-t border-amber-500/20 pt-3">
         <HexAvatar src={avatarUrl} username={name} tier={(membershipTier ?? 'recruit') as MembershipTier} size="lg" frameUrl={frameUrl} />
       </div>
-      <p className="font-display text-lg font-black text-white">{name}</p>
+      <p className="font-display text-lg font-black text-white"><PlayerName name={name} username={username} /></p>
       <TierBadge tier={sentinelTier} />
       <div className="mt-3 border-t border-amber-500/20 pt-3 text-sm text-sx-gray">
         🏆 1st Place · {formatNaira(prizePool)}
@@ -44,7 +49,7 @@ export function MastersChampionCard({
           View Tournament →
         </Link>
       </div>
-      {runnerUpName && <p className="mt-2 text-xs text-sx-gray">🥈 Runner-up: {runnerUpName}</p>}
+      {runnerUpName && <p className="mt-2 text-xs text-sx-gray">🥈 Runner-up: <PlayerName name={runnerUpName} username={runnerUpUsername} /></p>}
     </div>
   )
 }

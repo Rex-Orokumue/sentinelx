@@ -142,12 +142,14 @@ export default async function HallOfFamePage({ searchParams }: { searchParams: {
                   title={r.title}
                   avatarUrl={r.championAvatarUrl}
                   name={r.champion.name}
+                  username={r.champion.username}
                   membershipTier={championProfileById.get(r.champion.id)?.membership_tier ?? null}
                   frameUrl={frameUrlFor(championProfileById.get(r.champion.id)?.equipped_avatar_border)}
                   sentinelTier={championProfileById.get(r.champion.id)?.sentinel_tier ?? null}
                   slug={r.slug}
                   prizePool={r.prizePool ?? 0}
                   runnerUpName={r.runnerUp?.name ?? null}
+                  runnerUpUsername={r.runnerUp?.username}
                 />
               ))}
             </div>
@@ -167,6 +169,7 @@ export default async function HallOfFamePage({ searchParams }: { searchParams: {
                   key={r.tournamentId}
                   avatarUrl={r.championAvatarUrl}
                   name={r.champion.name}
+                  username={r.champion.username}
                   membershipTier={championProfileById.get(r.champion.id)?.membership_tier ?? null}
                   frameUrl={frameUrlFor(championProfileById.get(r.champion.id)?.equipped_avatar_border)}
                   sentinelTier={championProfileById.get(r.champion.id)?.sentinel_tier ?? null}
@@ -174,6 +177,7 @@ export default async function HallOfFamePage({ searchParams }: { searchParams: {
                   title={r.title}
                   date={r.date}
                   runnerUpName={r.runnerUp?.name ?? null}
+                  runnerUpUsername={r.runnerUp?.username}
                 />
               ))}
             </div>
@@ -204,7 +208,7 @@ export default async function HallOfFamePage({ searchParams }: { searchParams: {
           {hasBronze ? (
             <div className="grid gap-4 sm:grid-cols-2">
               {thirdPlaces.map((tp) => (
-                <BronzeCard key={tp.tournamentId} playerName={tp.player.name} slug={tp.slug} title={tp.title} gameName={tp.gameName} date={tp.date} />
+                <BronzeCard key={tp.tournamentId} playerName={tp.player.name} username={tp.player.username} slug={tp.slug} title={tp.title} gameName={tp.gameName} date={tp.date} />
               ))}
             </div>
           ) : (

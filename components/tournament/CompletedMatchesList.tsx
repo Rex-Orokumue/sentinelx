@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import { completedMatchBadge } from '@/lib/matches/completed-match-badge'
 import type { CompletedMatchDateGroup, CompletedMatchRow } from '@/lib/matches/completed-matches'
@@ -58,11 +59,11 @@ function MatchRow({ match: m, href }: { match: CompletedMatchRow; href?: string 
     >
       <div className="flex items-center justify-between gap-3">
         <p className="min-w-0 truncate text-sm">
-          <span className={winnerA ? 'font-bold text-white' : 'text-slate-300'}>{m.playerAName}</span>
+          <span className={winnerA ? 'font-bold text-white' : 'text-slate-300'}><PlayerName name={m.playerAName} username={m.playerAUsername} /></span>
           <span className="mx-2 font-black text-slate-500">
             {m.scoreA ?? '–'} – {m.scoreB ?? '–'}
           </span>
-          <span className={winnerB ? 'font-bold text-white' : 'text-slate-300'}>{m.playerBName}</span>
+          <span className={winnerB ? 'font-bold text-white' : 'text-slate-300'}><PlayerName name={m.playerBName} username={m.playerBUsername} /></span>
         </p>
         {badge && (
           <span className="shrink-0 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-400">

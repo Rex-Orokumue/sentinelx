@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import type { StandingRow } from '@/lib/tournaments/standings'
 import { MovePlayerForm } from '@/components/admin/MovePlayerForm'
 
@@ -49,7 +50,7 @@ export function StandingsTable({
                 className={`border-b border-slate-800/50 last:border-0 ${r.advancing ? 'bg-emerald-500/[0.06]' : ''}`}
               >
                 <td className="whitespace-nowrap px-3 py-2.5 font-bold text-slate-400">{r.advancing ? '✅' : r.rank}</td>
-                <td className="whitespace-nowrap px-2 py-2.5 font-semibold text-white">{r.name}</td>
+                <td className="whitespace-nowrap px-2 py-2.5 font-semibold text-white"><PlayerName name={r.name} username={r.username} /></td>
                 <td className="whitespace-nowrap px-2 py-2.5 text-center text-slate-400">{r.played}</td>
                 <td className="whitespace-nowrap px-2 py-2.5 text-center text-slate-400">{r.wins}</td>
                 <td className="whitespace-nowrap px-2 py-2.5 text-center text-slate-400">{r.draws}</td>

@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import { HexAvatar } from '@/components/shared/HexAvatar'
 import { TierBadge } from '@/components/player/TierBadge'
@@ -13,6 +14,8 @@ export function CommunityClubCard({
   title,
   date,
   runnerUpName,
+  username,
+  runnerUpUsername,
   frameUrl,
 }: {
   avatarUrl: string | null
@@ -23,6 +26,8 @@ export function CommunityClubCard({
   title: string
   date: string | null
   runnerUpName: string | null
+  username?: string | null
+  runnerUpUsername?: string | null
   frameUrl?: string
 }) {
   return (
@@ -30,7 +35,7 @@ export function CommunityClubCard({
       <div className="flex justify-center">
         <HexAvatar src={avatarUrl} username={name} tier={(membershipTier ?? 'recruit') as MembershipTier} size="md" frameUrl={frameUrl} />
       </div>
-      <p className="mt-2 font-bold text-white">{name}</p>
+      <p className="mt-2 font-bold text-white"><PlayerName name={name} username={username} /></p>
       <TierBadge tier={sentinelTier} />
       <div className="mt-2 border-t border-sx-border pt-2 text-xs text-sx-gray">
         ⚡ {title}
@@ -41,7 +46,7 @@ export function CommunityClubCard({
           View →
         </Link>
       </div>
-      {runnerUpName && <p className="mt-1.5 text-[11px] text-sx-gray">🥈 {runnerUpName}</p>}
+      {runnerUpName && <p className="mt-1.5 text-[11px] text-sx-gray">🥈 <PlayerName name={runnerUpName} username={runnerUpUsername} /></p>}
     </div>
   )
 }

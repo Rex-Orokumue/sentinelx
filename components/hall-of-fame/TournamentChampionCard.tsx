@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import { HexAvatar } from '@/components/shared/HexAvatar'
 import { formatDate, formatNaira } from '@/lib/format'
@@ -29,7 +30,7 @@ export function TournamentChampionCard({
         />
       </div>
 
-      <p className="mt-2 font-bold text-white">{entry.champion.name}</p>
+      <p className="mt-2 font-bold text-white"><PlayerName name={entry.champion.name} username={entry.champion.username} /></p>
 
       {entry.gameName && (
         <span className="mt-1 inline-block rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-sx-gray">
@@ -56,7 +57,7 @@ export function TournamentChampionCard({
         </Link>
       </div>
 
-      {entry.runnerUp && <p className="mt-1.5 text-[11px] text-sx-gray">🥈 {entry.runnerUp.name}</p>}
+      {entry.runnerUp && <p className="mt-1.5 text-[11px] text-sx-gray">🥈 <PlayerName name={entry.runnerUp.name} username={entry.runnerUp.username} /></p>}
     </div>
   )
 }

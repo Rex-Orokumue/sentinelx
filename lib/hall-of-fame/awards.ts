@@ -113,7 +113,7 @@ export interface ThirdPlaceEntry {
   title: string
   gameName: string | null
   date: string | null
-  player: { id: string; name: string }
+  player: BracketMatch['playerA']
 }
 
 // One 3rd place entry per completed tournament with a decided third_place
@@ -136,7 +136,7 @@ export function deriveThirdPlaces(inputs: ThirdPlaceInput[]): ThirdPlaceEntry[] 
           title: inp.title,
           gameName: inp.gameName,
           date: inp.tournamentEnd,
-          player: { id: w.id, name: w.name },
+          player: { id: w.id, name: w.name, username: w.username },
         },
       ]
     })

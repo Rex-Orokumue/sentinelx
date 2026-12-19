@@ -26,6 +26,12 @@ export function sideName(player: ProfileRef, squad: SquadRef, fallback = 'TBD'):
   return p?.display_name ?? p?.username ?? fallback
 }
 
+// The @username to show under sideName(). Squads have none.
+export function sideUsername(player: ProfileRef, squad: SquadRef): string | undefined {
+  if (one(squad)) return undefined
+  return one(player)?.username ?? undefined
+}
+
 // PostgREST `.or()` filter for "matches this user plays in": as a solo player,
 // or as a member of any of their squads. With no squads it is the solo clause
 // alone — `team_a_id.in.()` would be a malformed filter.
@@ -79,7 +85,7 @@ export function pickOpponent(
   m: MatchSides,
   userId: string,
   squadIds: string[],
-): { name: string; playerId: string | null; squadId: string | null; contactPlayerId: string | null } {
+): { name: string; username?: string; playerId: string | null; squadId: string | null; contactPlayerId: string | null } {
   const mine = isMySide(m, userId, squadIds)
   const oppIsA = mine === 'b'
   const player = oppIsA ? m.player_a : m.player_b
@@ -88,6 +94,7 @@ export function pickOpponent(
   const squadRow = Array.isArray(squad) ? squad[0] ?? null : squad ?? null
   return {
     name: sideName(player, squad),
+    username: sideUsername(player, squad),
     playerId,
     squadId: oppIsA ? m.team_a_id : m.team_b_id,
     contactPlayerId: playerId ?? squadRow?.captain_id ?? null,

@@ -1,14 +1,17 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import { formatMonthYear } from '@/lib/format'
 
 export function BronzeCard({
   playerName,
+  username,
   slug,
   title,
   gameName,
   date,
 }: {
   playerName: string
+  username?: string | null
   slug: string
   title: string
   gameName: string | null
@@ -23,7 +26,7 @@ export function BronzeCard({
           <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-700 text-[11px] font-bold text-white">
             {initial}
           </div>
-          <p className="truncate font-bold text-white">{playerName}</p>
+          <p className="truncate font-bold text-white"><PlayerName name={playerName} username={username} /></p>
         </div>
         <Link href={`/tournaments/${slug}`} className="mt-1 block truncate text-sm text-sx-purple-text hover:text-sx-purple-light">
           {title}
