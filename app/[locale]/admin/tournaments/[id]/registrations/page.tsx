@@ -11,7 +11,7 @@ import { safeFetchRegistrationFields } from '@/lib/tournaments/registration-fiel
 
 export const metadata: Metadata = { title: 'Registrations · Admin · SentinelX' }
 
-type ProfileRef = { username: string | null } | { username: string | null }[] | null
+type ProfileRef = { username: string | null; display_name?: string | null } | { username: string | null; display_name?: string | null }[] | null
 function firstUsername(p: ProfileRef): string | null {
   return Array.isArray(p) ? p[0]?.username ?? null : p?.username ?? null
 }
@@ -32,7 +32,7 @@ export default async function AdminRegistrationsPage({ params }: { params: { id:
     supabase
       .from('tournament_registrations')
       .select(
-        'id, player_id, payment_status, registered_at, reg_display_name, reg_whatsapp, registration_details, status, replaces_registration_id, profiles(username)',
+        'id, player_id, payment_status, registered_at, reg_display_name, reg_whatsapp, registration_details, status, replaces_registration_id, profiles(username, display_name)',
       )
       .eq('tournament_id', t.id)
       .order('registered_at', { ascending: false }),
@@ -60,6 +60,7 @@ export default async function AdminRegistrationsPage({ params }: { params: { id:
       id: r.id,
       playerId: r.player_id,
       username: firstUsername(r.profiles),
+      displayName: (Array.isArray(r.profiles) ? r.profiles[0] : r.profiles)?.display_name ?? null,
       regDisplayName: r.reg_display_name,
       regWhatsapp: r.reg_whatsapp,
       registrationDetails: r.registration_details ?? {},

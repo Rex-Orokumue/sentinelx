@@ -1,4 +1,5 @@
 'use client'
+import { PlayerName } from '@/components/shared/PlayerName'
 import { Plus } from 'lucide-react'
 import { Avatar } from '@/components/shared/Avatar'
 import { cn } from '@/lib/utils'
@@ -42,7 +43,7 @@ export function StatusRing({ name, username, avatarUrl, unseen, empty, label, on
           </span>
         )}
       </span>
-      <span className="max-w-[68px] truncate text-[11px] font-semibold text-sx-gray">{label ?? name}</span>
+      <span className="max-w-[68px] truncate text-[11px] font-semibold text-sx-gray"><PlayerName name={label ?? name} username={label || name === 'Your status' ? undefined : username} /></span>
     </button>
   )
 }

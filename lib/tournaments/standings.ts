@@ -1,6 +1,7 @@
 export interface MembershipInput {
   playerId: string
   name: string
+  username?: string | null
   clubName?: string | null
   wins: number
   draws: number
@@ -13,6 +14,7 @@ export interface MembershipInput {
 export interface StandingRow {
   playerId: string
   name: string
+  username?: string | null
   clubName?: string | null
   played: number
   wins: number

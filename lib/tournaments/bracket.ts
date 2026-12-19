@@ -10,8 +10,8 @@ export interface BracketMatch {
   score_b: number | null
   scheduled_at: string | null
   is_full_day: boolean
-  playerA: { id: string; name: string }
-  playerB: { id: string; name: string }
+  playerA: { id: string; name: string; username?: string | null }
+  playerB: { id: string; name: string; username?: string | null }
 }
 
 // Canonical knockout order — the single source of truth for round sorting,
@@ -96,7 +96,7 @@ export function orderKnockoutRounds(matches: BracketMatch[]): {
   })
 }
 
-export function getChampion(matches: BracketMatch[]): { id: string; name: string } | null {
+export function getChampion(matches: BracketMatch[]): BracketMatch['playerA'] | null {
   const final = matches.find((m) => m.round === 'final' && m.status === 'completed')
   if (!final || final.score_a == null || final.score_b == null) return null
   if (final.score_a === final.score_b) return null
@@ -105,7 +105,7 @@ export function getChampion(matches: BracketMatch[]): { id: string; name: string
 
 // The losing finalist — spec companion to getChampion, used by the Hall of
 // Fame's Masters/Champions Cup runner-up rows.
-export function getRunnerUp(matches: BracketMatch[]): { id: string; name: string } | null {
+export function getRunnerUp(matches: BracketMatch[]): BracketMatch['playerA'] | null {
   const final = matches.find((m) => m.round === 'final' && m.status === 'completed')
   if (!final || final.score_a == null || final.score_b == null) return null
   if (final.score_a === final.score_b) return null
@@ -117,7 +117,7 @@ export function getRunnerUp(matches: BracketMatch[]): { id: string; name: string
 // match played — see lib/matches/verify-actions.ts:creditThirdPlace). Both
 // are recognized identically here, so the bracket page and Hall of Fame
 // don't need to care which one produced the result.
-export function getThirdPlace(matches: BracketMatch[]): { id: string; name: string } | null {
+export function getThirdPlace(matches: BracketMatch[]): BracketMatch['playerA'] | null {
   const m = matches.find(
     (m) => m.round === 'third_place' && (m.status === 'completed' || m.status === 'bye'),
   )

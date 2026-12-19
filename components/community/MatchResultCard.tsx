@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import { HexAvatar } from '@/components/shared/HexAvatar'
 import { TierBadge } from '@/components/player/TierBadge'
@@ -14,7 +15,7 @@ function PlayerColumn({ player, isWinner }: { player: PlayerRef | null; isWinner
   const content = (
     <div className="flex flex-col items-center gap-1.5 text-center">
       <HexAvatar src={player?.avatarUrl ?? null} username={name} tier={(player?.membershipTier ?? 'recruit') as MembershipTier} size="sm" frameUrl={player?.frameUrl} />
-      <p className={`max-w-[6rem] truncate text-xs font-bold ${isWinner ? 'text-sx-white' : 'text-sx-gray'}`}>{name}</p>
+      <p className={`max-w-[6rem] truncate text-xs font-bold ${isWinner ? 'text-sx-white' : 'text-sx-gray'}`}><PlayerName name={name} username={player?.username} /></p>
       <TierBadge tier={player?.sentinelTier ?? null} />
     </div>
   )

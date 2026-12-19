@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import { HexAvatar } from '@/components/shared/HexAvatar'
 import { TierBadge } from '@/components/player/TierBadge'
@@ -6,6 +7,7 @@ import { formatMonthYear, formatNaira } from '@/lib/format'
 export function ChampionsCupCard({
   avatarUrl,
   name,
+  username,
   achievements,
   sentinelTier,
   slug,
@@ -16,6 +18,7 @@ export function ChampionsCupCard({
 }: {
   avatarUrl: string | null
   name: string
+  username?: string | null
   /** Champion's unlocked achievement slugs — drives the HexAvatar's decoration badges. */
   achievements?: string[]
   sentinelTier: string | null
@@ -39,7 +42,7 @@ export function ChampionsCupCard({
               {seasonName ?? 'Season'} Champion
             </p>
           </div>
-          <p className="mt-1 font-display text-3xl font-black text-white">{name}</p>
+          <p className="mt-1 font-display text-3xl font-black text-white"><PlayerName name={name} username={username} /></p>
           <TierBadge tier={sentinelTier} />
           <p className="mt-3 text-sm text-sx-gray">
             🏆 SentinelX Champions Cup

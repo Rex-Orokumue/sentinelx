@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import { HexAvatar } from '@/components/shared/HexAvatar'
 import { formatRelativeTime } from '@/lib/format'
@@ -22,7 +23,7 @@ export function CommentList({ postId, comments }: { postId: string; comments: Co
               <p className="text-xs font-bold text-sx-white">
                 {c.author.username ? (
                   <Link href={`/players/${c.author.username}`} className="hover:text-sx-purple-text">
-                    {name}
+                    <PlayerName name={name} username={c.author.username} />
                   </Link>
                 ) : (
                   name

@@ -44,7 +44,7 @@ export function RegistrationPanel({
   squadSize: number | null
   mySquad: { name: string; inviteCode: string; memberCount: number; teamSize: number } | null
   loginHref: string
-  prefill: { displayName: string; whatsapp: string }
+  prefill: { username: string; whatsapp: string }
   rules: string[]
   gameName: string
   tournamentTitle: string
@@ -257,7 +257,7 @@ function WaitlistForm({
 }: {
   tournamentId: string
   slug: string
-  prefill: { displayName: string; whatsapp: string }
+  prefill: { username: string; whatsapp: string }
   rules: string[]
   gameName: string
   tournamentTitle: string
@@ -272,7 +272,7 @@ function WaitlistForm({
   return (
     <form action={formAction} className="space-y-3">
       <input type="hidden" name="tournamentId" value={tournamentId} />
-      <Field name="displayName" label="Display name" defaultValue={prefill.displayName} />
+      <Field name="displayName" label="Username" defaultValue={prefill.username} readOnly />
       <Field
         name="whatsapp"
         label="WhatsApp number"
@@ -314,7 +314,7 @@ function SquadPickerThenRegister(props: {
   tournamentId: string
   slug: string
   fee: number
-  prefill: { displayName: string; whatsapp: string }
+  prefill: { username: string; whatsapp: string }
   rules: string[]
   gameName: string
   tournamentTitle: string
@@ -377,7 +377,7 @@ function RegisterForm({
   tournamentId: string
   slug: string
   fee: number
-  prefill: { displayName: string; whatsapp: string }
+  prefill: { username: string; whatsapp: string }
   rules: string[]
   gameName: string
   tournamentTitle: string
@@ -410,7 +410,7 @@ function RegisterForm({
       <form action={formAction} className="space-y-3">
         <input type="hidden" name="tournamentId" value={tournamentId} />
         {squadId && <input type="hidden" name="squadId" value={squadId} />}
-        <Field name="displayName" label="Display name" defaultValue={prefill.displayName} />
+        <Field name="displayName" label="Username" defaultValue={prefill.username} readOnly />
         <Field
           name="whatsapp"
           label="WhatsApp number"

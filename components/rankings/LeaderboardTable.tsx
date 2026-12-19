@@ -1,4 +1,5 @@
 'use client'
+import { PlayerName } from '@/components/shared/PlayerName'
 import { Fragment, useState } from 'react'
 import Link from 'next/link'
 import { TierBadge } from '@/components/player/TierBadge'
@@ -110,10 +111,10 @@ export function LeaderboardTable({
                               onClick={(e) => e.stopPropagation()}
                               className="hover:text-sx-purple-text"
                             >
-                              {name}
+                              <PlayerName name={name} username={pl.username} />
                             </Link>
                           ) : (
-                            name
+                            <PlayerName name={name} username={pl.deletedAt ? null : pl.username} />
                           )}
                           {pl.kycVerified && (
                             <BadgeCheck
@@ -190,7 +191,7 @@ export function LeaderboardTable({
                   />
                   <div className="min-w-0">
                     <p className="truncate font-semibold leading-tight text-white">
-                      {pinnedViewer.displayName ?? pinnedViewer.username ?? 'You'}
+                      <PlayerName name={pinnedViewer.displayName ?? pinnedViewer.username ?? 'You'} username={pinnedViewer.username} />
                       <span className="ml-1 text-[11px] text-sx-purple-text">(you)</span>
                     </p>
                     {pinnedViewer.country && (

@@ -8,6 +8,7 @@ export interface DashboardMatchInput {
   isFullDay: boolean
   round: string
   opponentName: string
+  opponentUsername?: string
   opponentWhatsapp?: string | null
   // `profiles.country` for the opponent, so a non-Nigerian number in national
   // format parses against its own numbering plan.

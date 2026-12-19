@@ -1,4 +1,5 @@
 'use client'
+import { PlayerName } from '@/components/shared/PlayerName'
 import { useState, useTransition } from 'react'
 import type { GalleryItem } from '@/lib/community/gallery-query'
 import { loadMoreGalleryItems } from '@/lib/community/load-more-gallery-action'
@@ -35,7 +36,7 @@ export function CommunityGallery({ initialItems, initialHasMore }: { initialItem
             <img src={item.imageUrl} alt={item.caption} className="h-28 w-full object-cover" />
             <div className="bg-sx-bg p-2">
               <p className="truncate text-[11px] font-semibold text-white">{item.caption}</p>
-              <p className="text-[10px] text-sx-gray">By {item.authorName}</p>
+              <p className="text-[10px] text-sx-gray">By <PlayerName name={item.authorName} username={item.authorUsername} /></p>
             </div>
           </button>
         ))}

@@ -33,6 +33,7 @@ export interface ReferralOverview {
   invited: {
     id: string
     name: string
+    username?: string
     avatarUrl: string | null
     tier: MembershipTier
     frameUrl: string | null
@@ -73,6 +74,7 @@ export async function getReferralOverview(admin: Admin, userId: string): Promise
     return {
       id: r.id,
       name: p?.display_name ?? p?.username ?? 'Player',
+      username: p?.username ?? undefined,
       avatarUrl: p?.avatar_url ?? null,
       tier: (p?.membership_tier ?? 'recruit') as MembershipTier,
       frameUrl: frameUrlFor(p?.equipped_avatar_border) ?? null,

@@ -1,4 +1,5 @@
 'use client'
+import { PlayerName } from '@/components/shared/PlayerName'
 import { useFormState, useFormStatus } from 'react-dom'
 import { useState } from 'react'
 import { HexAvatar } from '@/components/shared/HexAvatar'
@@ -26,6 +27,8 @@ export function WagerWidget({
   playerBId,
   playerAName,
   playerBName,
+  playerAUsername,
+  playerBUsername,
   playerAAvatar,
   playerBAvatar,
   playerATier,
@@ -43,6 +46,8 @@ export function WagerWidget({
   playerBId: string
   playerAName: string
   playerBName: string
+  playerAUsername?: string
+  playerBUsername?: string
   playerAAvatar: string | null
   playerBAvatar: string | null
   playerATier: MembershipTier
@@ -71,12 +76,12 @@ export function WagerWidget({
       <div className="mb-4 grid grid-cols-2 gap-3 text-center text-xs text-slate-400">
         <div className="flex flex-col items-center gap-1">
           <HexAvatar src={playerAAvatar} username={playerAName} tier={playerATier} size="sm" frameUrl={playerAFrameUrl} />
-          <span className="font-semibold text-white">{playerAName}</span>
+          <span className="font-semibold text-white"><PlayerName name={playerAName} username={playerAUsername} /></span>
           <span>{pools.playerA.toLocaleString()} coins ({pctA}% backing)</span>
         </div>
         <div className="flex flex-col items-center gap-1">
           <HexAvatar src={playerBAvatar} username={playerBName} tier={playerBTier} size="sm" frameUrl={playerBFrameUrl} />
-          <span className="font-semibold text-white">{playerBName}</span>
+          <span className="font-semibold text-white"><PlayerName name={playerBName} username={playerBUsername} /></span>
           <span>{pools.playerB.toLocaleString()} coins ({pctB}% backing)</span>
         </div>
       </div>

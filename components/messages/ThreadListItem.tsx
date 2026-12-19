@@ -1,4 +1,5 @@
 'use client'
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import { Avatar } from '@/components/shared/Avatar'
 import { formatRelativeTime } from '@/lib/format'
@@ -25,7 +26,7 @@ export function ThreadListItem({ thread }: { thread: ThreadSummary }) {
       <Avatar avatarUrl={thread.otherAvatarUrl} displayName={thread.otherName} username={thread.otherUsername} size={44} online={online} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <p className="truncate text-sm font-bold text-white">{thread.otherName}</p>
+          <p className="truncate text-sm font-bold text-white"><PlayerName name={thread.otherName} username={thread.otherUsername} /></p>
           <span className="ml-auto shrink-0 text-[11px] text-sx-gray">{formatRelativeTime(thread.lastMessageAt)}</span>
         </div>
         <p className={`truncate text-xs ${thread.unread > 0 ? 'font-semibold text-white' : 'text-sx-gray'}`}>{preview}</p>

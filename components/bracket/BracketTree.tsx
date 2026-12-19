@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import type { BracketMatch } from '@/lib/tournaments/bracket'
 import { buildBracketDisplay, type ProjectedRound } from '@/lib/tournaments/bracket-tree'
@@ -15,7 +16,7 @@ export function BracketTree({
 }: {
   rounds: { round: string; label: string; matches: BracketMatch[] }[]
   projected?: ProjectedRound[]
-  champion?: { id: string; name: string } | null
+  champion?: BracketMatch['playerA'] | null
   thirdPlace?: BracketMatch | null
 }) {
   const display = buildBracketDisplay(rounds, projected, thirdPlace)
@@ -77,7 +78,7 @@ export function BracketTree({
 
       {champion && (
         <p className="mt-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-center text-sm font-bold text-amber-300">
-          🏆 Champion: {champion.name}
+          🏆 Champion: <PlayerName name={champion.name} username={champion.username} />
         </p>
       )}
     </section>
@@ -121,24 +122,24 @@ function MatchNode({ match }: { match: BracketMatch }) {
         match.status === 'live' ? 'border-red-500/50' : 'border-slate-800'
       }`}
     >
-      <PlayerRow name={match.playerA.name} score={match.score_a} won={aWon} />
+      <PlayerRow name={match.playerA.name} username={match.playerA.username} score={match.score_a} won={aWon} />
       <div className="h-px bg-slate-800" />
       {isBye ? (
         <p className="px-2 py-1.5 text-[10px] italic text-slate-600">
           {match.round === 'third_place' ? 'Awarded — no match played' : 'Bye — auto-advances'}
         </p>
       ) : (
-        <PlayerRow name={match.playerB.name} score={match.score_b} won={bWon} />
+        <PlayerRow name={match.playerB.name} username={match.playerB.username} score={match.score_b} won={bWon} />
       )}
     </Link>
   )
 }
 
-function PlayerRow({ name, score, won }: { name: string; score: number | null; won: boolean }) {
+function PlayerRow({ name, username, score, won }: { name: string; username?: string | null; score: number | null; won: boolean }) {
   return (
     <div className="flex items-center justify-between gap-1.5 px-2 py-1.5">
       <span className={`truncate text-xs ${won ? 'font-bold text-white' : 'text-slate-400'}`}>
-        {name}
+        <PlayerName name={name} username={username} />
       </span>
       <span className={`shrink-0 text-xs tabular-nums ${won ? 'font-bold text-white' : 'text-slate-500'}`}>
         {score ?? '–'}

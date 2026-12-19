@@ -4,7 +4,7 @@ import { requireStaff } from '@/lib/admin/auth'
 import { bucketReviewQueue, type ReviewMatchInput } from '@/lib/matches/review-queue'
 import { hasScoreMismatch } from '@/lib/matches/verify'
 import { AdminResultsQueue } from '@/components/admin/AdminResultsQueue'
-import { sideName, type SquadRef } from '@/lib/matches/sides'
+import { sideName, sideUsername, type SquadRef } from '@/lib/matches/sides'
 import { safeFetchRegistrationFields, pickDisplayValue } from '@/lib/tournaments/registration-fields'
 
 export const metadata: Metadata = { title: 'Results · Admin · SentinelX' }
@@ -97,6 +97,8 @@ export default async function AdminResultsPage() {
       round: m.round,
       playerAName: sideName(m.player_a, m.team_a),
       playerBName: sideName(m.player_b, m.team_b),
+      playerAUsername: sideUsername(m.player_a, m.team_a),
+      playerBUsername: sideUsername(m.player_b, m.team_b),
       playerAClubName: m.player_a?.id ? clubByKey.get(`${m.tournament_id}:${m.player_a.id}`) ?? null : null,
       playerBClubName: m.player_b?.id ? clubByKey.get(`${m.tournament_id}:${m.player_b.id}`) ?? null : null,
       tournamentTitle: t?.title ?? 'Tournament',

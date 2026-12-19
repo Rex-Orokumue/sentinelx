@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import { HexAvatar } from '@/components/shared/HexAvatar'
 import { rankIcon, type TopMemberView } from '@/lib/community/top-members-query'
@@ -29,7 +30,7 @@ export function TopMembersWidget({ members }: { members: TopMemberView[] }) {
               <span className="w-5 shrink-0 text-center text-sm font-bold text-sx-gray">{rankIcon(m.rank)}</span>
               <HexAvatar src={m.avatarUrl} username={name} tier={m.membershipTier} size="xs" frameUrl={m.frameUrl} />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-white">{name}</p>
+                <p className="truncate text-sm font-bold text-white"><PlayerName name={name} username={m.username} /></p>
                 <p className="text-[11px] text-sx-gray">{TIER_LABEL[m.membershipTier]}</p>
               </div>
               <p className="shrink-0 text-xs font-bold text-sx-purple-text">{m.xp.toLocaleString()} XP</p>

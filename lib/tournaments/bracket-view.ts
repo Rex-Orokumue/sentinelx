@@ -22,9 +22,9 @@ function nameOf(p: ProfileRef): string {
 // Exactly one of the player/squad refs is populated (matches_side_a_kind /
 // matches_side_b_kind, group_memberships_kind CHECK constraints) — this
 // never has to guess which.
-function sideRef(player: ProfileRef, playerId: string | null, squad: SquadRef, squadId: string | null): { id: string; name: string } {
+function sideRef(player: ProfileRef, playerId: string | null, squad: SquadRef, squadId: string | null): BracketMatch['playerA'] {
   if (squad) return { id: squad.id ?? squadId ?? '', name: squad.name }
-  return { id: player?.id ?? playerId ?? '', name: nameOf(player) }
+  return { id: player?.id ?? playerId ?? '', name: nameOf(player), username: player?.username ?? undefined }
 }
 
 export interface BracketView {
@@ -34,8 +34,8 @@ export interface BracketView {
   // The knockout shape this tournament will end up with, so the chart can be
   // drawn with empty slots before those rounds are generated.
   projected: ProjectedRound[]
-  champion: { id: string; name: string } | null
-  thirdPlace: { id: string; name: string } | null
+  champion: BracketMatch['playerA'] | null
+  thirdPlace: BracketMatch['playerA'] | null
   // The bronze match itself, for the bracket tree — thirdPlace above is just
   // the winner, for the summary banner.
   thirdPlaceMatch: BracketMatch | null
@@ -149,6 +149,7 @@ export async function loadBracketView(
         return {
           playerId: side.id,
           name: side.name,
+          username: side.username,
           clubName: gm.team_id ? null : clubNameByPlayer.get(gm.player_id ?? '') ?? null,
           wins: gm.wins,
           draws: gm.draws,

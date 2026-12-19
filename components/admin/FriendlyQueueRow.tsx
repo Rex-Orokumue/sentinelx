@@ -1,4 +1,5 @@
 'use client'
+import { PlayerName } from '@/components/shared/PlayerName'
 import { useFormState } from 'react-dom'
 import { confirmFriendlyResult, disputeFriendlyResult, type FriendlyAdminState } from '@/lib/friendly-matches/admin-actions'
 import { formatNaira } from '@/lib/format'
@@ -15,6 +16,8 @@ export interface PendingFriendlyMatch {
   id: string
   challengerName: string
   opponentName: string
+  challengerUsername?: string
+  opponentUsername?: string
   stakeAmount: number | null
   stakeCurrency: 'naira' | 'coins' | null
   submissions: FriendlySubmission[]
@@ -30,7 +33,7 @@ export function FriendlyQueueRow({ req }: { req: PendingFriendlyMatch }) {
     <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
       <div className="flex items-center justify-between gap-3">
         <p className="min-w-0 truncate font-bold text-white">
-          {req.challengerName} <span className="text-slate-500">vs</span> {req.opponentName}
+          <PlayerName name={req.challengerName} username={req.challengerUsername} /> <span className="text-slate-500">vs</span> <PlayerName name={req.opponentName} username={req.opponentUsername} />
         </p>
         {req.stakeAmount && (
           <p className="shrink-0 text-sm font-semibold text-violet-400">

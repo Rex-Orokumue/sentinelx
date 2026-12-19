@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import type { Metadata } from 'next'
 import { frameUrlFor } from '@/lib/store/cosmetics'
 import Link from 'next/link'
@@ -62,7 +63,7 @@ export default async function AdminPlayersPage({
                     size="xs"
                     frameUrl={frameUrlFor(p.equipped_avatar_border)}
                   />
-                  {p.display_name ?? p.username}
+                  <PlayerName name={p.display_name ?? p.username ?? '?'} username={p.username} />
                 </td>
                 <td>{p.sx_score}</td>
                 <td className="capitalize">{p.membership_tier}</td>

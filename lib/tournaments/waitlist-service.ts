@@ -36,7 +36,7 @@ export async function performJoinWaitlist(
 
   const { error: insErr } = await admin.from('tournament_registrations').insert({
     tournament_id: tournamentId, player_id: userId, payment_status: 'pending', status: 'waitlisted',
-    reg_display_name: input.displayName, reg_whatsapp: input.whatsapp, registration_details: input.registrationDetails,
+    reg_display_name: callerProfile.username, reg_whatsapp: input.whatsapp, registration_details: input.registrationDetails,
   })
   if (insErr) return { ok: false, errorCode: 'waitlist_failed' }
 

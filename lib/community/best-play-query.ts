@@ -19,6 +19,7 @@ export interface BestPlayNominationView {
   postId: string
   content: string
   authorName: string
+  authorUsername?: string
   voteCount: number
 }
 
@@ -57,6 +58,7 @@ export async function fetchBestPlayBanner(
         postId: n.post_id,
         content: post?.content ?? '',
         authorName: author?.display_name ?? author?.username ?? 'A player',
+        authorUsername: author?.username ?? undefined,
         voteCount: voteCountByNomination.get(n.id) ?? 0,
       }
     }),

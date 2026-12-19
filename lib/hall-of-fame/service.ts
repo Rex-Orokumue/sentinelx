@@ -32,10 +32,10 @@ function nameOf(p: ProfileRef): string {
 function firstSquad(s: SquadRef): { id: string; name: string } | null {
   return Array.isArray(s) ? s[0] ?? null : s
 }
-function sideRef(player: ProfileRef, team: SquadRef): { id: string; name: string } {
+function sideRef(player: ProfileRef, team: SquadRef): BracketMatch['playerA'] {
   const t = firstSquad(team)
   if (t) return t
-  return { id: player?.id ?? '', name: nameOf(player) }
+  return { id: player?.id ?? '', name: nameOf(player), username: player?.username ?? undefined }
 }
 function firstGameName(games: unknown): string | null {
   if (Array.isArray(games)) return (games[0] as { name?: string } | undefined)?.name ?? null

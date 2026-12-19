@@ -1,4 +1,5 @@
 'use client'
+import { PlayerName } from '@/components/shared/PlayerName'
 import { useEffect, useState, useTransition } from 'react'
 import { X, Check } from 'lucide-react'
 import { Avatar } from '@/components/shared/Avatar'
@@ -88,7 +89,7 @@ export function ForwardSheet({
                   className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-white/5 disabled:opacity-60"
                 >
                   <Avatar avatarUrl={t.otherAvatarUrl} displayName={t.otherName} username={t.otherUsername} size={40} />
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">{t.otherName}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white"><PlayerName name={t.otherName} username={t.otherUsername} /></span>
                   {sent ? (
                     <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-green-400">
                       <Check className="h-4 w-4" /> Sent

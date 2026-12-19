@@ -231,6 +231,7 @@ export default async function DashboardPage() {
           myFrameUrl: avatarFrameUrl,
           opponentAvatarUrl: opponent?.avatar_url ?? null,
           opponentDisplayName: oppSquad?.name ?? opponent?.display_name ?? opponent?.username ?? 'Opponent',
+          opponentUsername: oppSquad ? undefined : opponent?.username ?? undefined,
           opponentTier: (opponent?.membership_tier ?? 'recruit') as MembershipTier,
           opponentFrameUrl: frameUrlFor(opponent?.equipped_avatar_border),
           submitted: submittedMatchIds.has(nextMatchRow.id),
@@ -259,7 +260,7 @@ export default async function DashboardPage() {
       team_a_id: r.team_a_id, team_b_id: r.team_b_id, score_a: r.score_a, score_b: r.score_b,
       updated_at: r.updated_at,
       opponentName: oppSquad?.name ?? oppRow?.display_name ?? oppRow?.username ?? 'Opponent',
-      opponentUsername: oppRow?.username ?? null,
+      opponentUsername: oppSquad ? null : oppRow?.username ?? null,
       tournamentTitle: t?.title ?? 'Tournament',
     }
   })
@@ -276,6 +277,7 @@ export default async function DashboardPage() {
       <HeroIdentityPanel
         avatarUrl={profile?.avatar_url ?? null}
         displayName={displayName}
+        username={profile?.username ?? undefined}
         achievements={achievementSlugs}
         xp={profile?.xp ?? 0}
         sxScore={profile?.sx_score ?? 700}

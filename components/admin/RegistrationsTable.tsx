@@ -1,4 +1,5 @@
 'use client'
+import { PlayerName } from '@/components/shared/PlayerName'
 import { useState } from 'react'
 import Link from 'next/link'
 import { matchesPlayerQuery } from '@/lib/admin/search'
@@ -16,6 +17,7 @@ export interface AdminRegistrationRow {
   playerId: string
   username: string | null
   regDisplayName: string | null
+  displayName?: string | null
   regWhatsapp: string | null
   registrationDetails: Record<string, string>
   paymentStatus: string
@@ -85,7 +87,7 @@ export function RegistrationsTable({
                 <tr key={r.id} className="border-b border-slate-800/50 last:border-0">
                   <td className="px-3 py-2.5 font-semibold text-white">
                     <Link href={`/admin/players/${r.playerId}`} className="hover:text-violet-300 hover:underline">
-                      {r.regDisplayName ?? r.username ?? 'Unknown'}
+                      <PlayerName name={r.displayName ?? r.regDisplayName ?? r.username ?? 'Unknown'} username={r.username} />
                     </Link>
                   </td>
                   <td className="px-2 py-2.5 text-slate-300">{r.regWhatsapp ?? '—'}</td>

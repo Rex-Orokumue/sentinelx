@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -127,14 +128,14 @@ export default async function BracketPage({ params }: { params: { slug: string }
       {view.champion && (
         <div className="mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-5 py-4 text-center">
           <p className="text-xs font-bold uppercase tracking-widest text-amber-400/80">Champion</p>
-          <p className="mt-1 text-xl font-black text-white">🏆 {view.champion.name}</p>
+          <p className="mt-1 text-xl font-black text-white">🏆 <PlayerName name={view.champion.name} username={view.champion.username} /></p>
         </div>
       )}
 
       {view.thirdPlace && (
         <div className="mb-6 rounded-2xl border border-slate-700/40 bg-slate-800/20 px-5 py-3 text-center">
           <p className="text-xs font-bold uppercase tracking-widest text-slate-400/80">Third Place</p>
-          <p className="mt-1 text-base font-bold text-white">🥉 {view.thirdPlace.name}</p>
+          <p className="mt-1 text-base font-bold text-white">🥉 <PlayerName name={view.thirdPlace.name} username={view.thirdPlace.username} /></p>
         </div>
       )}
 

@@ -51,6 +51,11 @@ function firstName(x: NameRef): string {
   return r?.display_name ?? r?.username ?? 'TBD'
 }
 
+function firstHandle(x: NameRef): string | undefined {
+  const r = Array.isArray(x) ? x[0] ?? null : x
+  return r?.username ?? undefined
+}
+
 type GameRef = { name: string } | { name: string }[] | null
 function gameName(g: GameRef): string | null {
   const r = Array.isArray(g) ? g[0] ?? null : g
@@ -352,6 +357,7 @@ export async function buildPlayerProfile(
       return {
         id: m.id,
         opponentName: firstName(isA ? m.player_b : m.player_a),
+        opponentUsername: firstHandle(isA ? m.player_b : m.player_a),
         playerScore: (isA ? m.score_a : m.score_b) as number,
         opponentScore: (isA ? m.score_b : m.score_a) as number,
         outcome: matchOutcome(p.id, {

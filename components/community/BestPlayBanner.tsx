@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import type { BestPlayNominationView } from '@/lib/community/best-play-query'
 import { VoteButton } from './VoteButton'
@@ -22,7 +23,7 @@ export function BestPlayBanner({
           return (
             <div key={n.nominationId} className="flex items-center justify-between gap-3 rounded-lg border border-sx-border bg-sx-surface p-3">
               <div className="min-w-0">
-                <p className="truncate text-xs font-bold text-sx-white">{n.authorName}</p>
+                <p className="truncate text-xs font-bold text-sx-white"><PlayerName name={n.authorName} username={n.authorUsername} /></p>
                 <Link href={`/community/${n.postId}`} className="line-clamp-1 text-xs text-sx-gray hover:text-sx-white">
                   {n.content || 'View post →'}
                 </Link>

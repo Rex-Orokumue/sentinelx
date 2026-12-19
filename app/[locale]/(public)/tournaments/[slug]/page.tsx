@@ -90,7 +90,7 @@ export default async function TournamentDetailPage({
 
   let existingStatus: string | null = null
   let registrationStatus: string | null = null
-  let prefill = { displayName: '', whatsapp: '' }
+  let prefill = { username: '', whatsapp: '' }
   let coinBalance = 0
   let walletBalance = 0
   let invitation: { id: string; rank: number; deadline: string; tournamentTitle: string; fee: number; status: string; slug: string } | null = null
@@ -105,7 +105,7 @@ export default async function TournamentDetailPage({
         .maybeSingle(),
       admin
         .from('profiles')
-        .select('display_name, whatsapp_number, username')
+        .select('whatsapp_number, username')
         .eq('id', user.id)
         .maybeSingle(),
       getCoinBalance(admin, user.id),
@@ -115,7 +115,7 @@ export default async function TournamentDetailPage({
     ])
     existingStatus = reg?.payment_status ?? null
     registrationStatus = reg?.status ?? null
-    prefill = { displayName: profile?.display_name ?? '', whatsapp: profile?.whatsapp_number ?? '' }
+    prefill = { username: profile?.username ?? '', whatsapp: profile?.whatsapp_number ?? '' }
     coinBalance = balance
     walletBalance = wallet?.balance ?? 0
     if (invite && (invite.status === 'accepted' && reg?.payment_status !== 'paid' || invite.status === 'pending' && new Date(invite.expires_at) > new Date())) {

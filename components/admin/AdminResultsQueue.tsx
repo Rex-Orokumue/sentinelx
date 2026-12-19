@@ -1,4 +1,5 @@
 'use client'
+import { PlayerName } from '@/components/shared/PlayerName'
 import { useState } from 'react'
 import Link from 'next/link'
 import type { ReviewMatchInput } from '@/lib/matches/review-queue'
@@ -65,7 +66,7 @@ function Bucket({ title, items }: { title: string; items: ReviewMatchInput[] }) 
           >
             <div className="flex items-center justify-between gap-2">
               <p className="truncate font-bold text-white">
-                {m.playerAName} <span className="text-slate-500">vs</span> {m.playerBName}
+                <PlayerName name={m.playerAName} username={m.playerAUsername} /> <span className="text-slate-500">vs</span> <PlayerName name={m.playerBName} username={m.playerBUsername} />
               </p>
               {m.hasMismatch && (
                 <span className="shrink-0 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-400">

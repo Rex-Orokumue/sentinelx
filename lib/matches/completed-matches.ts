@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/supabase/types'
 import { toDateTimeLocal, formatDate } from '@/lib/format'
-import { sideName, type ProfileRef, type SquadRef } from './sides'
+import { sideName, sideUsername, type ProfileRef, type SquadRef } from './sides'
 
 export interface CompletedMatchRow {
   id: string
@@ -13,6 +13,8 @@ export interface CompletedMatchRow {
   scoreB: number | null
   playerAName: string
   playerBName: string
+  playerAUsername?: string
+  playerBUsername?: string
   scheduledAt: string | null
   isFullDay: boolean
 }
@@ -48,6 +50,8 @@ export function toCompletedMatchRow(m: RawCompletedMatch): CompletedMatchRow {
     scoreB: m.score_b,
     playerAName: sideName(m.player_a, m.team_a),
     playerBName: sideName(m.player_b, m.team_b),
+    playerAUsername: sideUsername(m.player_a, m.team_a),
+    playerBUsername: sideUsername(m.player_b, m.team_b),
     scheduledAt: m.scheduled_at,
     isFullDay: m.is_full_day,
   }

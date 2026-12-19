@@ -1,4 +1,5 @@
 'use client'
+import { PlayerName } from '@/components/shared/PlayerName'
 import { useFormState } from 'react-dom'
 import { moveSquadMember, refundUnplacedPlayer, removeSquadMember, type SquadMoveState } from '@/lib/tournaments/squad-actions'
 
@@ -6,7 +7,7 @@ type SquadRow = {
   id: string
   name: string
   status: string
-  members: { playerId: string; role: string; name: string }[]
+  members: { playerId: string; role: string; name: string; username?: string }[]
 }
 
 export function SquadAssemblyReview({
@@ -20,7 +21,7 @@ export function SquadAssemblyReview({
   tournamentTitle: string
   teamSize: number
   squads: SquadRow[]
-  unassigned: { playerId: string; name: string }[]
+  unassigned: { playerId: string; name: string; username?: string }[]
 }) {
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-6">
@@ -35,7 +36,7 @@ export function SquadAssemblyReview({
           <h2 className="mb-2 text-sm font-bold text-amber-400">Unassigned ({unassigned.length})</h2>
           <div className="space-y-2">
             {unassigned.map((p) => (
-              <UnassignedRow key={p.playerId} tournamentId={tournamentId} playerId={p.playerId} name={p.name} squads={squads} />
+              <UnassignedRow key={p.playerId} tournamentId={tournamentId} playerId={p.playerId} name={p.name} username={p.username} squads={squads} />
             ))}
           </div>
         </div>
@@ -65,21 +66,21 @@ function SquadCard({ tournamentId, squad, teamSize }: { tournamentId: string; sq
       </div>
       <div className="space-y-1.5">
         {squad.members.map((m) => (
-          <RemoveRow key={m.playerId} tournamentId={tournamentId} playerId={m.playerId} name={m.name} role={m.role} />
+          <RemoveRow key={m.playerId} tournamentId={tournamentId} playerId={m.playerId} name={m.name} username={m.username} role={m.role} />
         ))}
       </div>
     </div>
   )
 }
 
-function RemoveRow({ tournamentId, playerId, name, role }: { tournamentId: string; playerId: string; name: string; role: string }) {
+function RemoveRow({ tournamentId, playerId, name, username, role }: { tournamentId: string; playerId: string; name: string; username?: string; role: string }) {
   const [state, formAction] = useFormState<SquadMoveState, FormData>(removeSquadMember, undefined)
   return (
     <form action={formAction} className="flex items-center justify-between text-sm">
       <input type="hidden" name="tournamentId" value={tournamentId} />
       <input type="hidden" name="playerId" value={playerId} />
       <span className="text-slate-300">
-        {name} {role === 'captain' && <span className="text-violet-400">(C)</span>}
+        <PlayerName name={name} username={username} /> {role === 'captain' && <span className="text-violet-400">(C)</span>}
       </span>
       <button type="submit" className="text-xs font-semibold text-red-400 hover:text-red-300">
         Remove
@@ -93,11 +94,13 @@ function UnassignedRow({
   tournamentId,
   playerId,
   name,
+  username,
   squads,
 }: {
   tournamentId: string
   playerId: string
   name: string
+  username?: string
   squads: SquadRow[]
 }) {
   const [state, formAction] = useFormState<SquadMoveState, FormData>(moveSquadMember, undefined)
@@ -107,7 +110,7 @@ function UnassignedRow({
     <form action={formAction} className="flex items-center gap-2 text-sm">
       <input type="hidden" name="tournamentId" value={tournamentId} />
       <input type="hidden" name="playerId" value={playerId} />
-      <span className="flex-1 text-slate-300">{name}</span>
+      <span className="flex-1 text-slate-300"><PlayerName name={name} username={username} /></span>
       <select name="toSquadId" className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-white" required>
         <option value="">Move to squad…</option>
         {squads.map((s) => (

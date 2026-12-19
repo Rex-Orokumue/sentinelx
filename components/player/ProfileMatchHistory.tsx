@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { formatDate } from '@/lib/format'
@@ -41,7 +42,7 @@ export function ProfileMatchHistory({
                     {o.label}
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-white">vs {m.opponentName}</p>
+                    <p className="truncate font-semibold text-white">vs <PlayerName name={m.opponentName} username={m.opponentUsername} /></p>
                     <p className="truncate text-xs text-sx-gray">
                       {m.tournamentTitle ?? 'Match'}{when ? ` · ${when}` : ''}
                     </p>

@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { HexAvatar } from '@/components/shared/HexAvatar'
@@ -21,6 +22,7 @@ export interface NextMatchData {
   myFrameUrl?: string
   opponentAvatarUrl: string | null
   opponentDisplayName: string
+  opponentUsername?: string
   opponentTier: MembershipTier
   opponentFrameUrl?: string
   submitted: boolean
@@ -85,7 +87,7 @@ export function NextMatchCard({
         <span className="text-sm font-bold uppercase text-sx-gray">vs</span>
         <div className="flex flex-col items-center gap-1.5">
           <HexAvatar src={match.opponentAvatarUrl} username={match.opponentDisplayName} tier={match.opponentTier} size="sm" frameUrl={match.opponentFrameUrl} />
-          <p className="max-w-[7rem] truncate text-xs font-bold text-white">{match.opponentDisplayName}</p>
+          <p className="max-w-[7rem] truncate text-xs font-bold text-white"><PlayerName name={match.opponentDisplayName} username={match.opponentUsername} /></p>
         </div>
       </div>
 

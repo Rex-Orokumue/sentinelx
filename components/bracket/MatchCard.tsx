@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import type { BracketMatch } from '@/lib/tournaments/bracket'
 import { formatFixtureDate } from '@/lib/format'
@@ -48,8 +49,8 @@ export function MatchCard({
         )}
       </div>
       {dateLabel && <p className="mb-1.5 text-[11px] font-medium text-slate-500">{dateLabel}</p>}
-      <PlayerRow name={match.playerA.name} score={match.score_a} win={aWon} />
-      <PlayerRow name={match.playerB.name} score={match.score_b} win={bWon} />
+      <PlayerRow name={match.playerA.name} username={match.playerA.username} score={match.score_a} win={aWon} />
+      <PlayerRow name={match.playerB.name} username={match.playerB.username} score={match.score_b} win={bWon} />
     </Link>
   )
 
@@ -68,10 +69,10 @@ export function MatchCard({
   )
 }
 
-function PlayerRow({ name, score, win }: { name: string; score: number | null; win: boolean }) {
+function PlayerRow({ name, username, score, win }: { name: string; username?: string | null; score: number | null; win: boolean }) {
   return (
     <div className="flex items-center justify-between py-0.5">
-      <span className={`truncate text-sm ${win ? 'font-bold text-white' : 'text-slate-300'}`}>{name}</span>
+      <span className={`truncate text-sm ${win ? 'font-bold text-white' : 'text-slate-300'}`}><PlayerName name={name} username={username} /></span>
       <span className={`ml-2 shrink-0 text-sm tabular-nums ${win ? 'font-bold text-white' : 'text-slate-400'}`}>
         {score ?? '–'}
       </span>

@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import { Trophy } from 'lucide-react'
 import { ImagePlaceholder } from '@/components/ui/ImagePlaceholder'
@@ -289,7 +290,7 @@ function TopPerformersCard({
             <div className="min-w-0">
               <p className="text-[11px] text-sx-gray">{r.label}</p>
               <p className="truncate text-sm font-semibold text-white">
-                {r.player?.displayName ?? r.player?.username ?? '—'}
+                <PlayerName name={r.player?.displayName ?? r.player?.username ?? '—'} username={r.player?.username} />
               </p>
             </div>
             <span className="shrink-0 font-display text-sm font-black text-sx-purple-text">{r.value}</span>

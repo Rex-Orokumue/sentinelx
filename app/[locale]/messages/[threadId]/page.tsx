@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
@@ -33,7 +34,7 @@ export default async function ThreadPage({ params }: { params: { threadId: strin
         </Link>
         <Link href={detail.other.username ? `/players/${detail.other.username}` : '#'} className="flex min-w-0 items-center gap-2">
           <ThreadHeaderAvatar otherId={detail.other.id} avatarUrl={detail.other.avatarUrl} displayName={detail.other.name} username={detail.other.username} />
-          <span className="truncate text-sm font-bold text-white">{detail.other.name}</span>
+          <span className="truncate text-sm font-bold text-white"><PlayerName name={detail.other.name} username={detail.other.username} /></span>
         </Link>
         <div className="ml-auto">
           <ThreadMenu threadId={detail.threadId} otherId={detail.other.id} otherName={detail.other.name} blockedByMe={detail.blockedByMe} />

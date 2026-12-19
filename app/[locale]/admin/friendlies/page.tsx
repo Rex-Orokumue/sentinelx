@@ -70,6 +70,8 @@ export default async function AdminFriendliesPage() {
         id: m.id,
         challengerName: nameOf(m.challenger),
         opponentName: nameOf(m.opponent),
+        challengerUsername: (Array.isArray(m.challenger) ? m.challenger[0] : m.challenger)?.username ?? undefined,
+        opponentUsername: (Array.isArray(m.opponent) ? m.opponent[0] : m.opponent)?.username ?? undefined,
         stakeAmount: m.stake_amount,
         stakeCurrency: m.stake_currency,
         submissions: withUrls,

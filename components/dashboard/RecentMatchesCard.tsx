@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import { formatDate } from '@/lib/format'
 import type { RecentMatchRow } from '@/lib/dashboard/recent-matches'
@@ -32,7 +33,7 @@ export function RecentMatchesCard({ matches, username }: { matches: RecentMatchR
                 vs{' '}
                 {m.opponentUsername ? (
                   <Link href={`/players/${m.opponentUsername}`} className="hover:text-sx-purple-text">
-                    {m.opponentName}
+                    <PlayerName name={m.opponentName} username={m.opponentUsername} />
                   </Link>
                 ) : (
                   m.opponentName

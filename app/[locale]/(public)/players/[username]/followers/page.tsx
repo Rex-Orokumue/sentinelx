@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -74,7 +75,7 @@ function FollowList({ entries, followsViewerIds }: { entries: FollowListEntry[];
               tier={(e.membershipTier ?? 'recruit') as MembershipTier}
               size="sm"
             />
-            <span className="truncate font-semibold text-white">{e.displayName ?? e.username}</span>
+            <span className="min-w-0 font-semibold text-white"><PlayerName name={e.displayName ?? e.username ?? 'Player'} username={e.username} /></span>
             {followsViewerIds.has(e.id) && (
               <span className="ml-auto shrink-0 rounded-full bg-sx-bg px-2 py-0.5 text-[10px] font-bold text-sx-gray">
                 Follows you

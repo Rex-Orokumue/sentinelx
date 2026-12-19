@@ -5,6 +5,7 @@ export interface GalleryItem {
   imageUrl: string
   caption: string
   authorName: string
+  authorUsername?: string
 }
 
 export interface GalleryPage {
@@ -25,6 +26,11 @@ type AuthorRef =
 function authorName(a: AuthorRef): string {
   const p = Array.isArray(a) ? (a[0] ?? null) : a
   return p?.display_name ?? p?.username ?? 'A player'
+}
+
+function authorUsername(a: AuthorRef): string | undefined {
+  const p = Array.isArray(a) ? (a[0] ?? null) : a
+  return p?.username ?? undefined
 }
 
 // Most recent posts (any post_type) that have an image, captioned by author +
@@ -53,6 +59,7 @@ export async function fetchCommunityGallery(offset: number, limit = 8): Promise<
       imageUrl: row.image_url as string,
       caption: truncateCaption(row.content),
       authorName: authorName(row.author as AuthorRef),
+      authorUsername: authorUsername(row.author as AuthorRef),
     })),
     hasMore,
   }

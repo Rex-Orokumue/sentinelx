@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { VideoEmbed } from '@/components/match/VideoEmbed'
@@ -12,7 +13,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { buildVideoJsonLd } from '@/lib/seo/schema/video'
 import { parseYouTubeId } from '@/lib/matches/youtube'
 import { tvDescription } from '@/lib/seo/tv-description'
-import { sideName, type SquadRef } from '@/lib/matches/sides'
+import { sideName, sideUsername, type SquadRef } from '@/lib/matches/sides'
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params
@@ -188,7 +189,7 @@ export default async function TvPage() {
             href={`/matches/${hero.id}?from=tv`}
             className="mt-2 inline-block text-sm font-semibold text-violet-400 hover:text-violet-300"
           >
-            {sideName(hero.player_a, hero.team_a)} vs {sideName(hero.player_b, hero.team_b)} — open Match Centre →
+            <PlayerName name={sideName(hero.player_a, hero.team_a)} username={sideUsername(hero.player_a, hero.team_a)} /> vs <PlayerName name={sideName(hero.player_b, hero.team_b)} username={sideUsername(hero.player_b, hero.team_b)} /> — open Match Centre →
           </Link>
           {live.length > 1 && (
             <div className="mt-4">

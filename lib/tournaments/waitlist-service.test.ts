@@ -51,3 +51,14 @@ describe('performJoinWaitlist', () => {
     expect(await performJoinWaitlist(fakeSupabase({}), fakeAdmin({ insertError: true }), 'u1', 't1', baseInput)).toEqual({ ok: false, errorCode: 'waitlist_failed' })
   })
 })
+
+describe('performJoinWaitlist — registration name', () => {
+  it("records the account's username, not the name sent by the client", async () => {
+    const insert = vi.fn(async () => ({ error: null }))
+    const admin = { from: () => ({ insert }) } as never
+
+    await performJoinWaitlist(fakeSupabase({}), admin, 'u1', 't1', { ...baseInput, displayName: 'Something Else' })
+
+    expect(insert).toHaveBeenCalledWith(expect.objectContaining({ reg_display_name: 'ada' }))
+  })
+})

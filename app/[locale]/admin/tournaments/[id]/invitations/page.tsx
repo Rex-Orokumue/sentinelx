@@ -38,6 +38,7 @@ export default async function TournamentInvitationsPage({ params }: { params: { 
       playerId: row.player_id,
       username: p?.username ?? 'Unknown',
       playerName: p?.display_name ?? p?.username ?? 'Unknown',
+      playerUsername: p?.username ?? undefined,
       rank: row.rank_at_invite,
       status: row.status,
       invitedAt: row.invited_at,

@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import { BadgeCheck, ShoppingCart } from 'lucide-react'
 import { formatNaira } from '@/lib/format'
@@ -17,6 +18,7 @@ export interface ListingCardData {
   gameName: string | null
   primaryImage: string | null
   sellerName: string | null
+  sellerUsername?: string
   sellerVerified: boolean
 }
 
@@ -71,7 +73,7 @@ export function ListingCard({ listing }: { listing: ListingCardData }) {
 
         {listing.sellerName && (
           <p className="flex items-center gap-1 truncate text-[11px] text-sx-gray">
-            <span className="truncate">{listing.sellerName}</span>
+            <span className="min-w-0"><PlayerName name={listing.sellerName} username={listing.sellerUsername} /></span>
             {listing.sellerVerified && (
               <BadgeCheck aria-label="Verified seller" className="h-3 w-3 shrink-0 text-sx-purple-text" />
             )}

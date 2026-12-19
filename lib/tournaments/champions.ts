@@ -48,6 +48,7 @@ export function headToHeadWinner(aId: string, bId: string, matches: H2HMatch[]):
 }
 
 export interface Placing {
+  username?: string | null
   id: string
   name: string
 }
@@ -90,7 +91,7 @@ export function resolveChampion({
   const first = table[0]
   if (!first) return null
   const second = table[1] ?? null
-  if (!second) return { champion: { id: first.playerId, name: first.name }, runnerUp: null }
+  if (!second) return { champion: { id: first.playerId, name: first.name, username: first.username }, runnerUp: null }
 
   const ppg = (r: { points: number; played: number }) => (r.played > 0 ? r.points / r.played : 0)
   const level =
@@ -104,14 +105,14 @@ export function resolveChampion({
     const winner = decided === first.playerId ? first : second
     const loser = decided === first.playerId ? second : first
     return {
-      champion: { id: winner.playerId, name: winner.name },
-      runnerUp: { id: loser.playerId, name: loser.name },
+      champion: { id: winner.playerId, name: winner.name, username: winner.username },
+      runnerUp: { id: loser.playerId, name: loser.name, username: loser.username },
     }
   }
 
   return {
-    champion: { id: first.playerId, name: first.name },
-    runnerUp: { id: second.playerId, name: second.name },
+    champion: { id: first.playerId, name: first.name, username: first.username },
+    runnerUp: { id: second.playerId, name: second.name, username: second.username },
   }
 }
 
@@ -199,11 +200,11 @@ function sideOf(
   playerId: string | null,
   team: SquadRef,
   teamId: string | null,
-): { id: string; name: string; avatarUrl: string | null } {
+): { id: string; name: string; username?: string; avatarUrl: string | null } {
   const t = one(team)
   if (t) return { id: t.id ?? teamId ?? '', name: t.name, avatarUrl: null }
   const p = one(player)
-  return { id: p?.id ?? playerId ?? '', name: nameOf(p), avatarUrl: p?.avatar_url ?? null }
+  return { id: p?.id ?? playerId ?? '', name: nameOf(p), username: p?.username ?? undefined, avatarUrl: p?.avatar_url ?? null }
 }
 
 const MATCH_SELECT =
@@ -333,6 +334,7 @@ export async function fetchChampions(
         list.push({
           playerId: isTeam ? (m.team_id as string) : (m.player_id as string),
           name: isTeam ? squadNameById.get(m.team_id as string) ?? 'Squad' : nameOf(profileById.get(m.player_id as string) ?? null),
+          username: isTeam ? undefined : profileById.get(m.player_id as string)?.username ?? undefined,
           wins: m.wins,
           draws: m.draws,
           losses: m.losses,
@@ -361,8 +363,8 @@ export async function fetchChampions(
         score_b: m.score_b,
         scheduled_at: null,
         is_full_day: false,
-        playerA: { id: a.id, name: a.name },
-        playerB: { id: b.id, name: b.name },
+        playerA: { id: a.id, name: a.name, username: a.username },
+        playerB: { id: b.id, name: b.name, username: b.username },
       }
     })
 

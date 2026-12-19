@@ -56,7 +56,7 @@ describe('pickOpponent', () => {
         'u1',
         [],
       ),
-    ).toEqual({ name: 'Them', playerId: 'u2', squadId: null, contactPlayerId: 'u2' }))
+    ).toEqual({ name: 'Them', username: 'them', playerId: 'u2', squadId: null, contactPlayerId: 'u2' }))
   it('squad vs TBD (null side) renders TBD', () =>
     expect(pickOpponent({ ...base, team_b_id: null, team_b: null }, 'u1', ['s1'])).toEqual({
       name: 'TBD', playerId: null, squadId: null, contactPlayerId: null,

@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import { frameUrlFor } from '@/lib/store/cosmetics'
 import type { Metadata } from 'next'
@@ -60,6 +61,13 @@ function sideBDisplayName(m: MatchRow): string {
   const t = firstSquad(m.team_b)
   if (t) return t.name
   return opponentName(m)
+}
+
+function sideAHandle(m: MatchRow): string | undefined {
+  return firstSquad(m.team_a) ? undefined : m.player_a?.username ?? undefined
+}
+function sideBHandle(m: MatchRow): string | undefined {
+  return firstSquad(m.team_b) ? undefined : m.player_b?.username ?? undefined
 }
 
 const STATUS: Record<string, { label: string; cls: string }> = {
@@ -150,7 +158,7 @@ async function TeamRosters({
       .filter((mem) => mem.squad_id === squadId)
       .map((mem) => {
         const p = Array.isArray(mem.profiles) ? mem.profiles[0] : mem.profiles
-        return p?.display_name ?? p?.username ?? 'Player'
+        return { name: p?.display_name ?? p?.username ?? 'Player', username: p?.username ?? undefined }
       })
 
   return (
@@ -158,13 +166,13 @@ async function TeamRosters({
       <div>
         <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">{teamAName}</p>
         <ul className="space-y-1 text-slate-300">
-          {rosterFor(teamAId).map((name) => <li key={name}>{name}</li>)}
+          {rosterFor(teamAId).map((r) => <li key={r.username ?? r.name}><PlayerName name={r.name} username={r.username} /></li>)}
         </ul>
       </div>
       <div>
         <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">{teamBName}</p>
         <ul className="space-y-1 text-slate-300">
-          {rosterFor(teamBId).map((name) => <li key={name}>{name}</li>)}
+          {rosterFor(teamBId).map((r) => <li key={r.username ?? r.name}><PlayerName name={r.name} username={r.username} /></li>)}
         </ul>
       </div>
     </div>
@@ -384,7 +392,7 @@ export default async function MatchCentrePage({
                 frameUrl={frameUrlFor(m.player_a?.equipped_avatar_border)}
               />
             )}
-            <p className="text-lg font-bold text-white">{sideAName(m)}</p>
+            <p className="text-lg font-bold text-white"><PlayerName name={sideAName(m)} username={sideAHandle(m)} /></p>
           </div>
           <p className="shrink-0 text-2xl font-black tabular-nums text-white">
             {showScore ? `${m.score_a} – ${m.score_b}` : 'vs'}
@@ -401,7 +409,7 @@ export default async function MatchCentrePage({
                 frameUrl={frameUrlFor(m.player_b?.equipped_avatar_border)}
               />
             )}
-            <p className="text-lg font-bold text-white">{sideBDisplayName(m)}</p>
+            <p className="text-lg font-bold text-white"><PlayerName name={sideBDisplayName(m)} username={sideBHandle(m)} /></p>
           </div>
         </div>
       </div>
@@ -432,6 +440,8 @@ export default async function MatchCentrePage({
           playerBId={m.player_b_id ?? ''}
           playerAName={sideAName(m)}
           playerBName={sideBDisplayName(m)}
+          playerAUsername={sideAHandle(m)}
+          playerBUsername={sideBHandle(m)}
           playerAAvatar={m.player_a?.avatar_url ?? null}
           playerBAvatar={m.player_b?.avatar_url ?? null}
           playerATier={(m.player_a?.membership_tier ?? 'recruit') as MembershipTier}

@@ -82,6 +82,7 @@ export function ProfileHeader({
               </Link>
             )}
           </div>
+          <p className="truncate text-sm text-sx-gray">@{profile.username}</p>
           <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-sx-gray sm:justify-start">
             {profile.country && <span>📍 {profile.country}</span>}
             {since && <span>📅 Joined {since}</span>}
