@@ -1,4 +1,5 @@
 'use client'
+import { PlayerName } from '@/components/shared/PlayerName'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { X, Eye, Trash2, ChevronLeft, ChevronRight } from 'lucide-react'
@@ -184,7 +185,7 @@ export function StatusViewer({
           <div className="mt-2 flex items-center gap-2 px-1">
             <Avatar avatarUrl={ring.authorAvatarUrl} displayName={ring.authorName} username={ring.authorUsername} size={30} />
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-white">{ring.isSelf ? 'Your status' : ring.authorName}</p>
+              <p className="truncate text-sm font-bold text-white"><PlayerName name={ring.isSelf ? 'Your status' : ring.authorName} username={ring.authorUsername} /></p>
               <p className="text-[11px] text-white/70">{formatRelativeTime(status.createdAt)}</p>
             </div>
             <button
@@ -283,7 +284,7 @@ export function StatusViewer({
                   {viewers.map((v) => (
                     <li key={v.viewerId} className="flex items-center gap-2.5">
                       <Avatar avatarUrl={v.avatarUrl} displayName={v.name} username={v.username} size={28} />
-                      <span className="text-sm text-sx-white">{v.name}</span>
+                      <span className="text-sm text-sx-white"><PlayerName name={v.name} username={v.username} /></span>
                       <span className="ml-auto text-[11px] text-sx-gray">{formatRelativeTime(v.viewedAt)}</span>
                     </li>
                   ))}

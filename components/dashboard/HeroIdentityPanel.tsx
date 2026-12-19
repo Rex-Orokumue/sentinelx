@@ -27,6 +27,7 @@ const TIER_BAR_CLASS: Record<MembershipTier, string> = {
 export function HeroIdentityPanel({
   avatarUrl,
   displayName,
+  username,
   achievements,
   xp,
   sxScore,
@@ -38,6 +39,7 @@ export function HeroIdentityPanel({
 }: {
   avatarUrl: string | null
   displayName: string
+  username?: string
   achievements: string[]
   xp: number
   sxScore: number
@@ -85,6 +87,7 @@ export function HeroIdentityPanel({
               {TIER_LABEL[tier]}
             </span>
           </div>
+          {username && <p className="text-sm text-sx-gray">@{username}</p>}
           {loginStreak >= 2 && <p className="mt-1 text-sm font-semibold text-amber-400">🔥 {loginStreak}-day streak</p>}
 
           <div className="mt-4 flex justify-center gap-8 border-t border-sx-border pt-4 sm:justify-start">

@@ -73,6 +73,7 @@ function toCardData(r: Row): ListingCardData {
     gameName: one(r.games)?.name ?? null,
     primaryImage: primaryImageUrl(r.listing_images ?? []),
     sellerName: seller?.display_name ?? seller?.username ?? null,
+    sellerUsername: seller?.username ?? undefined,
     sellerVerified: seller?.kyc_verified ?? false,
   }
 }

@@ -1,4 +1,5 @@
 'use client'
+import { PlayerName } from '@/components/shared/PlayerName'
 import { useState } from 'react'
 import { HexAvatar } from '@/components/shared/HexAvatar'
 import type { MembershipTier } from '@/lib/membership/tiers'
@@ -7,6 +8,7 @@ import { SITE_URL } from '@/lib/seo/site'
 export interface ReferredPlayer {
   id: string
   name: string
+  username?: string
   avatarUrl: string | null
   tier: MembershipTier
   frameUrl?: string | null
@@ -114,7 +116,7 @@ export function ReferralPanel({
               <div key={r.id} className="flex items-center gap-3 rounded-2xl border border-sx-border bg-sx-surface p-3">
                 <HexAvatar src={r.avatarUrl} username={r.name} tier={r.tier} size="xs" frameUrl={r.frameUrl ?? undefined} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-white">{r.name}</p>
+                  <p className="truncate text-sm font-semibold text-white"><PlayerName name={r.name} username={r.username} /></p>
                   <p className="text-[11px] text-sx-gray">
                     {r.status === 'converted' ? '✅ Converted' : r.status === 'pending' ? '⏳ Pending' : '—'} · {formatShortDate(r.date)}
                     {r.coinsAwarded ? ` · +${r.coinsAwarded} coins` : ''}

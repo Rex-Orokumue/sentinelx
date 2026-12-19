@@ -1,4 +1,5 @@
 'use client'
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import { useFormState } from 'react-dom'
 import {
@@ -73,7 +74,7 @@ function ProfileLink({
     <>
       <Avatar avatarUrl={avatarUrl} displayName={name} username={username} size={32} frameUrl={frameUrl} />
       <p className="min-w-0 truncate text-sm font-semibold text-white">
-        {name} {username ? `(@${username})` : ''}
+        <PlayerName name={name} username={username} />
       </p>
     </>
   )
