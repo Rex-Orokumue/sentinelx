@@ -1,5 +1,6 @@
 'use client'
 
+import { PlayerName } from '@/components/shared/PlayerName'
 import { HexAvatar } from '@/components/shared/HexAvatar'
 import { frameUrlFor } from '@/lib/store/cosmetics'
 import { TierBadge } from '@/components/player/TierBadge'
@@ -45,7 +46,7 @@ export function LeaderboardRow({ player, rank }: { player: LeaderboardPlayer; ra
         frameUrl={frameUrlFor(player.equipped_avatar_border)}
       />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-white">{name}</p>
+        <p className="truncate text-sm font-semibold text-white"><PlayerName name={name} username={player.username} /></p>
         <div className="mt-0.5 flex items-center gap-1.5 text-xs text-sx-gray">
           <TierBadge tier={player.sentinel_tier} />
           <span>· {player.wins} Wins</span>

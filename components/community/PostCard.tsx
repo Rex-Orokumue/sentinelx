@@ -1,4 +1,5 @@
 'use client'
+import { PlayerName } from '@/components/shared/PlayerName'
 import { isBoostLive } from '@/lib/community/boost'
 import { useState, useTransition } from 'react'
 import Link from 'next/link'
@@ -68,7 +69,7 @@ function ManualOrAchievementCard({ post, loggedIn }: { post: PostView; loggedIn:
               <p className="truncate text-sm font-bold text-sx-white">
                 {post.author.username ? (
                   <Link href={`/players/${post.author.username}`} className="hover:text-sx-purple-text">
-                    {name}
+                    <PlayerName name={name} username={post.author.username} />
                   </Link>
                 ) : (
                   name

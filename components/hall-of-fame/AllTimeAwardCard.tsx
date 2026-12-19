@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import { HexAvatar } from '@/components/shared/HexAvatar'
 import { TierBadge } from '@/components/player/TierBadge'
 import type { MembershipTier } from '@/lib/membership/tiers'
@@ -7,6 +8,7 @@ export function AllTimeAwardCard({
   icon,
   avatarUrl,
   name,
+  username,
   membershipTier,
   sentinelTier,
   metricLabel,
@@ -18,6 +20,7 @@ export function AllTimeAwardCard({
   icon: string
   avatarUrl: string | null
   name: string
+  username?: string | null
   membershipTier: string | null
   sentinelTier: string | null
   metricLabel: string
@@ -36,7 +39,7 @@ export function AllTimeAwardCard({
       <div className="mt-4 flex justify-center">
         <HexAvatar src={avatarUrl} username={name} tier={(membershipTier ?? 'recruit') as MembershipTier} size="xl" frameUrl={frameUrl} />
       </div>
-      <p className="mt-3 font-display text-xl font-black text-white">{name}</p>
+      <p className="mt-3 font-display text-xl font-black text-white"><PlayerName name={name} username={username} /></p>
       <TierBadge tier={sentinelTier} />
       <p className="mt-3 font-display text-2xl font-black text-white">{metricValue}</p>
       <p className="text-xs text-sx-gray">{metricLabel}</p>

@@ -61,6 +61,7 @@ export default async function HallOfFamePage({ searchParams }: { searchParams: {
                     icon="⭐"
                     avatarUrl={mvp.avatarUrl}
                     name={mvp.displayName ?? mvp.username ?? 'Anonymous'}
+                    username={mvp.username}
                     membershipTier={mvp.membershipTier}
                     frameUrl={mvp.frameUrl}
                     sentinelTier={mvp.sentinelTier}
@@ -117,6 +118,7 @@ export default async function HallOfFamePage({ searchParams }: { searchParams: {
             <ChampionsCupCard
               avatarUrl={cupEntry.championAvatarUrl}
               name={cupEntry.champion.name}
+              username={cupEntry.champion.username}
               achievements={cupChampionSlugs}
               sentinelTier={championProfileById.get(cupEntry.champion.id)?.sentinel_tier ?? null}
               frameUrl={frameUrlFor(championProfileById.get(cupEntry.champion.id)?.equipped_avatar_border)}

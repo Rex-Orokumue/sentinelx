@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import type { SeasonLeaderboardRow } from '@/lib/seasons/data'
 
 export function SeasonLeaderboardTable({
@@ -36,7 +37,7 @@ export function SeasonLeaderboardTable({
                     {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`}
                   </td>
                   <td className="px-4 py-3 font-semibold text-white">
-                    {row.displayName ?? row.username ?? 'Player'}
+                    <PlayerName name={row.displayName ?? row.username ?? 'Player'} username={row.username} />
                     {isMe && <span className="ml-1 text-[11px] text-sx-purple-text">(you)</span>}
                     {row.isProvisional && (
                       <span

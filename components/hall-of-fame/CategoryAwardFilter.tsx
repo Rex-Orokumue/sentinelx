@@ -52,6 +52,7 @@ export function CategoryAwardFilter({
           icon={icon}
           avatarUrl={selected.winner.avatarUrl}
           name={selected.winner.displayName ?? selected.winner.username ?? 'Anonymous'}
+          username={selected.winner.username}
           membershipTier={selected.winner.membershipTier}
           sentinelTier={selected.winner.sentinelTier}
           metricLabel={metricLabel}

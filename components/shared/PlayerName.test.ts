@@ -14,3 +14,9 @@ describe('PlayerName', () => {
     expect(render({ name: 'TBD', username: null })).not.toContain('@')
   })
 })
+
+describe('PlayerName on anonymized accounts', () => {
+  it('never shows the deleted_ placeholder handle', () => {
+    expect(renderToStaticMarkup(createElement(PlayerName, { name: 'Deleted player', username: 'deleted_1a2b3c' }))).not.toContain('@')
+  })
+})
