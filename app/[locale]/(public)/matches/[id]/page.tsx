@@ -440,6 +440,8 @@ export default async function MatchCentrePage({
           playerBId={m.player_b_id ?? ''}
           playerAName={sideAName(m)}
           playerBName={sideBDisplayName(m)}
+          playerAUsername={sideAHandle(m)}
+          playerBUsername={sideBHandle(m)}
           playerAAvatar={m.player_a?.avatar_url ?? null}
           playerBAvatar={m.player_b?.avatar_url ?? null}
           playerATier={(m.player_a?.membership_tier ?? 'recruit') as MembershipTier}

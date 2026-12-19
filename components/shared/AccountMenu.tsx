@@ -1,4 +1,5 @@
 'use client'
+import { PlayerName } from '@/components/shared/PlayerName'
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { ChevronDown } from 'lucide-react'
@@ -63,7 +64,7 @@ export function AccountMenu({ session }: { session: NavSession }) {
           size={26}
           frameUrl={session.frameUrl}
         />
-        <span className="truncate text-sm font-semibold text-white/90">{name}</span>
+        <span className="min-w-0 text-left text-sm font-semibold text-white/90"><PlayerName name={name} username={session.username} /></span>
         <ChevronDown
           className={`h-3.5 w-3.5 shrink-0 text-sx-gray transition-transform ${open ? 'rotate-180' : ''}`}
         />

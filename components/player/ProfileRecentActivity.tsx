@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import { EmptyState } from '@/components/shared/EmptyState'
 import type { ProfileMatch } from '@/lib/players/profile'
 
@@ -34,7 +35,7 @@ export function ProfileRecentActivity({ matches }: { matches: ProfileMatch[] }) 
               <span className="shrink-0">{OUTCOME_ICON[m.outcome]}</span>
               <div className="min-w-0">
                 <p className="truncate text-white">
-                  {OUTCOME_VERB[m.outcome]} {m.opponentName}
+                  {OUTCOME_VERB[m.outcome]} <PlayerName name={m.opponentName} username={m.opponentUsername} />
                 </p>
                 <p className="text-xs text-sx-gray">{timeAgo(m.completedAt)}</p>
               </div>

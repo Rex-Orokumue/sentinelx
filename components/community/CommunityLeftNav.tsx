@@ -1,3 +1,4 @@
+import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
 import { BarChart3, Crown, MessageCircle, Repeat, ShoppingBag, SquareStack, Trophy, Users } from 'lucide-react'
 import { HexAvatar } from '@/components/shared/HexAvatar'
@@ -36,7 +37,7 @@ export function CommunityLeftNav({ viewer }: { viewer: ViewerProfile | null }) {
               size="xs"
               frameUrl={viewer.frameUrl}
             />
-            <span className="truncate text-sm font-bold text-white">{name}</span>
+            <span className="min-w-0 text-sm font-bold text-white"><PlayerName name={name} username={viewer?.username} /></span>
           </Link>
         )}
         <Link

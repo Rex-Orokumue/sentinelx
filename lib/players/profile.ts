@@ -43,6 +43,7 @@ export interface ProfileView {
 export interface ProfileMatch {
   id: string
   opponentName: string
+  opponentUsername?: string
   playerScore: number
   opponentScore: number
   outcome: 'win' | 'loss' | 'draw'
