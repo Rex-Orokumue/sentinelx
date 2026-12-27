@@ -31,4 +31,4 @@ Each sends an HTTP request with the `CRON_SECRET` bearer. If the app is down, th
 | `prune-chat-messages` | `15 3 * * *` | `20261005150000_chat_5c.sql` | Deletes chat messages older than 30 days |
 | `prune-chat-rate-limit-events` | `0 3 * * *` | `20261005150000_chat_5c.sql` | Chat cleanup: rate-limit rows older than 2 days |
 | `prune-chat-usage-daily` | `30 3 * * *` | `20261005150000_chat_5c.sql` | Chat cleanup: daily usage rows older than 40 days |
-| `prune-analytics-events` | `20 3 * * *` | `20261228090000_measure_and_tidy.sql` | **New, not in production yet.** Deletes analytics events older than 13 months |
+| `prune-analytics-events` | `20 3 * * *` | `20261228110000_cap_analytics_events.sql` | **New, not in production yet.** Deletes analytics events older than 13 months, then the oldest beyond 500,000 rows. The cap applies once a day, so a flood can exceed it until the next run |
