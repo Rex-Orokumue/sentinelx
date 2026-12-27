@@ -77,10 +77,10 @@ describe('mapTournamentCard', () => {
 
 describe('buildHomeSummary', () => {
   it('composes all six queries plus the champions teaser into one summary', async () => {
-    const tournamentsSelect = { in: () => ({ order: () => ({ limit: async () => ({ data: [{ id: 't1', status: 'active' }] }) }) }) }
-    const completedSelect = { eq: async () => ({ data: [{ prize_pool: 1000 }] }) }
+    const tournamentsSelect = { in: () => ({ eq: () => ({ order: () => ({ limit: async () => ({ data: [{ id: 't1', status: 'active' }] }) }) }) }) }
+    const completedSelect = { eq: () => ({ eq: async () => ({ data: [{ prize_pool: 1000 }] }) }) }
     const profilesCount = async () => ({ count: 42 })
-    const tournamentsCount = { neq: async () => ({ count: 7 }) }
+    const tournamentsCount = { neq: () => ({ eq: async () => ({ count: 7 }) }) }
     const from = vi.fn((table: string) => {
       if (table === 'tournaments') {
         return {

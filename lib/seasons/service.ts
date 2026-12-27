@@ -65,6 +65,7 @@ export async function getSeasonSections(
           .select('id, title, slug, tournament_type, status, tournament_start, invitation_only')
           .eq('season_id', seasonId)
           .eq('game_id', game.id)
+          .eq('is_test', false)
           .neq('tournament_type', 'open')
           .order('tournament_start'),
         getSeasonLeaderboard(admin, seasonId, game.id),

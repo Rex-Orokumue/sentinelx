@@ -45,7 +45,7 @@ const MATCH_COLS =
   'player_b:profiles!matches_player_b_id_fkey(username, display_name), ' +
   'team_a:squads!matches_team_a_id_fkey(name), ' +
   'team_b:squads!matches_team_b_id_fkey(name), ' +
-  'tournament:tournaments(title)'
+  'tournament:tournaments!inner(title)'
 
 type NameRef =
   | { username: string | null; display_name: string | null }
@@ -102,6 +102,7 @@ export default async function TvPage() {
       supabase
         .from('matches')
         .select(MATCH_COLS)
+        .eq('tournament.is_test', false)
         .eq('status', 'live')
         .not('youtube_stream_url', 'is', null)
         .order('updated_at', { ascending: false }),
@@ -113,6 +114,7 @@ export default async function TvPage() {
       supabase
         .from('matches')
         .select(MATCH_COLS)
+        .eq('tournament.is_test', false)
         .eq('round', 'final')
         .eq('status', 'completed')
         .not('replay_url', 'is', null)
@@ -120,6 +122,7 @@ export default async function TvPage() {
       supabase
         .from('matches')
         .select(MATCH_COLS)
+        .eq('tournament.is_test', false)
         .eq('status', 'completed')
         .not('replay_url', 'is', null)
         .order('completed_at', { ascending: false })

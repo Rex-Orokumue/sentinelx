@@ -2469,10 +2469,10 @@ exports[`rankings page — characterization (pins current behavior; must not cha
 exports[`rankings page — characterization (pins current behavior; must not change during extraction) > overall board, anonymous > queries 1`] = `
 [
   "profiles:select|gte(total_matches)",
-  "matches:select|eq(status)",
+  "matches:select|eq(status)|eq(tournament.is_test)",
   "games:select|eq(active)",
-  "matches:select|eq(status)",
-  "tournaments:select|eq(status)",
+  "matches:select|eq(status)|eq(tournament.is_test)",
+  "tournaments:select|eq(status)|eq(is_test)",
   "player_rank_snapshots:select",
   "seasons:select",
 ]

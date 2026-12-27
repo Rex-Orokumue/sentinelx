@@ -212,13 +212,14 @@ export async function buildPlayerProfile(
       .from('matches')
       .select(
         'id, score_a, score_b, completed_at, player_a_id, player_b_id, team_a_id, team_b_id, ' +
-          'tournament:tournaments(title), ' +
+          'tournament:tournaments!inner(title), ' +
           'player_a:profiles!matches_player_a_id_fkey(username, display_name), ' +
           'player_b:profiles!matches_player_b_id_fkey(username, display_name), ' +
           'team_a:squads!matches_team_a_id_fkey(id, name), ' +
           'team_b:squads!matches_team_b_id_fkey(id, name)',
       )
       .eq('status', 'completed')
+      .eq('tournament.is_test', false)
       .or(`player_a_id.eq.${p.id},player_b_id.eq.${p.id}${squadOrClause}`)
       .order('completed_at', { ascending: false })
       .limit(10),
@@ -226,23 +227,26 @@ export async function buildPlayerProfile(
       .from('matches')
       .select(
         'round, status, score_a, score_b, player_a_id, player_b_id, team_a_id, team_b_id, ' +
-          'tournament:tournaments(title, slug, tournament_end, game:games(name))',
+          'tournament:tournaments!inner(title, slug, tournament_end, game:games(name))',
       )
       .eq('round', 'final')
       .eq('status', 'completed')
+      .eq('tournament.is_test', false)
       .or(`player_a_id.eq.${p.id},player_b_id.eq.${p.id}${squadOrClause}`),
     supabase
       .from('matches')
       .select(
-        'score_a, score_b, player_a_id, player_b_id, team_a_id, team_b_id, status, tournament:tournaments(game:games(id, name, category))',
+        'score_a, score_b, player_a_id, player_b_id, team_a_id, team_b_id, status, tournament:tournaments!inner(game:games(id, name, category))',
       )
       .eq('status', 'completed')
+      .eq('tournament.is_test', false)
       .or(`player_a_id.eq.${p.id},player_b_id.eq.${p.id}${squadOrClause}`),
     supabase
       .from('tournament_registrations')
-      .select('id', { count: 'exact', head: true })
+      .select('id, tournaments!inner(is_test)', { count: 'exact', head: true })
       .eq('player_id', p.id)
-      .eq('payment_status', 'paid'),
+      .eq('payment_status', 'paid')
+      .eq('tournaments.is_test', false),
     supabase
       .from('profiles')
       .select('id', { count: 'exact', head: true })

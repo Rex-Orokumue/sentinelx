@@ -165,6 +165,7 @@ async function hydratePosts(supabase: Client, rows: RawPost[], viewerId: string 
 
   const matchIds = rows.filter((r) => r.post_type === 'match_result' && r.reference_id).map((r) => r.reference_id as string)
   const matchDetailById = new Map<string, MatchResultDetail>()
+  const testMatchIds = new Set<string>()
   if (matchIds.length > 0) {
     const { data: matches } = await supabase
       .from('matches')
@@ -174,10 +175,10 @@ async function hydratePosts(supabase: Client, rows: RawPost[], viewerId: string 
           'player_b:profiles!matches_player_b_id_fkey(' + PROFILE_FIELDS + '), ' +
           'team_a:squads!matches_team_a_id_fkey(id, name), ' +
           'team_b:squads!matches_team_b_id_fkey(id, name), ' +
-          'tournament:tournaments(title)',
+          'tournament:tournaments(title, is_test)',
       )
       .in('id', matchIds)
-    type TournamentRef = { title: string } | { title: string }[] | null
+    type TournamentRef = { title: string; is_test: boolean } | { title: string; is_test: boolean }[] | null
     for (const m of (matches ?? []) as unknown as {
       id: string
       round: string
@@ -191,6 +192,7 @@ async function hydratePosts(supabase: Client, rows: RawPost[], viewerId: string 
       tournament: TournamentRef
     }[]) {
       const t = Array.isArray(m.tournament) ? m.tournament[0] : m.tournament
+      if (t?.is_test) testMatchIds.add(m.id)
       const teamA = firstSquad(m.team_a)
       const teamB = firstSquad(m.team_b)
       matchDetailById.set(m.id, {
@@ -206,7 +208,8 @@ async function hydratePosts(supabase: Client, rows: RawPost[], viewerId: string 
     }
   }
 
-  return rows.map((r) => ({
+  // Result posts from test cups are never shown.
+  return rows.filter((r) => !testMatchIds.has(r.reference_id ?? '')).map((r) => ({
     id: r.id,
     postType: r.post_type,
     content: r.content,

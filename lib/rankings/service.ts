@@ -100,12 +100,13 @@ export async function getRankings(
     supabase
       .from('matches')
       .select(
-        'status, score_a, score_b, player_a_id, player_b_id, team_a_id, team_b_id, completed_at, tournament:tournaments(game:games(id, name, category))',
+        'status, score_a, score_b, player_a_id, player_b_id, team_a_id, team_b_id, completed_at, tournament:tournaments!inner(game:games(id, name, category))',
       )
-      .eq('status', 'completed'),
+      .eq('status', 'completed')
+      .eq('tournament.is_test', false),
     supabase.from('games').select('id, name, slug, category').eq('active', true),
-    supabase.from('matches').select('id', { count: 'exact', head: true }).eq('status', 'completed'),
-    supabase.from('tournaments').select('prize_pool').eq('status', 'completed'),
+    supabase.from('matches').select('id, tournament:tournaments!inner(is_test)', { count: 'exact', head: true }).eq('status', 'completed').eq('tournament.is_test', false),
+    supabase.from('tournaments').select('prize_pool').eq('status', 'completed').eq('is_test', false),
     viewer.mode === 'session'
       ? supabase.auth.getUser()
       : Promise.resolve({ data: { user: viewer.id ? { id: viewer.id } : null } }),

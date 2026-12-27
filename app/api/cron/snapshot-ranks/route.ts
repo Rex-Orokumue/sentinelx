@@ -43,9 +43,10 @@ export const POST = withHeartbeat('snapshot-ranks', async (req) => {
       .from('matches')
       .select(
         'status, score_a, score_b, player_a_id, player_b_id, team_a_id, team_b_id, ' +
-          'tournament:tournaments(game:games(id, name))',
+          'tournament:tournaments!inner(game:games(id, name))',
       )
-      .eq('status', 'completed'),
+      .eq('status', 'completed')
+      .eq('tournament.is_test', false),
   ])
 
   // Only the fields the ranking sort actually reads. The per-category and

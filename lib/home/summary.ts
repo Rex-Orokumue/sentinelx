@@ -146,6 +146,7 @@ export async function buildHomeSummary(supabase: SupabaseClient<Database>): Prom
         'id, title, slug, prize_pool, registration_fee, status, tournament_start, registration_end, tournament_end, max_players, format, tournament_type, card_image_url, games(name, icon_url, slug, category)',
       )
       .in('status', ['active', 'registration_open'])
+      .eq('is_test', false)
       .order('created_at', { ascending: false })
       .limit(4),
     supabase
@@ -155,9 +156,9 @@ export async function buildHomeSummary(supabase: SupabaseClient<Database>): Prom
       .gt('total_matches', 0)
       .limit(5),
     supabase.from('homepage_banners').select('title, image_url, link_url').eq('active', true).order('created_at', { ascending: false }).limit(1).maybeSingle(),
-    supabase.from('tournaments').select('prize_pool').eq('status', 'completed'),
+    supabase.from('tournaments').select('prize_pool').eq('status', 'completed').eq('is_test', false),
     supabase.from('profiles').select('id', { count: 'exact', head: true }),
-    supabase.from('tournaments').select('*', { count: 'exact', head: true }).neq('status', 'draft'),
+    supabase.from('tournaments').select('*', { count: 'exact', head: true }).neq('status', 'draft').eq('is_test', false),
   ])
 
   const latest = latestChampion(await fetchChampions(supabase))
