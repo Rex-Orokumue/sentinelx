@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { resolveRegistrationView } from '@/lib/tournaments/view'
 import { RegistrationPanel } from '@/components/tournament/RegistrationPanel'
+import { TrackOnMount } from '@/components/analytics/TrackOnMount'
 import { formatDate, formatNaira } from '@/lib/format'
 import ReactMarkdown from 'react-markdown'
 import { RegistrationCountdown } from '@/components/tournament/RegistrationCountdown'
@@ -195,6 +196,7 @@ export default async function TournamentDetailPage({
 
   return (
     <div className="mx-auto max-w-3xl px-4 pb-20">
+      <TrackOnMount key={t.slug} event="cup_page_view" props={{ cup_slug: t.slug, game_slug: game?.slug }} />
       {championEntry && <ChampionBanner entry={championEntry} />}
       {noWinner && <NoWinnerBanner />}
       <JsonLd
