@@ -9,6 +9,7 @@ import {
 } from '@/lib/rankings/snapshot'
 import { matchWinnerId, sideAId, sideAIds, sideBIds } from '@/lib/tournaments/advancement'
 import { rostersForSquads } from '@/lib/tournaments/squad-roster'
+import { withHeartbeat } from '@/lib/ops/with-heartbeat'
 
 type RawGameRef = { id: string; name: string } | { id: string; name: string }[] | null
 type RawTournamentRef = { game: RawGameRef } | { game: RawGameRef }[] | null
@@ -24,7 +25,7 @@ function todayInWat(): string {
   return toDateTimeLocal(new Date().toISOString()).slice(0, 10)
 }
 
-export async function POST(req: Request) {
+export const POST = withHeartbeat('snapshot-ranks', async (req) => {
   const secret = process.env.CRON_SECRET
   if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
     return new Response('Unauthorized', { status: 401 })
@@ -158,4 +159,4 @@ export async function POST(req: Request) {
     games: winsByGameId.size,
     rows: globalRows.length + gameRows.length,
   })
-}
+})
