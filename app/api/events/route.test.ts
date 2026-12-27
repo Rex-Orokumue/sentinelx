@@ -11,10 +11,10 @@ vi.mock('@/lib/supabase/server', () => ({
 import { POST } from './route'
 
 const PHONE = 'Mozilla/5.0 (Linux; Android 13) Chrome/120 Mobile'
-const send = (payload: unknown, ua = PHONE) =>
+const send = (payload: unknown, ua = PHONE, ip?: string) =>
   POST(new Request('http://localhost/api/events', {
     method: 'POST',
-    headers: { 'user-agent': ua },
+    headers: { 'user-agent': ua, ...(ip ? { 'x-forwarded-for': ip } : {}) },
     body: typeof payload === 'string' ? payload : JSON.stringify(payload),
   }))
 const event = (anon: string, over: Record<string, unknown> = {}) => ({ name: 'join_click', anon_id: anon, ...over })
@@ -69,5 +69,26 @@ describe('POST /api/events', () => {
     expect(warn).toHaveBeenCalledTimes(2)
     expect(JSON.stringify(warn.mock.calls)).not.toContain('anon-fail')
     warn.mockRestore()
+  })
+
+  it('stops a flood with rotating anon ids without using up the room for others', async () => {
+    const flood: number[] = []
+    for (let i = 0; i < 700; i++) {
+      flood.push((await send(event(`anon-flood-${i}`), PHONE, `10.0.0.${i % 250}, 41.58.9.9`)).status)
+    }
+    expect(flood.filter((status) => status === 204)).toHaveLength(120)
+    expect(flood.filter((status) => status === 429)).toHaveLength(580)
+    expect((await send(event('anon-other-1'), PHONE, '102.89.1.1')).status).toBe(204)
+  })
+
+  it('never stores or logs the address or its hash', async () => {
+    const log = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    insert.mockResolvedValueOnce({ error: { message: 'boom' } })
+    await send(event('anon-priv-1'), PHONE, '102.89.7.7')
+    await send(event('anon-priv-2'), PHONE, '102.89.7.7')
+    const written = JSON.stringify([insert.mock.calls, log.mock.calls])
+    expect(written).not.toContain('102.89')
+    expect(written).not.toMatch(/src:|[0-9a-f]{64}/)
+    log.mockRestore()
   })
 })
