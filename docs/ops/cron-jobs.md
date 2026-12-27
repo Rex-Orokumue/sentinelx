@@ -1,0 +1,34 @@
+# Scheduled jobs
+
+Schedules are cron expressions in UTC, taken from production's `cron.job` on 2026-12-27.
+To refresh, run this in the production SQL editor and **redact any token or `CRON_SECRET`** before pasting it anywhere:
+
+```sql
+select jobname, schedule, command from cron.job order by jobname;
+```
+
+11 jobs run in production today; `prune-analytics-events` makes 12 once the Spec 0 migration is applied there.
+
+## Jobs with a route in this repo (6)
+
+Each sends an HTTP request with the `CRON_SECRET` bearer. If the app is down, they fail. Their schedules exist only in production's `cron.job`.
+
+| Job | Schedule | Route in repo |
+|---|---|---|
+| `cascade-season-invitations` | `5 * * * *` | `app/api/cron/cascade-season-invitations/route.ts` |
+| `execute-account-deletions` | `30 2 * * *` | `app/api/cron/execute-account-deletions/route.ts` |
+| `fixture-reminders` | `*/10 * * * *` | `app/api/cron/fixture-reminders/route.ts` |
+| `refund-abandoned-coin-discounts` | `0 * * * *` | `app/api/cron/refund-abandoned-coin-discounts/route.ts` |
+| `resolve-noshow-matches` | `0 * * * *` | `app/api/cron/resolve-noshow-matches/route.ts` |
+| `snapshot-ranks` | `5 23 * * *` | `app/api/cron/snapshot-ranks/route.ts` |
+
+## Jobs that exist only in the database (no app route)
+
+| Job | Schedule | Scheduled by | Does |
+|---|---|---|---|
+| `expire-unconfirmed-signups` | `17 * * * *` | `074_expire_unconfirmed_signups.sql` | Deletes accounts left unconfirmed |
+| `prune-account-rate-limit-events` | `10 3 * * *` | `20261007120000_account_rate_limit_events.sql` | Deletes rate-limit rows older than 2 days |
+| `prune-chat-messages` | `15 3 * * *` | `20261005150000_chat_5c.sql` | Deletes chat messages older than 30 days |
+| `prune-chat-rate-limit-events` | `0 3 * * *` | `20261005150000_chat_5c.sql` | Chat cleanup: rate-limit rows older than 2 days |
+| `prune-chat-usage-daily` | `30 3 * * *` | `20261005150000_chat_5c.sql` | Chat cleanup: daily usage rows older than 40 days |
+| `prune-analytics-events` | `20 3 * * *` | `20261228090000_measure_and_tidy.sql` | **New, not in production yet.** Deletes analytics events older than 13 months |
