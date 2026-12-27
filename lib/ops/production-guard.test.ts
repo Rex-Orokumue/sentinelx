@@ -33,6 +33,14 @@ describe('assertNotProduction', () => {
 
   it('does not echo the URL or any key in its message', () => {
     const env = { NEXT_PUBLIC_SUPABASE_URL: PRODUCTION, SUPABASE_SERVICE_ROLE_KEY: 'secret-value' }
-    expect(() => assertNotProduction('build', env)).toThrow(/^(?!.*(secret-value|https:)).*$/s)
+    let message = ''
+    try {
+      assertNotProduction('build', env)
+    } catch (error) {
+      message = (error as Error).message
+    }
+    expect(message).toMatch(/refusing/i)
+    expect(message).not.toContain('secret-value')
+    expect(message).not.toContain('https:')
   })
 })
