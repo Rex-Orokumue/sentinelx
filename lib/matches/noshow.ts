@@ -1,6 +1,7 @@
 import { fromDateLocal } from '@/lib/format'
+import { PLATFORM_TIMEZONE } from '@/lib/time/zone'
 
-const TZ = 'Africa/Lagos'
+const TZ = PLATFORM_TIMEZONE
 
 // WAT calendar date ("YYYY-MM-DD") a UTC instant falls on.
 function watDateOf(iso: string): string {

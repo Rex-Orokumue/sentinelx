@@ -1,11 +1,12 @@
 import { createClient } from '@/lib/supabase/server'
 import { currentWeekStart } from './challenges'
+import { PLATFORM_TIMEZONE } from '@/lib/time/zone'
 
 // Voting window: Friday 9AM WAT through Sunday 9PM WAT of the nomination's
 // week (spec §9). Nominations are created Friday morning for the week that
 // just played out; the banner only shows during that window.
 export function isVotingWindowOpen(now: Date = new Date()): boolean {
-  const wat = new Date(now.toLocaleString('en-US', { timeZone: 'Africa/Lagos' }))
+  const wat = new Date(now.toLocaleString('en-US', { timeZone: PLATFORM_TIMEZONE }))
   const day = wat.getDay() // 0 Sun .. 6 Sat
   const hour = wat.getHours()
   if (day === 5) return hour >= 9 // Friday from 9am
