@@ -14,7 +14,7 @@ Specific gaps, each verified in the repo:
 
 1. **No product analytics.** `app/[locale]/layout.tsx` mounts `@vercel/analytics` and `@vercel/speed-insights`, but production is a cPanel/Passenger Node build, not Vercel; those scripts report to endpoints that only exist on Vercel, so they most likely collect nothing (to be confirmed, §4.H).
 2. **The top of the sign-up funnel is invisible.** `supabase/migrations/074_expire_unconfirmed_signups.sql` hourly deletes any `auth.users` row unconfirmed for 24h with no activity — its own comment says "20% of signups here never confirm". So the 204 excludes everyone who never confirmed their email, and no table records that they ever tried.
-3. **Test data pollutes the real numbers.** A "DRY RUN — Clash Squad 2v2" tournament (8 entrants) sits beside real ones, and "SentinelX DLS Community Cup 4" has `tournament_start` in 2027-12-20 (almost certainly 2026). `tournaments` has no test flag.
+3. **Test data pollutes the real numbers.** A "DRY RUN — Clash Squad 2v2" tournament (8 entrants) sits beside real ones, and `tournaments` has no test flag. (An earlier draft treated the 2027-12-20 start date of "SentinelX DLS Community Cup 4" as a typo; the team confirmed it is intentional, so it is left alone.)
 4. **Cron is invisible and fragile.** Only some scheduled jobs live in migrations (chat pruning, `expire-unconfirmed-signups`, `account_rate_limit_events` pruning). The six jobs that call Next routes (`app/api/cron/*`: `cascade-season-invitations`, `execute-account-deletions`, `fixture-reminders`, `refund-abandoned-coin-discounts`, `resolve-noshow-matches`, `snapshot-ranks`) are scheduled outside the repo (`supabase/migrations/20260907120000_player_statuses.sql` says so explicitly). They run through one Node process on cPanel. If that process is down, they fail silently.
 5. **There is no health endpoint** (`app/api/` has no `health`).
 6. **`Africa/Lagos` is a string literal in five code files** (`lib/format.ts`, `lib/matches/noshow.ts`, `lib/dashboard/countdown.ts`, `lib/community/best-play-query.ts`, `lib/community/challenges.ts`) plus a comment in `lib/tournaments/round-schedule.ts`.
@@ -74,7 +74,7 @@ CREATE POLICY analytics_events_select ON public.analytics_events FOR SELECT USIN
 | Checked in | `match_check_ins.checked_in_at` |
 | Submitted a result | `match_results.created_at` |
 | Result confirmed | `match_results.verified_at` |
-| Payout requested / paid | `withdrawal_requests.requested_at` / `resolved_at` (the plan step must confirm whether the unified-wallet path replaced this table; see §6) |
+| Payout requested / paid | `withdrawal_requests.requested_at` / `resolved_at` (confirmed live: `wallet_request_withdrawal` writes `withdrawal_requests` atomically) |
 | Arrived via a share card | `analytics_events.card_link_visit` |
 
 ### B. Metric views (read by the dashboard via the service role)
@@ -102,7 +102,7 @@ Unconfirmed sign-ups purged by migration 074 appear only through `signup_start` 
 
 - **`tournaments.is_test boolean NOT NULL DEFAULT false`** (additive). Metric views exclude `is_test`. The admin tournament form gets an admin-only checkbox. The "DRY RUN — Clash Squad 2v2" tournament is flagged by an admin through the UI (not by SQL, not deleted: before touching it the plan step inspects what its 8 entrants, matches and `sx_score_events` affected).
 - Public pages are **not** retro-filtered by `is_test` (62 files query `tournaments`). Test tournaments must stay `draft` or `cancelled`; the plan step audits every public listing (tournaments page, home summary, sitemap, rankings, hall of fame, season pages) to confirm they already exclude those statuses and adds a test for each.
-- **"SentinelX DLS Community Cup 4"** shows `tournament_start = 2027-12-20`. Correct it through the admin edit form after the plan step confirms what editing `tournament_start` on an active tournament triggers (round scheduling, reminders, season placement). The user confirms the intended date first.
+- **"SentinelX DLS Community Cup 4"** keeps its 2027-12-20 start date (confirmed intentional). It is a real, future cup: metric views include it as `upcoming`, never as played, so it must not distort fill or cadence numbers.
 
 ### E. Cron documentation, heartbeats and uptime
 
@@ -119,7 +119,7 @@ Unconfirmed sign-ups purged by migration 074 appear only through `signup_start` 
 
 ### G. Legacy accounts — correction to the plan
 
-The rebuild plan assumed the ~143 accounts without `profile_completed_at` were "never prompted". They were: `resolveOnboardingGate()` redirects any signed-in user with a null `profile_completed_at` to `/onboarding/profile` on their next `/dashboard` visit (`lib/supabase/middleware.ts`). They simply haven't come back since the step shipped (~28 Sep). So the work is re-engagement, not a new prompt. This spec only adds a dashboard count — accounts with no completed profile and `last_active` older than 30 days — to size that opportunity. Outreach is a later decision.
+The rebuild plan assumed the ~143 accounts without `profile_completed_at` were "never prompted". They were: `resolveOnboardingGate()` redirects any signed-in user with a null `profile_completed_at` to `/onboarding/profile` on their next `/dashboard` visit (`lib/supabase/middleware.ts`). They simply haven't come back since the step shipped (~28 Sep). So the work is re-engagement, not a new prompt. This spec only adds a dashboard count — accounts with no completed profile and `auth.users.last_sign_in_at` older than 30 days (the `last_active` column in the schema belongs to push-notification device tokens, not to players, so it is not a usable last-seen signal) — to size that opportunity. Outreach is a later decision.
 
 ### H. Vercel analytics scripts
 
@@ -145,17 +145,17 @@ Confirm in the production network tab whether `/_vercel/insights/*` requests suc
 1. Worktree off `origin/main`; migration named with a UTC timestamp (e.g. `20261228090000_analytics_events_and_views.sql`).
 2. Apply to staging (`sentinelx-staging`) and run the SQL tests and the replay check.
 3. The user applies the migration to production, then deploys.
-4. Admin flags the dry-run tournament; user confirms and corrects the Cup 4 date through the admin UI.
+4. Admin flags the dry-run tournament through the admin UI.
 5. The user runs the `cron.job` query, commits the redacted result into `docs/ops/cron-jobs.md`, and sets up the uptime monitor.
 6. Update `ROADMAP.md`.
 
-Everything except step 3's production migration and the data edits in step 4 is code and docs reviewed in a normal PR; no change affects a live cup.
+Everything except step 3's production migration and the step 4 data edit is code and docs reviewed in a normal PR; no change affects a live cup.
 
-## 8. Open questions
+## 8. Decisions on the open questions
 
-1. Does `withdrawal_requests` still carry live payouts, or did the unified wallet (`wallet_request_withdrawal`, `wallet_transactions`) replace it? The payout SLA view must read whichever is current.
-2. Confirm "weekly active" = paid registration, check-in or result submission in 7 days, reported both ways (entered-active and playing-active).
-3. Which uptime monitor and which alert channel (email or WhatsApp) does the team prefer?
-4. Should "admin minutes per cup" be captured (one small admin field at cup close)? Not in this spec; it needs the team's habit more than code.
-5. Consent wording for the analytics cookie: confirm with the lawyer before production.
-6. The intended `tournament_start` for Community Cup 4.
+1. **Live payout table:** `withdrawal_requests`, written by `wallet_request_withdrawal`. The payout SLA view reads it.
+2. **Weekly active:** both definitions are shown. *Entered-active* = paid registration, check-in or result submission in 7 days. *Playing-active* = check-in or result submission only. The plan's ~60 weekly-active target uses playing-active; the gap between the two measures the no-show problem.
+3. **Uptime monitor:** a free external monitor pinging `/api/health` and `/api/health/cron`, alerting by phone push. The team picks the product; no code is involved.
+4. **Analytics cookie consent:** ship now with one line added to the privacy page describing the first-party random-ID cookie; the lawyer is told and may change the wording later. The cookie holds no personal data.
+5. **Admin minutes per cup:** out of scope. The team tracks it informally for two cups; a field is added later only if the habit sticks.
+6. **Cup 4 start date:** 2027-12-20 is intentional and stays.
