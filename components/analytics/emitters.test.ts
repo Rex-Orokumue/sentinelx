@@ -11,6 +11,7 @@ vi.mock('react', async (original) => ({
 }))
 
 import { TrackOnMount } from './TrackOnMount'
+import { TrackedShareLink } from './TrackedShareLink'
 import { ShareButton } from '@/components/community/ShareButton'
 import { RegistrationPanel } from '@/components/tournament/RegistrationPanel'
 
@@ -44,5 +45,11 @@ describe('event emitters', () => {
     })
     clickable(panel)!.props.onClick!()
     expect(trackEvent.mock.calls).toEqual([['join_click', { cup_slug: 'cup' }]])
+  })
+
+  it('the cup page share link fires share_click marked with the cup', () => {
+    const link = TrackedShareLink({ href: 'https://wa.me/?text=x', props: { cup_slug: 'cup' }, children: 'Share' })
+    clickable(link)!.props.onClick!()
+    expect(trackEvent.mock.calls).toEqual([['share_click', { cup_slug: 'cup' }]])
   })
 })

@@ -6,6 +6,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { resolveRegistrationView } from '@/lib/tournaments/view'
 import { RegistrationPanel } from '@/components/tournament/RegistrationPanel'
 import { TrackOnMount } from '@/components/analytics/TrackOnMount'
+import { TrackedShareLink } from '@/components/analytics/TrackedShareLink'
 import { formatDate, formatNaira } from '@/lib/format'
 import ReactMarkdown from 'react-markdown'
 import { RegistrationCountdown } from '@/components/tournament/RegistrationCountdown'
@@ -341,14 +342,13 @@ export default async function TournamentDetailPage({
         </div>
       )}
 
-      <a
+      <TrackedShareLink
         href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
-        target="_blank"
-        rel="noopener noreferrer"
+        props={{ cup_slug: t.slug, game_slug: game?.slug }}
         className="inline-flex items-center gap-2 rounded-xl border border-[#25D366]/30 px-6 py-3 text-sm font-bold text-[#25D366] transition-colors hover:bg-[#25D366]/10"
       >
         Share on WhatsApp
-      </a>
+      </TrackedShareLink>
     </div>
   )
 }
