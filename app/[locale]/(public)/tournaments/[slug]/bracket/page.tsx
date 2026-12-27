@@ -7,7 +7,7 @@ import { getStaffContext } from '@/lib/admin/auth'
 import { loadBracketView } from '@/lib/tournaments/bracket-view'
 import { GroupStage } from '@/components/bracket/GroupStage'
 import { BracketTree } from '@/components/bracket/BracketTree'
-import { buildMetadata } from '@/lib/seo/metadata'
+import { buildMetadata, hiddenMetadata } from '@/lib/seo/metadata'
 import type { Locale } from '@/i18n/locales'
 import { DEFAULT_OG_IMAGE } from '@/lib/seo/site'
 import { JsonLd } from '@/components/seo/JsonLd'
@@ -25,7 +25,7 @@ async function getTournament(slug: string) {
   const supabase = createClient()
   const { data } = await supabase
     .from('tournaments')
-    .select('id, title, slug, status, format, card_image_url, games(name, icon_url, slug, category)')
+    .select('id, title, slug, is_test, status, format, card_image_url, games(name, icon_url, slug, category)')
     .eq('slug', slug)
     .maybeSingle()
   if (!data || data.status === 'draft') return null
@@ -39,6 +39,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const t = await getTournament(params.slug)
   if (!t) return { title: 'Bracket — Sentinel X' }
+  if (t.is_test) return hiddenMetadata('Bracket — Sentinel X')
   return buildMetadata({
     title: `Bracket — ${t.title} | Sentinel X`,
     description: `Group standings and knockout bracket for ${t.title} on Sentinel X.`,
@@ -98,13 +99,15 @@ export default async function BracketPage({ params }: { params: { slug: string }
 
   return (
     <div className="mx-auto max-w-3xl px-4 pb-20">
-      <JsonLd
-        data={buildBreadcrumbJsonLd([
-          { name: 'Tournaments', path: '/tournaments' },
-          { name: t.title, path: `/tournaments/${t.slug}` },
-          { name: 'Bracket', path: `/tournaments/${t.slug}/bracket` },
-        ])}
-      />
+      {!t.is_test && (
+        <JsonLd
+          data={buildBreadcrumbJsonLd([
+            { name: 'Tournaments', path: '/tournaments' },
+            { name: t.title, path: `/tournaments/${t.slug}` },
+            { name: 'Bracket', path: `/tournaments/${t.slug}/bracket` },
+          ])}
+        />
+      )}
       <Link
         href={`/tournaments/${t.slug}`}
         className="mt-6 mb-4 inline-block text-sm text-violet-400 hover:text-violet-300"
