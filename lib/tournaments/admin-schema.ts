@@ -64,6 +64,11 @@ export const tournamentSchema = z
       .union([z.literal('true'), z.literal('false'), z.literal(''), z.boolean()])
       .transform((v) => v === true || v === 'true')
       .default(false),
+    // A test cup is hidden from the public. Only admins can set it.
+    isTest: z
+      .union([z.literal('true'), z.literal('false'), z.literal(''), z.boolean()])
+      .transform((v) => v === true || v === 'true')
+      .default(false),
     prizeSecond: z.union([z.literal(''), money(1_000_000_000)]).default(''),
     prizeThird: z.union([z.literal(''), money(1_000_000_000)]).default(''),
   })

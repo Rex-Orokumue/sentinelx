@@ -53,6 +53,10 @@ function toRow(d: TournamentInput) {
   }
 }
 
+// Left out for moderators, so their saves never change the flag. A database
+// trigger enforces the same rule for direct writes.
+const testFlag = (d: TournamentInput, isAdmin: boolean) => (isAdmin ? { is_test: d.isTest } : {})
+
 function isUniqueViolation(error: unknown): boolean {
   return (error as { code?: string } | null)?.code === '23505'
 }
@@ -61,7 +65,7 @@ export async function createTournament(
   _prev: TournamentFormState,
   formData: FormData,
 ): Promise<TournamentFormState> {
-  await requireStaff()
+  const { isAdmin } = await requireStaff()
   const parsed = parseForm(formData)
   if (!parsed.success) return { error: parsed.error.issues[0].message }
 
@@ -69,7 +73,7 @@ export async function createTournament(
   if (!base) return { error: 'Enter a title that produces a valid URL slug.' }
 
   const supabase = createClient()
-  const row = { ...toRow(parsed.data), status: 'draft' }
+  const row = { ...toRow(parsed.data), ...testFlag(parsed.data, isAdmin), status: 'draft' }
 
   // Insert, retrying with a random suffix if the slug collides (23505).
   let slug = base
@@ -98,7 +102,7 @@ export async function updateTournament(
   _prev: TournamentFormState,
   formData: FormData,
 ): Promise<TournamentFormState> {
-  await requireStaff()
+  const { isAdmin } = await requireStaff()
   const id = String(formData.get('id') ?? '')
   if (!id) return { error: 'Missing tournament.' }
   const parsed = parseForm(formData)
@@ -122,7 +126,7 @@ export async function updateTournament(
 
   const { error } = await supabase
     .from('tournaments')
-    .update({ ...toRow(parsed.data), slug })
+    .update({ ...toRow(parsed.data), ...testFlag(parsed.data, isAdmin), slug })
     .eq('id', id)
   if (error) {
     if (isUniqueViolation(error)) return { error: 'That URL slug is already taken.' }
