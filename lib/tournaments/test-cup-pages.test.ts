@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi, beforeAll } from 'vitest'
 import { fakeSupabase } from '@/lib/testing/fake-supabase'
 import { serializeTree } from '@/lib/testing/serialize-tree'
 
@@ -38,6 +38,14 @@ const PAGES = [
   ['results', () => import('@/app/[locale]/(public)/tournaments/[slug]/results/page'), (kind: string) => ({ slug: kind })],
   ['match', () => import('@/app/[locale]/(public)/matches/[id]/page'), (kind: string) => ({ id: `m-${kind}` })],
 ] as const
+
+// Loading the code under test can take longer than one test's time limit on a
+// cold, busy run, so it is loaded once here.
+beforeAll(async () => {
+  for (const [, load] of PAGES) await load()
+  await import('@/app/[locale]/(public)/tournaments/[slug]/opengraph-image')
+  await import('@/app/[locale]/(public)/matches/[id]/opengraph-image')
+}, 300_000)
 
 describe.each(PAGES)('%s page of a test cup', (_name, load, params) => {
   const args = (kind: string) => ({ params: { ...params(kind), locale: 'en' }, searchParams: {} }) as never

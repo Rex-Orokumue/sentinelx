@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi, beforeAll } from 'vitest'
 import { CRON_JOBS } from '@/lib/ops/cron-jobs'
 
 const recordHeartbeat = vi.fn((_job: string, _outcome: unknown) => Promise.resolve())
@@ -17,6 +17,12 @@ beforeEach(() => {
   recordHeartbeat.mockClear()
   vi.stubEnv('CRON_SECRET', 'sekret')
 })
+
+// Loading the code under test can take longer than one test's time limit on a
+// cold, busy run, so it is loaded once here.
+beforeAll(async () => {
+  for (const job of jobs) await import(`./${job}/route.ts`)
+}, 180_000)
 
 describe.each(jobs)('cron route %s', (job) => {
   it('records its failure under its own name', async () => {

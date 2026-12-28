@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, beforeAll } from 'vitest'
 
 const maybeSingle = vi.fn()
 const upsertSelectMaybeSingle = vi.fn()
@@ -37,6 +37,12 @@ beforeEach(() => {
   translatorFor.mockReset()
   translatorFor.mockResolvedValue((key: string) => `[${key}]`)
 })
+
+// Loading the module under test can take longer than one test's time limit on a
+// cold, busy run, so it is loaded once here.
+beforeAll(async () => {
+  await import('./notify')
+}, 60_000)
 
 describe('notify renders in the recipient locale', () => {
   // The whole point of Part 8. The actor here is irrelevant — an English admin

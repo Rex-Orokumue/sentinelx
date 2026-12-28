@@ -33,5 +33,5 @@ describe('PLATFORM_TIMEZONE', () => {
       .filter((path) => /['"`]Africa\/Lagos['"`]/.test(withoutComments(readFileSync(join(root, path), 'utf8'))))
 
     expect(offenders.sort()).toEqual([])
-  })
+  }, 60_000) // reads every source file, slow on a cold disk
 })

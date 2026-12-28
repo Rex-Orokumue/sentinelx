@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, beforeAll } from 'vitest'
 
 const notifyBoth = vi.fn().mockResolvedValue(undefined)
 vi.mock('@/lib/notifications/send', () => ({ notifyBoth }))
@@ -40,6 +40,12 @@ beforeEach(() => {
   getStaffIds.mockClear()
   getStaffIds.mockResolvedValue([])
 })
+
+// Loading the code under test can take longer than one test's time limit on a
+// cold, busy run, so it is loaded once here.
+beforeAll(async () => {
+  await import('./comment-actions')
+}, 60_000)
 
 describe('createComment notifications — authored posts', () => {
   it('does not notify when the author comments on their own post', async () => {

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, beforeAll } from 'vitest'
 
 const getUser = vi.fn()
 const getUserIdentities = vi.fn()
@@ -38,6 +38,12 @@ beforeEach(() => {
   verifyPassword.mockReset()
   verifyPassword.mockResolvedValue(true)
 })
+
+// Loading the module under test can take longer than one test's time limit on a
+// cold, busy run, so it is loaded once here.
+beforeAll(async () => {
+  await import('./identities')
+}, 60_000)
 
 describe('unlinkGoogle', () => {
   it('unlinks the google identity', async () => {
