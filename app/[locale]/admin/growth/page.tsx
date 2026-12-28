@@ -160,8 +160,10 @@ export default async function AdminGrowthPage() {
       </Section>
 
       <p className="text-xs text-slate-500">
-        Sign-up starts come from events, collected since {s.eventsSince ? day(s.eventsSince) : 'no event yet'}. Everything else comes
-        from existing tables, with full history.
+        {s.eventsSince
+          ? `Sign-up starts come from events, collected since ${day(s.eventsSince)}.`
+          : 'Sign-up starts come from events. No sign-up events have been collected yet.'}{' '}
+        Everything else comes from existing tables, with full history.
       </p>
     </section>
   )

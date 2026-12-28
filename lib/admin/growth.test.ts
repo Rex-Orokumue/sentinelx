@@ -150,9 +150,12 @@ describe('/admin/growth', () => {
   it('has an empty state for every section without data', async () => {
     tables = {}
     const out = await html()
+    expect(out).toContain('No sign-up events have been collected yet')
+    expect(out).not.toContain('since no event yet')
     for (const text of ['No sign-ups in this window', 'No cups have started yet', 'No players yet', 'No payout requests yet']) {
       expect(out).toContain(text)
     }
+    expect(out).not.toContain('since no event yet')
   })
 
   it('is in the nav for admins only', () => {
