@@ -46,6 +46,12 @@ describe('loadBracketView', () => {
     expect(view.hasGroups).toBe(true)
   })
 
+  it('never projects knockout rounds for an intergroup tournament', async () => {
+    const view = await loadBracketView(fakeSupabase() as never, 'tournament-id', 'intergroup')
+    expect(view.projected).toEqual([])
+    expect(view.hasGroups).toBe(true)
+  })
+
   it('still projects knockout rounds for a group_knockout tournament with groups', async () => {
     const view = await loadBracketView(fakeSupabase() as never, 'tournament-id', 'group_knockout')
     expect(view.projected.length).toBeGreaterThan(0)

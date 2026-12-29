@@ -12,6 +12,7 @@ import {
   type AdvanceMatch,
 } from '@/lib/tournaments/advancement'
 import { knockoutRound1 } from '@/lib/tournaments/draw'
+import { isLeagueTableFormat } from '@/lib/tournaments/formats'
 import { nextRoundScheduledAt } from '@/lib/tournaments/round-schedule'
 import { sortStandings, type MembershipInput } from '@/lib/tournaments/standings'
 import { syncMatchEvents } from '@/lib/scoring/apply'
@@ -101,7 +102,7 @@ export async function recomputeGroupAndMaybeAdvance(
     .select('format, manual_knockout_pairing, entry_unit')
     .eq('id', tournamentId)
     .maybeSingle()
-  if (tour?.format === 'round_robin') {
+  if (isLeagueTableFormat(tour?.format)) {
     const { count: rrRemaining } = await admin
       .from('matches')
       .select('*', { count: 'exact', head: true })

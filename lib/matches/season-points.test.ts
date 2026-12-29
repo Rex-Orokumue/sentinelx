@@ -190,3 +190,25 @@ describe('awardSeasonPoints — team-vs-team (round_robin) tournaments', () => {
     expect(vi.mocked(recordCoinTransaction).mock.calls.map((c) => c[1]).sort()).toEqual(['a1', 'a2'])
   })
 })
+
+describe('awardSeasonPoints — intergroup', () => {
+  it('places players by the general table and writes no season points without a season', async () => {
+    const { recordCoinTransaction } = await import('@/lib/coins/service')
+    vi.mocked(recordCoinTransaction).mockClear()
+    const { client, upserts } = fakeAdmin({
+      tournament: { id: 't7', tournament_type: 'open', season_id: null, format: 'intergroup' },
+      registrations: [{ player_id: 'a' }, { player_id: 'b' }],
+      matches: [],
+      groupId: 'g1',
+      memberships: [
+        { player_id: 'b', wins: 0, draws: 0, losses: 1, goals_for: 0, goals_against: 2, points: 0 },
+        { player_id: 'a', wins: 1, draws: 0, losses: 0, goals_for: 2, goals_against: 0, points: 3 },
+      ],
+    })
+    await awardSeasonPoints(client as never, 't7')
+    expect(upserts).toEqual([])
+    expect(recordCoinTransaction).toHaveBeenCalledWith(client, 'a', 500, 'tournament_placement', 't7')
+    expect(recordCoinTransaction).toHaveBeenCalledWith(client, 'b', 300, 'tournament_placement', 't7')
+    expect(recordCoinTransaction).toHaveBeenCalledTimes(2)
+  })
+})

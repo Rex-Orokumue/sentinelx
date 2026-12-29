@@ -84,6 +84,10 @@ describe('tournamentSchema', () => {
     expect(r2.success).toBe(true)
     if (r2.success) expect(r2.data.format).toBe('round_robin')
   })
+  it('accepts the intergroup format', () => {
+    const r = tournamentSchema.safeParse({ ...valid, format: 'intergroup' })
+    expect(r.success && r.data.format).toBe('intergroup')
+  })
   it('rejects an unknown format', () => {
     expect(tournamentSchema.safeParse({ ...valid, format: 'bogus' }).success).toBe(false)
   })

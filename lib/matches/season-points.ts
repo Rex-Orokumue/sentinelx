@@ -14,6 +14,7 @@ import { pointsForRoundRobinRank, coinsForRoundRobinRank, xpForRoundRobinRank } 
 import { sortStandings, type MembershipInput } from '@/lib/tournaments/standings'
 import { squadRosterIds, squadIdByPlayerForTournament } from '@/lib/tournaments/squad-roster'
 import { withoutEntities } from '@/lib/tournaments/no-winner'
+import { isLeagueTableFormat } from '@/lib/tournaments/formats'
 
 type Admin = ReturnType<typeof createAdminClient>
 
@@ -81,7 +82,7 @@ export async function awardSeasonPoints(
   const activePlayerIds = (registrations ?? []).map((r) => r.player_id)
   if (activePlayerIds.length === 0) return
 
-  if (tournament.format === 'round_robin') {
+  if (isLeagueTableFormat(tournament.format)) {
     const { data: groupRow } = await admin
       .from('groups')
       .select('id')

@@ -420,6 +420,7 @@ export function TournamentForm({
             >
               <option value="group_knockout">Groups + Knockout</option>
               <option value="round_robin">Round Robin (table only, no bracket)</option>
+              <option value="intergroup">Intergroup league (two sides, table only)</option>
             </select>
           </div>
 

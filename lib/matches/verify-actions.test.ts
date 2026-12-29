@@ -186,6 +186,28 @@ describe('recomputeGroupAndMaybeAdvance — round_robin', () => {
   })
 })
 
+describe('recomputeGroupAndMaybeAdvance — intergroup', () => {
+  it('completes the cup and awards placements once, with no knockout stage', async () => {
+    const { awardSeasonPoints } = await import('./season-points')
+    const { creditWallet } = await import('@/lib/wallet/service')
+    vi.mocked(awardSeasonPoints).mockClear()
+    vi.mocked(creditWallet).mockClear()
+    const admin = fakeAdminForRoundRobinAdvance({ format: 'intergroup', remaining: 0 })
+    await recomputeGroupAndMaybeAdvance(admin as never, 't1', 'g1')
+    await recomputeGroupAndMaybeAdvance(admin as never, 't1', 'g1')
+    expect(awardSeasonPoints).toHaveBeenCalledTimes(1)
+    expect(creditWallet).not.toHaveBeenCalled()
+  })
+
+  it('does not complete while matches remain', async () => {
+    const { awardSeasonPoints } = await import('./season-points')
+    vi.mocked(awardSeasonPoints).mockClear()
+    const admin = fakeAdminForRoundRobinAdvance({ format: 'intergroup', remaining: 1 })
+    await recomputeGroupAndMaybeAdvance(admin as never, 't1', 'g1')
+    expect(awardSeasonPoints).not.toHaveBeenCalled()
+  })
+})
+
 // Group-knockout advance path with manual_knockout_pairing ON: recomputeGroupStats
 // runs (empty group), then the gate must stop before any groups/advancer query.
 function fakeAdminForManualPairingGroup() {
