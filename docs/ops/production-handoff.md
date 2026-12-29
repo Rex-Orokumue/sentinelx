@@ -20,6 +20,33 @@ Apply the SQL in the production SQL editor. **Apply every migration before deplo
 
 Rollbacks are in `supabase/rollbacks/`. Roll the app back first, then run them newest first.
 
+## Before marking the dry run as a test cup
+
+Look at what it touched. Hiding the cup does not undo SX Score, wins or coins already recorded.
+
+```sql
+select t.title,
+  (select count(*) from public.tournament_registrations r where r.tournament_id = t.id) as entrants,
+  (select count(*) from public.matches m where m.tournament_id = t.id) as matches,
+  (select count(*) from public.sx_score_events e join public.matches m on m.id = e.match_id where m.tournament_id = t.id) as score_events,
+  (select count(distinct e.player_id) from public.sx_score_events e join public.matches m on m.id = e.match_id where m.tournament_id = t.id) as players_scored
+from public.tournaments t where t.title ilike '%dry run%';
+```
+
+## Compare with the planning numbers
+
+After the migrations, run this read-only query. The planning numbers were 204 sign-ups, 118 entered, 43 repeat, 15 with 4 or more and 86 never entered. New activity since then, and test cups, account for differences; anything else needs explaining. (`entered` counts paid or waived entries.)
+
+```sql
+select
+  (select count(*) from public.analytics_auth_users()) as registered,
+  (select count(email_confirmed_at) from public.analytics_auth_users()) as confirmed,
+  (select sum(players) from public.v_repeat_play where cups_entered >= 1) as entered,
+  (select sum(players) from public.v_repeat_play where cups_entered >= 2) as repeat_players,
+  (select sum(players) from public.v_repeat_play where cups_entered >= 4) as four_plus,
+  (select sum(players) from public.v_repeat_play where cups_entered = 0) as never_entered;
+```
+
 ## Still open
 
 - The privacy page wording about the visit cookie and event log (`sx_aid`) is **pending legal review**. It ships with the code, so the cookie is never live without it.
