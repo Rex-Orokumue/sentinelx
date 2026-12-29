@@ -51,7 +51,7 @@ it discards side assignments and side names.
 ## Finishing and paying prizes
 
 - The cup completes when the last match is confirmed. All players get placement
-  coins and XP then.
+  coins then (500 for first down to 10); the top eight also get XP.
 - **Admin → Wallet:** credit each winner by hand.
 - Players level on points per game, goal difference and goals scored have no real
   order. Settle any prize place with a decider match you organise. It is outside
