@@ -3640,6 +3640,7 @@ export type Database = {
           registered_at: string
           registration_details: Json
           replaces_registration_id: string | null
+          side: string | null
           status: string
           tournament_id: string
         }
@@ -3662,6 +3663,7 @@ export type Database = {
           registered_at?: string
           registration_details?: Json
           replaces_registration_id?: string | null
+          side?: string | null
           status?: string
           tournament_id: string
         }
@@ -3684,6 +3686,7 @@ export type Database = {
           registered_at?: string
           registration_details?: Json
           replaces_registration_id?: string | null
+          side?: string | null
           status?: string
           tournament_id?: string
         }
@@ -3803,6 +3806,8 @@ export type Database = {
           round_start_date: string | null
           rules: string | null
           season_id: string | null
+          side_a_name: string | null
+          side_b_name: string | null
           slug: string
           squad_size: number | null
           status: string
@@ -3843,6 +3848,8 @@ export type Database = {
           round_start_date?: string | null
           rules?: string | null
           season_id?: string | null
+          side_a_name?: string | null
+          side_b_name?: string | null
           slug: string
           squad_size?: number | null
           status?: string
@@ -3883,6 +3890,8 @@ export type Database = {
           round_start_date?: string | null
           rules?: string | null
           season_id?: string | null
+          side_a_name?: string | null
+          side_b_name?: string | null
           slug?: string
           squad_size?: number | null
           status?: string
