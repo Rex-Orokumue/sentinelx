@@ -180,6 +180,19 @@ Elite Cup reuses the existing Masters invitation/cascade flow (`lib/seasons/invi
 
 ---
 
+## v4.2 — Intergroup league
+
+| # | Task | Status |
+|---|------|--------|
+| 32 | `intergroup` format: two sides, cross-side matches only, one general table, side badges and points banner. Release steps: `docs/ops/intergroup-release.md` | 🚧 built, not released |
+
+Follow-ups:
+- League cups (`round_robin`, `intergroup`) credit **no prize money** automatically; winners are credited by hand.
+- The result form opens only from the matchday, so a match played early is submitted on the day.
+- The mobile app must add `intergroup` to any tournament format list before it shows tournaments.
+
+---
+
 ## Follow-ups / tech debt
 
 - ✅ **Middleware 25s timeout fix (production incident):** Vercel's runtime error data showed `/middleware`
