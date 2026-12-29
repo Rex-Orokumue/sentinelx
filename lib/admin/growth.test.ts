@@ -158,6 +158,15 @@ describe('/admin/growth', () => {
     expect(out).not.toContain('since no event yet')
   })
 
+  it('says on screen what the sign-up figures count', async () => {
+    tables = seeded()
+    const out = await html()
+    expect(out).toContain('New sign-ups</dt>')
+    expect(out).toContain('Accounts that confirmed their email')
+    expect(out).toContain('Entered within 7 days</dt>')
+    expect(out).toContain('including fee-waived ones')
+  })
+
   it('is in the nav for admins only', () => {
     const growth = { label: 'Growth', href: '/admin/growth', adminOnly: true }
     expect(visibleNav(ADMIN_NAV, true)).toContainEqual(growth)

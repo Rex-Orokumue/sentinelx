@@ -62,6 +62,23 @@ export default async function AdminGrowthPage() {
             hint={`Last 4 finished sign-up weeks. Target ${GROWTH_TARGETS.enteredWithin7dPct.target}% (was ${GROWTH_TARGETS.enteredWithin7dPct.baseline}%).`}
           />
         </Grid>
+        <dl className="mt-3 space-y-2 text-xs text-slate-400">
+          <div>
+            <dt className="font-bold text-slate-300">New sign-ups</dt>
+            <dd>
+              Accounts that confirmed their email, counted in the week they were created. Registrations never confirmed are not
+              counted, so this reads lower than a count of everyone who registered.
+            </dd>
+          </div>
+          <div>
+            <dt className="font-bold text-slate-300">Entered within 7 days</dt>
+            <dd>
+              The share of those accounts with a confirmed entry to a cup (including fee-waived ones) within 7 days of creating
+              the account. Test cups do not count. The figure above uses the last 4 sign-up weeks whose 7 days are over; the
+              funnel also includes newer weeks, so it can read lower.
+            </dd>
+          </div>
+        </dl>
       </Section>
 
       <Section title="Funnel" note={`Sign-up weeks from ${day(s.funnel.from)} to now.`}>
