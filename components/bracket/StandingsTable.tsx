@@ -1,6 +1,8 @@
 import { PlayerName } from '@/components/shared/PlayerName'
 import type { StandingRow } from '@/lib/tournaments/standings'
 import { MovePlayerForm } from '@/components/admin/MovePlayerForm'
+import { SideBadge } from '@/components/tournament/SideBadge'
+import type { SideBadgeInfo } from '@/lib/tournaments/side-totals'
 
 export function StandingsTable({
   groupName,
@@ -9,6 +11,7 @@ export function StandingsTable({
   currentGroupId,
   groups,
   entryUnit,
+  sides,
 }: {
   groupName: string
   rows: StandingRow[]
@@ -21,6 +24,9 @@ export function StandingsTable({
   // Admin-only, optional: 'squad' relabels the header "Squad" instead of
   // "Player". The public bracket page doesn't pass this yet.
   entryUnit?: string
+  // Intergroup cups only, keyed by username. Also means nobody "qualifies", so
+  // rows show their rank rather than the advancing tick.
+  sides?: Record<string, SideBadgeInfo>
 }) {
   const movable = Boolean(tournamentId && currentGroupId && groups && groups.length > 1)
   return (
@@ -44,13 +50,16 @@ export function StandingsTable({
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
+            {rows.map((r) => {
+              const advancing = r.advancing && !sides
+              const side = sides?.[r.username ?? '']
+              return (
               <tr
                 key={r.playerId}
-                className={`border-b border-slate-800/50 last:border-0 ${r.advancing ? 'bg-emerald-500/[0.06]' : ''}`}
+                className={`border-b border-slate-800/50 last:border-0 ${advancing ? 'bg-emerald-500/[0.06]' : ''}`}
               >
-                <td className="whitespace-nowrap px-3 py-2.5 font-bold text-slate-400">{r.advancing ? '✅' : r.rank}</td>
-                <td className="whitespace-nowrap px-2 py-2.5 font-semibold text-white"><PlayerName name={r.name} username={r.username} /></td>
+                <td className="whitespace-nowrap px-3 py-2.5 font-bold text-slate-400">{advancing ? '✅' : r.rank}</td>
+                <td className="whitespace-nowrap px-2 py-2.5 font-semibold text-white">{side && <span className="mr-1.5"><SideBadge side={side.side} sideName={side.sideName} /></span>}<PlayerName name={r.name} username={r.username} /></td>
                 <td className="whitespace-nowrap px-2 py-2.5 text-center text-slate-400">{r.played}</td>
                 <td className="whitespace-nowrap px-2 py-2.5 text-center text-slate-400">{r.wins}</td>
                 <td className="whitespace-nowrap px-2 py-2.5 text-center text-slate-400">{r.draws}</td>
@@ -72,7 +81,8 @@ export function StandingsTable({
                   </td>
                 )}
               </tr>
-            ))}
+              )
+            })}
           </tbody>
         </table>
       </div>

@@ -3,6 +3,9 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { computeSideTotals, loadSideBadges } from '@/lib/tournaments/side-totals'
+import { SideTotalsBanner } from '@/components/tournament/SideTotalsBanner'
 import { getStaffContext } from '@/lib/admin/auth'
 import { loadBracketView } from '@/lib/tournaments/bracket-view'
 import { GroupStage } from '@/components/bracket/GroupStage'
@@ -96,6 +99,22 @@ export default async function BracketPage({ params }: { params: { slug: string }
   const view = await loadBracketView(supabase, t.id, t.format)
   const isEmpty = !view.hasGroups && !view.hasKnockout
 
+  let sides: Awaited<ReturnType<typeof loadSideBadges>> | null = null
+  if (t.format === 'intergroup' && view.hasGroups) {
+    const shown = new Set(view.standings.flatMap((g) => g.rows.map((r) => r.playerId)))
+    // A departed player keeps their completed fixtures, so badge those too.
+    for (const bucket of Object.values(view.fixtures))
+      for (const m of bucket) shown.add(m.playerA.id).add(m.playerB.id)
+    shown.delete('')
+    sides = await loadSideBadges(createAdminClient(), t.id, Array.from(shown))
+  }
+  const totals = sides
+    ? computeSideTotals(
+        view.standings.flatMap((g) => g.rows),
+        new Map(Object.values(sides.badges).map((b) => [b.username, b.side])),
+      )
+    : null
+
   return (
     <div className="mx-auto max-w-3xl px-4 pb-20">
       <JsonLd
@@ -149,7 +168,10 @@ export default async function BracketPage({ params }: { params: { slug: string }
         </div>
       ) : (
         <>
-          {view.hasGroups && <GroupStage standings={view.standings} fixtures={view.fixtures} />}
+          {sides && <SideTotalsBanner names={sides.names} totals={totals} />}
+          {view.hasGroups && (
+            <GroupStage standings={view.standings} fixtures={view.fixtures} sides={sides?.badges} />
+          )}
           <BracketTree rounds={view.rounds} projected={view.projected} thirdPlace={view.thirdPlaceMatch} />
         </>
       )}

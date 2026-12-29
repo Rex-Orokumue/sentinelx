@@ -6,6 +6,7 @@ import { groupFixturesByDate, type BracketMatch, type FixtureDateGroup } from '@
 import type { FixtureContacts } from '@/lib/matches/admin-whatsapp'
 import { StandingsTable } from './StandingsTable'
 import { MatchCard } from './MatchCard'
+import type { SideBadgeInfo } from '@/lib/tournaments/side-totals'
 
 type Buckets = {
   live: BracketMatch[]
@@ -21,6 +22,7 @@ export function GroupStage({
   tournamentId,
   groups,
   entryUnit,
+  sides,
 }: {
   standings: { groupId: string; groupName: string; rows: StandingRow[] }[]
   fixtures: Buckets
@@ -35,6 +37,8 @@ export function GroupStage({
   // Admin-only, optional: 'squad' relabels the standings header "Squad"
   // instead of "Player". The public bracket page doesn't pass this yet.
   entryUnit?: string
+  // Intergroup cups only, keyed by username.
+  sides?: Record<string, SideBadgeInfo>
 }) {
   const [tab, setTab] = useState<'table' | 'fixtures'>('table')
   const [showCompleted, setShowCompleted] = useState(false)
@@ -65,6 +69,7 @@ export function GroupStage({
             currentGroupId={g.groupId}
             groups={groups}
             entryUnit={entryUnit}
+            sides={sides}
           />
         ))
       ) : totalFixtures === 0 ? (
@@ -73,12 +78,12 @@ export function GroupStage({
         <div className="space-y-6">
           {fixtures.live.length > 0 && (
             <FixtureGroup title="🔴 Live">
-              {fixtures.live.map((m) => <MatchCard key={m.id} match={m} showGroup contact={contacts?.[m.id]} />)}
+              {fixtures.live.map((m) => <MatchCard key={m.id} match={m} showGroup contact={contacts?.[m.id]} sides={sides} />)}
             </FixtureGroup>
           )}
           {groupFixturesByDate(fixtures.upcoming).map((g: FixtureDateGroup) => (
             <FixtureGroup key={g.dateLabel} title={`⏳ ${g.dateLabel}`}>
-              {g.matches.map((m) => <MatchCard key={m.id} match={m} showGroup contact={contacts?.[m.id]} />)}
+              {g.matches.map((m) => <MatchCard key={m.id} match={m} showGroup contact={contacts?.[m.id]} sides={sides} />)}
             </FixtureGroup>
           ))}
           {fixtures.completed.length > 0 && (
@@ -91,14 +96,14 @@ export function GroupStage({
               </button>
               {showCompleted && (
                 <div className="grid gap-3 sm:grid-cols-2">
-                  {fixtures.completed.map((m) => <MatchCard key={m.id} match={m} showGroup contact={contacts?.[m.id]} />)}
+                  {fixtures.completed.map((m) => <MatchCard key={m.id} match={m} showGroup contact={contacts?.[m.id]} sides={sides} />)}
                 </div>
               )}
             </div>
           )}
           {fixtures.disputedOrCancelled.length > 0 && (
             <FixtureGroup title="🚫 Disputed / Cancelled">
-              {fixtures.disputedOrCancelled.map((m) => <MatchCard key={m.id} match={m} showGroup contact={contacts?.[m.id]} />)}
+              {fixtures.disputedOrCancelled.map((m) => <MatchCard key={m.id} match={m} showGroup contact={contacts?.[m.id]} sides={sides} />)}
             </FixtureGroup>
           )}
         </div>
