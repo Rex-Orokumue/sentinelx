@@ -27,3 +27,17 @@ Then delete the test rows in the production SQL editor:
 ```sql
 delete from public.analytics_events where anon_id like 'zzqa-probe-%';
 ```
+
+## Privacy notice for the visit cookie
+
+The `sx_aid` cookie must never be live without its notice.
+
+```bash
+for l in "" /fr /pcm; do curl -s "https://sentinelxesports.com.ng$l/privacy" | grep -c sx_aid; done
+```
+
+- **Pass:** every line is 1 or more.
+
+The wording is **pending legal review**. If it changes, keep the cookie name, the
+180-day cookie lifetime, the 13-month and 500,000-row limits and the Do Not Track
+statement true to the code.

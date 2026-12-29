@@ -19,3 +19,7 @@ Apply the SQL in the production SQL editor. **Apply every migration before deplo
 7. Deploy, then run [post-deploy-checks.md](post-deploy-checks.md).
 
 Rollbacks are in `supabase/rollbacks/`. Roll the app back first, then run them newest first.
+
+## Still open
+
+- The privacy page wording about the visit cookie and event log (`sx_aid`) is **pending legal review**. It ships with the code, so the cookie is never live without it.
