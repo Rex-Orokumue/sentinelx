@@ -2,9 +2,12 @@ import { createAdminClient } from '@/lib/supabase/admin'
 
 export type CronOutcome = { ok: true } | { ok: false; error: string }
 
-/** Error text that is safe to store or log: no bearer tokens, no cron secret, short. */
+/** Error text that is safe to store or log: no secrets, emails or phone numbers, short. */
 function clean(message: unknown): string {
-  let text = String(message).replace(/Bearer\s+\S+/gi, 'Bearer [redacted]')
+  let text = String(message)
+    .replace(/Bearer\s+\S+/gi, 'Bearer [redacted]')
+    .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[email]')
+    .replace(/(\+|\b)\d{10,15}\b/g, '[number]')
   const secret = process.env.CRON_SECRET
   if (secret) text = text.split(secret).join('[redacted]')
   return text.slice(0, 300)

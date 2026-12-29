@@ -4439,6 +4439,10 @@ export type Database = {
         Args: { p_reference: string; p_amount_kobo: number }
         Returns: Json
       }
+      prune_analytics_events: {
+        Args: { max_rows?: number }
+        Returns: undefined
+      }
       record_manual_invitation_payment: {
         Args: {
           p_tournament: string

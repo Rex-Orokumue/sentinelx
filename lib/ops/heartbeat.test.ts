@@ -38,6 +38,11 @@ describe('recordHeartbeat', () => {
     expect((written().last_error as string).length).toBeLessThanOrEqual(300)
   })
 
+  it('keeps email addresses and phone numbers out', async () => {
+    await recordHeartbeat('a', { ok: false, error: 'send to ada.o+x@example.test failed for +2348012345678 and 08012345678' })
+    expect(written().last_error).toBe('send to [email] failed for [number] and [number]')
+  })
+
   it('never throws, and logs no secret', async () => {
     const log = vi.spyOn(console, 'warn').mockImplementation(() => {})
     upsert.mockResolvedValueOnce({ error: { message: 'denied for sekret-value-123' } })
