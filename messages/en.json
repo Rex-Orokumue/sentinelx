@@ -481,7 +481,7 @@
     },
     "s4Heading": "4. Who We Share Your Data With",
     "s4Intro": "We share data only where necessary:",
-    "s4List": "<li><strong>Paystack</strong> — payment processing and bank account verification for prize payouts</li><li><strong>Supabase</strong> — database and authentication infrastructure (servers may be located outside Nigeria; Supabase Inc. operates under appropriate data transfer safeguards)</li><li><strong>Vercel</strong> — web hosting</li><li><strong>Termii</strong> (when active) — WhatsApp notification delivery, only for players who have added a phone number</li><li><strong>Firebase / Google</strong> — push notification delivery (FCM)</li>",
+    "s4List": "<li><strong>Paystack</strong> — payment processing and bank account verification for prize payouts</li><li><strong>Supabase</strong> — database and authentication infrastructure (servers may be located outside Nigeria; Supabase Inc. operates under appropriate data transfer safeguards)</li><li><strong>[HOSTING PROVIDER]</strong> — web hosting</li><li><strong>Termii</strong> (when active) — WhatsApp notification delivery, only for players who have added a phone number</li><li><strong>Firebase / Google</strong> — push notification delivery (FCM)</li>",
     "s4P2": "We do not sell your personal data. We do not share it with advertisers.",
     "s4P3": "We may disclose data to Nigerian law enforcement or regulatory bodies if legally required to do so.",
     "s4Dm": "When you report a private conversation, our moderators can read that conversation in order to review your report and act on it. We do not read private messages otherwise.",

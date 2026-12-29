@@ -35,6 +35,17 @@ beforeAll(async () => {
 }, 60_000)
 
 describe.each([['en', en], ['fr', fr], ['pcm', pcm]] as const)('privacy page (%s)', (_locale, catalogue) => {
+  it('names the hosting provider, Supabase and Paystack, and not Vercel', async () => {
+    messages = catalogue as typeof en
+    const page = (await Page()) as ReactElement<{ sections: { id: string; body: ReactNode }[] }>
+    const body = page.props.sections.find((s) => s.id === 'who-we-share-with')!.body
+    const text = renderToStaticMarkup(createElement(Fragment, null, body))
+
+    expect(text).not.toContain('Vercel')
+    // The placeholder is replaced by the provider's name before any deploy.
+    for (const name of ['[HOSTING PROVIDER]', 'Supabase', 'Paystack']) expect(text).toContain(name)
+  })
+
   it('explains the visit-counting cookie', async () => {
     const name = cookieName()
     vi.unstubAllGlobals()
