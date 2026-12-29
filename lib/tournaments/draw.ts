@@ -101,3 +101,19 @@ export function knockoutRound1(orderedPlayerIds: string[]): {
   for (let i = 0, j = playing.length - 1; i < j; i++, j--) matches.push([playing[i], playing[j]])
   return { round: roundNameForBracketSize(size), matches, byePlayerIds }
 }
+
+// Every player on side A meets every player on side B once, and nobody plays
+// twice on one matchday (0-based). With unequal sides there are as many
+// matchdays as the longer side, and its extra players take turns resting.
+export function crossGroupPairs(sideA: string[], sideB: string[]): { matchday: number; a: string; b: string }[] {
+  if (sideA.length === 0 || sideB.length === 0) throw new Error('A cross-side draw needs players on both sides.')
+  const size = Math.max(sideA.length, sideB.length)
+  const pairs: { matchday: number; a: string; b: string }[] = []
+  for (let matchday = 0; matchday < size; matchday++) {
+    for (let i = 0; i < sideA.length; i++) {
+      const j = (i + matchday) % size
+      if (j < sideB.length) pairs.push({ matchday, a: sideA[i], b: sideB[j] })
+    }
+  }
+  return pairs
+}
