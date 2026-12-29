@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { useFormState, useFormStatus } from 'react-dom'
 import {
   closeRegistration,
@@ -13,15 +14,21 @@ import { todayDateLocal } from '@/lib/format'
 function SubmitButton({
   pendingLabel,
   className,
+  disabled,
   children,
 }: {
   pendingLabel: string
   className: string
+  disabled?: boolean
   children: React.ReactNode
 }) {
   const { pending } = useFormStatus()
   return (
-    <button type="submit" disabled={pending} className={`${className} disabled:cursor-wait disabled:opacity-60`}>
+    <button
+      type="submit"
+      disabled={pending || disabled}
+      className={`${className} disabled:opacity-60 ${pending ? 'disabled:cursor-wait' : 'disabled:cursor-not-allowed'}`}
+    >
       {pending ? pendingLabel : children}
     </button>
   )
@@ -33,12 +40,17 @@ export function BracketActions({
   paidCount,
   roundStartDate,
   roundGapDays,
+  intergroup = false,
+  blockedReason = null,
 }: {
   tournamentId: string
   status: string
   paidCount: number
   roundStartDate: string | null
   roundGapDays: number
+  intergroup?: boolean
+  // Why a draw cannot be generated yet (intergroup cups with sides unfinished).
+  blockedReason?: string | null
 }) {
   const [closeState, closeAction] = useFormState<BracketState, FormData>(
     closeRegistration,
@@ -57,7 +69,7 @@ export function BracketActions({
 
   const groupOptions = validGroupCounts(paidCount)
   const defaultGroups = groupCountFor(paidCount)
-  const groupPicker = groupOptions.length > 1 && (
+  const groupPicker = !intergroup && groupOptions.length > 1 && (
     <label className="flex items-center gap-2 text-sm text-slate-300">
       Groups
       <select
@@ -106,6 +118,7 @@ export function BracketActions({
           {groupPicker}
           {roundSchedulingFields}
           <SubmitButton
+            disabled={!!blockedReason}
             pendingLabel="Generating…"
             className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-bold text-white hover:bg-violet-500"
           >
@@ -128,6 +141,7 @@ export function BracketActions({
             {groupPicker}
             {roundSchedulingFields}
             <SubmitButton
+              disabled={!!blockedReason}
               pendingLabel="Rolling…"
               className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-bold text-slate-200 hover:border-slate-500"
             >
@@ -166,6 +180,14 @@ export function BracketActions({
       )}
       {(status === 'active' || status === 'completed') && (
         <p className="text-sm font-semibold text-slate-400">Bracket is live — locked.</p>
+      )}
+      {blockedReason && (status === 'registration_open' || status === 'registration_closed') && (
+        <p className="mt-2 text-sm text-amber-400">
+          {blockedReason}{' '}
+          <Link href={`/admin/tournaments/${tournamentId}/registrations`} className="underline">
+            Assign sides
+          </Link>
+        </p>
       )}
       {err && <p className="mt-2 text-sm text-red-400">{err}</p>}
       {!err && success && <p className="mt-2 text-sm text-emerald-400">{success}</p>}

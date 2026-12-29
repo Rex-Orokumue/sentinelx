@@ -26,6 +26,7 @@ export function AdminBracketView({
   contacts,
   pendingRound,
   rearrangeableRound,
+  allowGroupMoves = true,
 }: Pick<
   BracketView,
   'standings' | 'fixtures' | 'rounds' | 'projected' | 'champion' | 'thirdPlaceMatch' | 'hasGroups'
@@ -36,6 +37,7 @@ export function AdminBracketView({
   contacts: FixtureContacts
   pendingRound: PendingKnockoutRound | null
   rearrangeableRound: RearrangeableKnockoutRound | null
+  allowGroupMoves?: boolean
 }) {
   const [query, setQuery] = useState('')
   const isTeam = entryUnit === 'squad'
@@ -48,7 +50,7 @@ export function AdminBracketView({
   }))
   // Groups can only be manually reassigned in the staff-only preview window,
   // same as re-rolling the draw and reopening registration — BracketActions.
-  const editable = status === 'registration_closed'
+  const editable = status === 'registration_closed' && allowGroupMoves
   const groupOptions = standings.map((g) => ({ id: g.groupId, name: g.groupName }))
 
   return (

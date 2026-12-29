@@ -2,8 +2,9 @@
 import { revalidatePath } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireStaff, requireAdmin } from '@/lib/admin/auth'
-import { resolveGroupCount, snakeDistribute, roundRobinPairs, knockoutRound1 } from './draw'
-import { nextRoundScheduledAt } from './round-schedule'
+import { resolveGroupCount, snakeDistribute, roundRobinPairs, knockoutRound1, crossGroupPairs } from './draw'
+import { nextRoundScheduledAt, addRoundGapDays } from './round-schedule'
+import { sidesReadiness, drawMatchesSides } from './sides'
 import { seededPaidPlayers, seededPaidSquads } from './seeded-players'
 import { soloEntrantRows, squadEntrantRows } from './entrants'
 import { autoGroupIntoSquads, squadNameFor, unplacedPlayerIds } from './squad-lifecycle'
@@ -160,6 +161,76 @@ async function autoGroupRemainingPlayers(
   return { leftover }
 }
 
+const SOLO_ONLY = 'Intergroup cups are for solo players only.'
+
+// The entrants of an intergroup cup, each with the side staff gave them.
+async function loadSideEntrants(
+  admin: Admin,
+  tournamentId: string,
+  playerIds: string[],
+): Promise<{ playerId: string; username: string; side: string | null }[]> {
+  const { data: regs, error: regErr } = await admin
+    .from('tournament_registrations')
+    .select('player_id, side')
+    .eq('tournament_id', tournamentId)
+    .eq('status', 'active')
+    .in('player_id', playerIds)
+  if (regErr) throw new Error(`Failed to load sides: ${regErr.message}`)
+  const { data: profiles, error: profileErr } = await admin.from('profiles').select('id, username').in('id', playerIds)
+  if (profileErr) throw new Error(`Failed to load players: ${profileErr.message}`)
+  const sideById = new Map((regs ?? []).map((r) => [r.player_id, r.side]))
+  const nameById = new Map((profiles ?? []).map((p) => [p.id, p.username]))
+  return playerIds.map((id) => ({ playerId: id, username: nameById.get(id) ?? id, side: sideById.get(id) ?? null }))
+}
+
+function shuffled<T>(items: T[]): T[] {
+  const out = items.slice()
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[out[i], out[j]] = [out[j], out[i]]
+  }
+  return out
+}
+
+// One table for everyone, but matches only across the two sides, one matchday
+// every round_gap_days. Checks sides BEFORE clearing, so a refused re-roll
+// leaves the existing draw in place.
+async function generateIntergroup(admin: Admin, tournamentId: string, seeded: string[]): Promise<void> {
+  const entrants = await loadSideEntrants(admin, tournamentId, seeded)
+  const { problem } = sidesReadiness(entrants)
+  if (problem) throw new Error(problem)
+
+  await clearBracket(admin, tournamentId)
+  const firstDay = await nextRoundScheduledAt(admin, tournamentId)
+  const { data: t } = await admin.from('tournaments').select('round_gap_days').eq('id', tournamentId).maybeSingle()
+  const gap = t?.round_gap_days ?? 1
+
+  const { data: grp, error: grpErr } = await admin
+    .from('groups')
+    .insert({ tournament_id: tournamentId, name: 'General League Table' })
+    .select('id')
+    .single()
+  if (grpErr || !grp) throw new Error('Failed to create the league table.')
+  const { error: memberErr } = await admin
+    .from('group_memberships')
+    .insert(seeded.map((id) => ({ group_id: grp.id, player_id: id })))
+  if (memberErr) throw new Error(`Failed to fill the league table: ${memberErr.message}`)
+
+  const side = (s: string) => shuffled(entrants.filter((e) => e.side === s).map((e) => e.playerId))
+  const { error: matchErr } = await admin.from('matches').insert(
+    crossGroupPairs(side('a'), side('b')).map(({ matchday, a, b }) => ({
+      tournament_id: tournamentId,
+      round: 'group',
+      group_id: grp.id,
+      status: 'scheduled',
+      player_a_id: a,
+      player_b_id: b,
+      ...(firstDay ? { scheduled_at: addRoundGapDays(firstDay, matchday * gap), is_full_day: true } : {}),
+    })),
+  )
+  if (matchErr) throw new Error(`Failed to create the matches: ${matchErr.message}`)
+}
+
 async function generate(
   admin: Admin,
   tournamentId: string,
@@ -168,6 +239,12 @@ async function generate(
   format: string,
   kind: 'solo' | 'squad' = 'solo',
 ): Promise<void> {
+  if (format === 'intergroup') {
+    if (kind === 'squad') throw new Error(SOLO_ONLY)
+    await generateIntergroup(admin, tournamentId, seeded)
+    return
+  }
+
   await clearBracket(admin, tournamentId)
   const roundDate = await nextRoundScheduledAt(admin, tournamentId)
   const schedule = roundDate ? { scheduled_at: roundDate, is_full_day: true } : {}
@@ -290,6 +367,18 @@ export async function closeRegistration(
 
   const seeded = await seededPaidPlayers(admin, id)
   if (seeded.length < 2) return { error: 'Need at least 2 paid players to close registration.' }
+
+  // Refused before anything changes, so registration stays open while staff
+  // finish assigning sides.
+  if (t.format === 'intergroup' && t.competition_format !== 'points_race') {
+    if (t.entry_unit === 'squad') return { error: SOLO_ONLY }
+    try {
+      const { problem } = sidesReadiness(await loadSideEntrants(admin, id, seeded))
+      if (problem) return { error: problem }
+    } catch (e) {
+      return { error: e instanceof Error ? e.message : 'Failed to load sides.' }
+    }
+  }
 
   if (t.competition_format === 'points_race') {
     if (t.entry_unit === 'squad') {
@@ -493,7 +582,7 @@ export async function publishBracket(
   const admin = createAdminClient()
   const { data: t } = await admin
     .from('tournaments')
-    .select('status, slug, title, entry_unit')
+    .select('status, slug, title, entry_unit, format')
     .eq('id', id)
     .maybeSingle()
   if (!t) return { error: 'Tournament not found.' }
@@ -529,6 +618,18 @@ export async function publishBracket(
     .select('*', { count: 'exact', head: true })
     .eq('tournament_id', id)
   if (!count) return { error: 'Generate a bracket before publishing.' }
+
+  if (t.format === 'intergroup') {
+    const entrants = await loadSideEntrants(admin, id, await seededPaidPlayers(admin, id))
+    const { data: drawn, error: drawnErr } = await admin
+      .from('matches')
+      .select('player_a_id, player_b_id')
+      .eq('tournament_id', id)
+    if (drawnErr) return { error: 'Could not check the draw. Please try again.' }
+    if (!drawMatchesSides(entrants, drawn ?? [])) {
+      return { error: 'Sides or entrants changed since the draw. Re-roll the draw before publishing.' }
+    }
+  }
 
   await admin.from('tournaments').update({ status: 'active' }).eq('id', id)
 

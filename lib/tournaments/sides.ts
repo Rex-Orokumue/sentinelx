@@ -68,6 +68,24 @@ export function sidesReadiness(entrants: { username: string; side: string | null
   return { a, b, unassigned, problem }
 }
 
+// True when the generated matches are exactly one per pair across the current
+// sides. A side edit, a removal or a late entrant after the draw makes it false.
+export function drawMatchesSides(
+  entrants: { playerId: string; side: string | null }[],
+  matches: { player_a_id: string | null; player_b_id: string | null }[],
+): boolean {
+  const sideOf = new Map(entrants.map((e) => [e.playerId, e.side]))
+  const a = entrants.filter((e) => e.side === 'a').length
+  const b = entrants.filter((e) => e.side === 'b').length
+  if (a + b !== entrants.length || matches.length !== a * b) return false
+  const pairs = new Set<string>()
+  for (const m of matches) {
+    if (sideOf.get(m.player_a_id ?? '') !== 'a' || sideOf.get(m.player_b_id ?? '') !== 'b') return false
+    pairs.add(`${m.player_a_id}|${m.player_b_id}`)
+  }
+  return pairs.size === matches.length
+}
+
 export interface SideNames {
   side_a_name: string | null
   side_b_name: string | null
