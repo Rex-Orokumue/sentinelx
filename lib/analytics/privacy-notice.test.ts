@@ -42,8 +42,7 @@ describe.each([['en', en], ['fr', fr], ['pcm', pcm]] as const)('privacy page (%s
     const text = renderToStaticMarkup(createElement(Fragment, null, body))
 
     expect(text).not.toContain('Vercel')
-    // The placeholder is replaced by the provider's name before any deploy.
-    for (const name of ['[HOSTING PROVIDER]', 'Supabase', 'Paystack']) expect(text).toContain(name)
+    for (const name of ['Listed Hosting', 'Supabase', 'Paystack']) expect(text).toContain(name)
   })
 
   it('explains the visit-counting cookie', async () => {

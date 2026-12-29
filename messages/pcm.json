@@ -481,7 +481,7 @@
     },
     "s4Heading": "4. Who We Dey Share Your Data With",
     "s4Intro": "We only dey share data where e necessary:",
-    "s4List": "<li><strong>Paystack</strong> — payment processing and bank account verification for prize payout</li><li><strong>Supabase</strong> — database and authentication infrastructure (servers fit dey outside Nigeria; Supabase Inc. dey follow correct data transfer safeguard)</li><li><strong>[HOSTING PROVIDER]</strong> — web hosting</li><li><strong>Termii</strong> (wen e dey active) — WhatsApp notification delivery, only for players wey add phone number</li><li><strong>Firebase / Google</strong> — push notification delivery (FCM)</li>",
+    "s4List": "<li><strong>Paystack</strong> — payment processing and bank account verification for prize payout</li><li><strong>Supabase</strong> — database and authentication infrastructure (servers fit dey outside Nigeria; Supabase Inc. dey follow correct data transfer safeguard)</li><li><strong>Listed Hosting</strong> — web hosting</li><li><strong>Termii</strong> (wen e dey active) — WhatsApp notification delivery, only for players wey add phone number</li><li><strong>Firebase / Google</strong> — push notification delivery (FCM)</li>",
     "s4P2": "We no dey sell your personal data. We no dey share am with advertisers.",
     "s4P3": "We fit disclose data to Nigerian law enforcement or regulatory bodies if law require am.",
     "s4Dm": "If you report a private chat, our moderators fit read that chat so dem go fit check your report and do something about am. We no dey read private messages otherwise.",
