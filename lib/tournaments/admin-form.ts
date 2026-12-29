@@ -31,6 +31,8 @@ export function parseForm(formData: FormData) {
     tournamentType: formData.get('tournamentType') ?? 'open',
     seasonId: formData.get('seasonId') ?? '',
     format: formData.get('format') ?? 'group_knockout',
+    sideAName: formData.get('sideAName') ?? '',
+    sideBName: formData.get('sideBName') ?? '',
     manualKnockoutPairing: formData.get('manualKnockoutPairing') ?? 'false',
     competitionFormat: formData.get('competitionFormat') ?? 'head_to_head',
     entryUnit: formData.get('entryUnit') ?? 'solo',

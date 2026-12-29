@@ -39,6 +39,8 @@ function toRow(d: TournamentInput) {
     season_id: d.seasonId === '' ? null : d.seasonId,
     invitation_only: d.tournamentType === 'masters' || d.tournamentType === 'champions_cup',
     format: d.format,
+    side_a_name: orNull(d.sideAName),
+    side_b_name: orNull(d.sideBName),
     manual_knockout_pairing: d.manualKnockoutPairing,
     competition_format: d.competitionFormat,
     entry_unit: d.entryUnit,

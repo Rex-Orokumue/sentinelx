@@ -1,0 +1,79 @@
+// Intergroup cups: which side each entrant plays for. Pure helpers shared by the
+// admin panel, the assign action, bracket generation and the public pages.
+
+export type Side = 'a' | 'b'
+
+export function isSide(v: unknown): v is Side {
+  return v === 'a' || v === 'b'
+}
+
+// One username per line (commas work too), as pasted out of a chat.
+export function parseUsernameList(text: string): string[] {
+  const seen = new Map<string, string>()
+  for (const raw of text.split(/[\n,]/)) {
+    const name = raw.trim().replace(/^@/, '')
+    if (name && !seen.has(name.toLowerCase())) seen.set(name.toLowerCase(), name)
+  }
+  return Array.from(seen.values())
+}
+
+export interface SideEntrant {
+  registrationId: string
+  username: string
+}
+
+export function matchSideLists(
+  textA: string,
+  textB: string,
+  entrants: SideEntrant[],
+): { error: string } | { a: string[]; b: string[]; unmatched: string[] } {
+  const listA = parseUsernameList(textA)
+  const listB = parseUsernameList(textB)
+  const inB = new Set(listB.map((n) => n.toLowerCase()))
+  const both = listA.filter((n) => inB.has(n.toLowerCase()))
+  if (both.length > 0) return { error: `These names are on both lists: ${both.join(', ')}.` }
+
+  const unmatched: string[] = []
+  const match = (names: string[]) => {
+    const ids: string[] = []
+    for (const name of names) {
+      const exact = entrants.find((e) => e.username === name)
+      const loose = entrants.filter((e) => e.username.toLowerCase() === name.toLowerCase())
+      const hit = exact ?? (loose.length === 1 ? loose[0] : undefined)
+      if (hit) ids.push(hit.registrationId)
+      else unmatched.push(name)
+    }
+    return ids
+  }
+  const a = match(listA)
+  const b = match(listB)
+  return { a, b, unmatched }
+}
+
+export function sidesReadiness(entrants: { username: string; side: string | null }[]): {
+  a: number
+  b: number
+  unassigned: string[]
+  problem: string | null
+} {
+  const a = entrants.filter((e) => e.side === 'a').length
+  const b = entrants.filter((e) => e.side === 'b').length
+  const unassigned = entrants.filter((e) => !isSide(e.side)).map((e) => e.username)
+  const problem =
+    unassigned.length > 0
+      ? `Assign a side to: ${unassigned.join(', ')}.`
+      : a === 0 || b === 0
+        ? 'Both sides need at least one player.'
+        : null
+  return { a, b, unassigned, problem }
+}
+
+export interface SideNames {
+  side_a_name: string | null
+  side_b_name: string | null
+}
+
+export function sideDisplayName(side: Side, names: SideNames): string {
+  const name = side === 'a' ? names.side_a_name : names.side_b_name
+  return name?.trim() || (side === 'a' ? 'Group A' : 'Group B')
+}

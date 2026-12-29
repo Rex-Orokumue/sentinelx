@@ -82,6 +82,8 @@ export default async function EditTournamentPage({ params }: { params: { id: str
     tournamentType: t.tournament_type,
     seasonId: t.season_id ?? '',
     format: t.format,
+    sideAName: t.side_a_name ?? '',
+    sideBName: t.side_b_name ?? '',
     manualKnockoutPairing: t.manual_knockout_pairing,
     prizeSecond: moneyStr(t.prize_second),
     prizeThird: moneyStr(t.prize_third),

@@ -28,6 +28,8 @@ const EMPTY: TournamentFormValues = {
   tournamentType: 'open',
   seasonId: '',
   format: 'group_knockout',
+  sideAName: '',
+  sideBName: '',
   manualKnockoutPairing: false,
   prizeSecond: '',
   prizeThird: '',

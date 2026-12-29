@@ -97,7 +97,7 @@ export async function addSubstitute(_prev: DisqualifyState, formData: FormData):
 
   const { data: removedReg } = await admin
     .from('tournament_registrations')
-    .select('id, player_id, status')
+    .select('id, player_id, status, side')
     .eq('id', disqualifiedRegistrationId)
     .maybeSingle()
   if (!removedReg) return { error: 'Disqualified registration not found.' }
@@ -131,6 +131,8 @@ export async function addSubstitute(_prev: DisqualifyState, formData: FormData):
         payment_status: 'paid',
         fee_waived: false,
         replaces_registration_id: removedReg.id,
+        // Intergroup cups: the substitute plays for the side they step into.
+        side: removedReg.side,
       })
       .eq('id', waitlisted.id)
     if (upErr) return { error: 'Could not register the substitute. Please try again.' }
@@ -145,6 +147,7 @@ export async function addSubstitute(_prev: DisqualifyState, formData: FormData):
       fee_waived: false,
       status: 'active',
       replaces_registration_id: removedReg.id,
+      side: removedReg.side,
       reg_display_name: sub.username,
       reg_whatsapp: sub.whatsapp_number,
     })
