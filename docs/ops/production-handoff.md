@@ -24,3 +24,4 @@ Rollbacks are in `supabase/rollbacks/`. Roll the app back first, then run them n
 
 - The privacy page wording about the visit cookie and event log (`sx_aid`) is **pending legal review**. It ships with the code, so the cookie is never live without it.
 - **Blocks deploy:** the privacy page shows `[HOSTING PROVIDER]` until it is replaced with the cPanel host's name. `git grep -n 'HOSTING PROVIDER' messages` must print nothing before you deploy.
+- After deploying, set up the uptime monitor and record the backup settings: [uptime-and-backups.md](uptime-and-backups.md).
