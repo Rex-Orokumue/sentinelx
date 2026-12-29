@@ -68,7 +68,7 @@
 
 ### Task 7: Rehearsal on staging
 
-- [ ] With 20 throwaway accounts (delete afterwards): create a free `intergroup` cup, register all, paste the two username lists, close registration, generate, confirm 100 matches in 10 matchdays, publish, confirm results including a draw, a walkover/no-show using the existing admin tools, and the last match; verify the general table order, the side banner, the champion, the prize credit (once) and season points (once). Record the evidence in the PR description. Delete test data.
+- [ ] With 20 throwaway accounts (delete afterwards): create a free `intergroup` cup, register all, paste the two username lists, close registration, generate, confirm 100 matches in 10 matchdays, publish, confirm results including a draw, a walkover/no-show using the existing admin tools, and the last match; verify the general table order, the side banner, the champion, that no wallet is credited automatically, one hand-made prize credit, and placement coins/XP (once). Record the evidence in the PR description. Delete test data.
 - [ ] Unpiped `npx vitest run` (excluding `.worktrees/`), `npm run lint`, staging `npm run build`. Commit.
 
 ### Task 8: Release handoff (the user does production)
