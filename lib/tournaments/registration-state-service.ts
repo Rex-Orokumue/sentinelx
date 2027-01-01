@@ -25,7 +25,7 @@ export async function buildRegistrationState(
 ): Promise<RegistrationState | null> {
   const { data: tournament } = await supabase
     .from('tournaments')
-    .select('id, status, registration_fee, max_players, invitation_only, rules')
+    .select('id, status, registration_fee, max_players, invitation_only, rules, accepts_coins')
     .eq('id', tournamentId)
     .maybeSingle()
   if (!tournament) return null
@@ -76,7 +76,7 @@ export async function buildRegistrationState(
     view,
     feeNaira: tournament.registration_fee,
     hasWaiver,
-    coinDiscountEligible: userId !== null && tournament.registration_fee >= 500 && !hasWaiver,
+    coinDiscountEligible: userId !== null && tournament.accepts_coins && tournament.registration_fee >= 500 && !hasWaiver,
     agreementRequired: !!tournament.rules,
   }
 }

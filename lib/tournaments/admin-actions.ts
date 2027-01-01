@@ -26,6 +26,7 @@ function toRow(d: TournamentInput) {
     banner_url: orNull(d.bannerUrl),
     card_image_url: orNull(d.cardImageUrl),
     registration_fee: d.registrationFee,
+    accepts_coins: d.acceptsCoins,
     prize_pool: d.prizePool,
     max_players: d.maxPlayers === '' ? null : d.maxPlayers,
     registration_start: orNull(d.registrationStart),

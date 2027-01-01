@@ -64,6 +64,10 @@ export const tournamentSchema = z
       .union([z.literal('true'), z.literal('false'), z.literal(''), z.boolean()])
       .transform((v) => v === true || v === 'true')
       .default(false),
+    acceptsCoins: z
+      .union([z.literal('true'), z.literal('false'), z.boolean()])
+      .transform((v) => v === true || v === 'true')
+      .default(true),
     prizeSecond: z.union([z.literal(''), money(1_000_000_000)]).default(''),
     prizeThird: z.union([z.literal(''), money(1_000_000_000)]).default(''),
   })

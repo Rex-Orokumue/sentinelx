@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { buildRegistrationState } from './registration-state-service'
 
 function fakeSupabase(opts: {
-  tournament: { id: string; status: string; registration_fee: number; max_players: number | null; invitation_only: boolean; rules: string | null } | null
+  tournament: { id: string; status: string; registration_fee: number; max_players: number | null; invitation_only: boolean; rules: string | null; accepts_coins: boolean } | null
   paidCount?: number
   existing?: { id: string; payment_status: string; status: string } | null
 }) {
@@ -33,7 +33,7 @@ function fakeAdmin(opts: { waiver?: { id: string } | null } = {}) {
   } as never
 }
 
-const openTournament = { id: 't1', status: 'registration_open', registration_fee: 500, max_players: 8, invitation_only: false, rules: 'Be nice' }
+const openTournament = { id: 't1', status: 'registration_open', registration_fee: 500, max_players: 8, invitation_only: false, rules: 'Be nice', accepts_coins: true }
 
 describe('buildRegistrationState', () => {
   it('returns null when the tournament does not exist', async () => {
@@ -59,6 +59,12 @@ describe('buildRegistrationState', () => {
   it('is not coin-discount eligible under the 500-naira floor', async () => {
     const cheap = { ...openTournament, registration_fee: 300 }
     const result = await buildRegistrationState(fakeSupabase({ tournament: cheap }), fakeAdmin(), 't1', 'u1')
+    expect(result?.coinDiscountEligible).toBe(false)
+  })
+
+  it('is not coin-discount eligible when the tournament does not accept coins', async () => {
+    const noCoins = { ...openTournament, accepts_coins: false }
+    const result = await buildRegistrationState(fakeSupabase({ tournament: noCoins }), fakeAdmin(), 't1', 'u1')
     expect(result?.coinDiscountEligible).toBe(false)
   })
 

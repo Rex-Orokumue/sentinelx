@@ -3774,6 +3774,7 @@ export type Database = {
       }
       tournaments: {
         Row: {
+          accepts_coins: boolean
           banner_url: string | null
           card_image_url: string | null
           competition_format: string
@@ -3814,6 +3815,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          accepts_coins?: boolean
           banner_url?: string | null
           card_image_url?: string | null
           competition_format?: string
@@ -3854,6 +3856,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          accepts_coins?: boolean
           banner_url?: string | null
           card_image_url?: string | null
           competition_format?: string
