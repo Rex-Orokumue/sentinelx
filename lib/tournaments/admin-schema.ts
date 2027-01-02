@@ -75,6 +75,13 @@ export const tournamentSchema = z
       .default(true),
     prizeSecond: z.union([z.literal(''), money(1_000_000_000)]).default(''),
     prizeThird: z.union([z.literal(''), money(1_000_000_000)]).default(''),
+    // For the prize rule only; Spec 4 replaces these with a sponsors relation.
+    sponsorName: optionalText(120).default(''),
+    sponsorAmount: z.union([z.literal(''), money(1_000_000_000)]).default(''),
+  })
+  .refine((d) => !d.sponsorAmount || d.sponsorName !== '', {
+    message: 'Name the sponsor.',
+    path: ['sponsorName'],
   })
   .refine((d) => d.tournamentType === 'open' || d.seasonId !== '', {
     message: 'Choose a season for this tournament type.',

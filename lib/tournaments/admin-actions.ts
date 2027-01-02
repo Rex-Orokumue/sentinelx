@@ -9,6 +9,7 @@ import { slugify } from './slug'
 import { missingForPublish } from './readiness'
 import { manualCreditWallet } from '@/lib/admin/wallet-actions'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { fromDateTimeLocal } from '@/lib/format'
 import { recomputeGroupStats } from '@/lib/matches/verify-actions'
 import { broadcastInApp } from '@/lib/notifications/inbox'
 import { broadcastPush } from '@/lib/notifications/push'
@@ -29,10 +30,11 @@ function toRow(d: TournamentInput) {
     accepts_coins: d.acceptsCoins,
     prize_pool: d.prizePool,
     max_players: d.maxPlayers === '' ? null : d.maxPlayers,
-    registration_start: orNull(d.registrationStart),
-    registration_end: orNull(d.registrationEnd),
-    tournament_start: orNull(d.tournamentStart),
-    tournament_end: orNull(d.tournamentEnd),
+    // The inputs are WAT wall-clock times.
+    registration_start: fromDateTimeLocal(d.registrationStart),
+    registration_end: fromDateTimeLocal(d.registrationEnd),
+    tournament_start: fromDateTimeLocal(d.tournamentStart),
+    tournament_end: fromDateTimeLocal(d.tournamentEnd),
     rules: orNull(d.rules),
     data_support_text: orNull(d.dataSupportText),
     data_support_whatsapp: orNull(d.dataSupportWhatsapp),
@@ -51,6 +53,8 @@ function toRow(d: TournamentInput) {
     match_type_id: d.matchTypeId === '' ? null : d.matchTypeId,
     prize_second: d.prizeSecond === '' ? null : d.prizeSecond,
     prize_third: d.prizeThird === '' ? null : d.prizeThird,
+    sponsor_name: orNull(d.sponsorName),
+    sponsor_amount: d.sponsorAmount || 0,
   }
 }
 
