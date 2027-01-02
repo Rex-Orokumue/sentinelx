@@ -23,7 +23,7 @@ Then pick a free monitor. UptimeRobot is one option: at the time of writing its 
 
 ### Optional: watch the scheduled jobs
 
-`/api/health/cron` answers `503` when a job is overdue. It needs the header `Authorization: Bearer <CRON_SECRET>`, so the monitor must support custom headers (**to confirm**: often a paid feature).
+`/api/health/cron` answers `503` when a job is overdue or the events table is full; `warnings` in the body says which, so read it rather than the status code alone. It needs the header `Authorization: Bearer <CRON_SECRET>`, so the monitor must support custom headers (**to confirm**: often a paid feature).
 
 This hands your cron secret to a third party, and that secret can trigger every cron route. If you are not comfortable with that, check by hand once a week instead:
 

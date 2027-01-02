@@ -50,6 +50,16 @@ describe.each([['en', en], ['fr', fr], ['pcm', pcm]] as const)('privacy page (%s
     expect(s2TournamentList).not.toMatch(/not by us|pas par nous|no be us/i)
   })
 
+  it('is dated January 2027 and states one legal basis for the number throughout', () => {
+    const { metaUpdated, dataUses, s6List } = catalogue.privacy
+    expect(metaUpdated).toMatch(/2027/)
+    // Consent covers only the optional updates, in the table and in the rights list alike.
+    expect(dataUses.whatsapp.basis).toMatch(/contract|contrat/i)
+    expect(dataUses.whatsapp.basis).toMatch(/consent/i)
+    const withdraw = s6List.split('</li>').find((item) => /consent/i.test(item))!
+    expect(withdraw).not.toMatch(/remove your WhatsApp number|supprimer votre numéro/i)
+  })
+
   it('says a full event log stops recording instead of deleting early', () => {
     expect(catalogue.privacy.s2AutoList).not.toMatch(/oldest first|plus anciens|old ones first/i)
     expect(catalogue.privacy.s2AutoList).toMatch(/500,000|500 000/)

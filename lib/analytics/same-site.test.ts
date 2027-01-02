@@ -13,10 +13,17 @@ describe('isSameSite', () => {
     expect(check({ 'sec-fetch-site': 'same-origin' })).toBe(true)
   })
 
-  it('refuses other sites and callers that say nothing', () => {
+  // Some browsers and privacy tools strip or blank Origin; the rate limits still apply.
+  it('accepts a missing or "null" Origin', () => {
+    expect(check({})).toBe(true)
+    expect(check({ origin: 'null' })).toBe(true)
+    expect(check({ origin: 'null', 'sec-fetch-site': 'same-origin' })).toBe(true)
+  })
+
+  it('refuses a request that says it comes from another site', () => {
     expect(check({ origin: 'https://evil.example' })).toBe(false)
-    expect(check({ origin: 'null' })).toBe(false)
+    expect(check({ origin: 'not a url' })).toBe(false)
+    expect(check({ origin: 'null', 'sec-fetch-site': 'cross-site' })).toBe(false)
     expect(check({ origin: 'https://sentinelxesports.com.ng', 'sec-fetch-site': 'cross-site' })).toBe(false)
-    expect(check({})).toBe(false)
   })
 })

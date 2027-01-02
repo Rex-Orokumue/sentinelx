@@ -50,8 +50,22 @@ describe('GET /api/health/cron', () => {
     expect((await res.json()).warnings).toEqual(['analytics_events_full'])
   })
 
+  it('reports a full table and an overdue job together', async () => {
+    rows = 500_000
+    result = { data: fresh().slice(1), error: null }
+    const json = await (await get('Bearer sekret')).json()
+    expect(json.warnings).toEqual(['analytics_events_full', `cron_overdue:${fresh()[0].job}`])
+  })
+
+  it('still reports a full table when the heartbeats cannot be read', async () => {
+    rows = 500_000
+    result = { data: null, error: { message: 'boom' } }
+    const json = await (await get('Bearer sekret')).json()
+    expect(json).toEqual({ status: 'degraded', warnings: ['analytics_events_full', 'heartbeats_unreadable'] })
+  })
+
   it('is 503 when the heartbeats cannot be read', async () => {
     result = { data: null, error: { message: 'boom' } }
-    expect(await (await get('Bearer sekret')).json()).toEqual({ status: 'degraded' })
+    expect(await (await get('Bearer sekret')).json()).toEqual({ status: 'degraded', warnings: ['heartbeats_unreadable'] })
   })
 })

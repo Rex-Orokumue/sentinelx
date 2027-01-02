@@ -47,7 +47,7 @@ const DAY_MS = 86_400_000
 
 // A plain count per key per UTC day: keeping a timestamp for every hit of a day
 // would cost far more memory than this protects.
-export function createDailyCounter(limit: number) {
+export function createDailyCounter(limit: number, maxKeys = 50_000) {
   const counts = new Map<string, number>()
   let day = -1
   let timer: ReturnType<typeof setInterval> | null = null
@@ -70,6 +70,8 @@ export function createDailyCounter(limit: number) {
     },
     hit(key: string, now = Date.now()): void {
       roll(now)
+      // Bounds memory. Past this, a new address is left to the per-minute limits.
+      if (!counts.has(key) && counts.size >= maxKeys) return
       counts.set(key, (counts.get(key) ?? 0) + 1)
       // Yesterday's entries must go even if no further request ever arrives.
       if (!timer) {

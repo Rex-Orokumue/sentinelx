@@ -13,7 +13,8 @@ export function isSameSite(headers: Headers): boolean {
   const fetchSite = headers.get('sec-fetch-site')
   if (fetchSite === 'cross-site') return false
   const origin = headers.get('origin')
-  if (origin === null) return fetchSite === 'same-origin'
+  // Some browsers and privacy tools strip or blank Origin. The rate limits still apply.
+  if (origin === null || origin === 'null') return true
   const from = host(origin)
   // Behind Passenger the request URL names 0.0.0.0, so compare the Host header.
   const ours = [headers.get('host')?.replace(/^www\./, ''), host(process.env.NEXT_PUBLIC_SITE_URL)]

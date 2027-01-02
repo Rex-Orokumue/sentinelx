@@ -9,14 +9,19 @@ export async function GET(req: Request) {
   if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
     return new Response('Unauthorized', { status: 401 })
   }
+  const rows = await countEvents()
+  const warnings = rows !== null && rows >= MAX_EVENT_ROWS ? ['analytics_events_full'] : []
+
   const { data, error } = await createAdminClient()
     .from('cron_heartbeats')
     .select('job, last_ok_at, last_status, last_error, updated_at')
-  if (error || !data) return Response.json({ status: 'degraded' }, { status: 503 })
+  if (error || !data) {
+    return Response.json({ status: 'degraded', warnings: [...warnings, 'heartbeats_unreadable'] }, { status: 503 })
+  }
 
+  // Both kinds of trouble are listed, so a full table cannot hide a stopped job.
   const jobs = jobStatuses(data, new Date())
-  const rows = await countEvents()
-  const warnings = rows !== null && rows >= MAX_EVENT_ROWS ? ['analytics_events_full'] : []
-  const ok = warnings.length === 0 && jobs.every((job) => job.state !== 'overdue')
+  warnings.push(...jobs.filter((job) => job.state === 'overdue').map((job) => `cron_overdue:${job.job}`))
+  const ok = warnings.length === 0
   return Response.json({ status: ok ? 'ok' : 'degraded', warnings, jobs }, { status: ok ? 200 : 503 })
 }

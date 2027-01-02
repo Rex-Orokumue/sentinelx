@@ -37,6 +37,7 @@ Each sends an HTTP request with the `CRON_SECRET` bearer. If the app is down, th
 
 - `GET /api/health` is public and answers `{"status":"ok"}` (200) or `{"status":"degraded"}` (503). It only checks the database.
 - `GET /api/health/cron` needs `Authorization: Bearer <CRON_SECRET>`. It lists every job and answers 503 if a job with a route has had no successful run for more than two intervals. Database-only jobs show `not_monitored`; check those in `cron.job_run_details`.
-- The events table holds at most 500,000 rows. When it is full, `POST /api/events` records nothing new (existing rows are kept) and `/api/health/cron` answers 503 with `"warnings": ["analytics_events_full"]`.
+- The events table holds about 500,000 rows at most. When it is full, `POST /api/events` records nothing new (existing rows are kept) until the 13-month rule removes some.
+- `/api/health/cron` lists every problem in `warnings`, so one cannot hide another: `analytics_events_full`, `cron_overdue:<job>` and `heartbeats_unreadable`. Any warning makes it answer 503, so **read the body**, not only the status code.
 - A heartbeat says the route finished, not that every item inside it succeeded: a job that swallows an error still reports `ok`.
 - After deploying, apply `20261228120000_register_cron_heartbeats.sql` in production, or the jobs show `overdue` until they first run.

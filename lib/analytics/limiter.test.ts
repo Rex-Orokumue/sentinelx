@@ -55,6 +55,14 @@ describe('createDailyCounter', () => {
     expect(daily.size()).toBe(0)
   })
 
+  it('tracks no more than its maximum number of addresses', () => {
+    const daily = createDailyCounter(1, 2)
+    for (const key of ['a', 'b', 'c']) daily.hit(key, 0)
+    expect(daily.size()).toBe(2)
+    expect(daily.full('a', 1)).toBe(true) // tracked addresses stay limited
+    expect(daily.full('c', 1)).toBe(false) // untracked ones are left to the minute limits
+  })
+
   it('forgets yesterday with no further traffic', () => {
     vi.useFakeTimers({ now: 0 })
     const daily = createDailyCounter(2)
