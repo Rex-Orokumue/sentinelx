@@ -40,4 +40,4 @@ Each sends an HTTP request with the `CRON_SECRET` bearer. If the app is down, th
 - The events table holds about 500,000 rows at most. When it is full, `POST /api/events` records nothing new (existing rows are kept) until the 13-month rule removes some.
 - `/api/health/cron` lists every problem in `warnings`, so one cannot hide another: `analytics_events_full`, `cron_overdue:<job>` and `heartbeats_unreadable`. Any warning makes it answer 503, so **read the body**, not only the status code.
 - A heartbeat says the route finished, not that every item inside it succeeded: a job that swallows an error still reports `ok`.
-- After deploying, apply `20261228120000_register_cron_heartbeats.sql` in production, or the jobs show `overdue` until they first run.
+- Before deploying, apply `20261228120000_register_cron_heartbeats.sql` (see [production-handoff.md](production-handoff.md)) in production, or the jobs show `overdue` until they first run.
