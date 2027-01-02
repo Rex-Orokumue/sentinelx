@@ -33,6 +33,8 @@ curl -s -H "Authorization: Bearer $CRON_SECRET" https://sentinelxesports.com.ng/
 
 ## Backups
 
+The free automatic daily backup is set up in [database-backups.md](database-backups.md). The manual steps below remain as a fallback.
+
 Supabase's [backup guide](https://supabase.com/docs/guides/platform/backups) says Pro, Team and Enterprise projects are backed up daily (Pro keeps 7 days), recommends that free projects export their own, and states that **database backups do not include Storage files**. Check what **your** projects actually have.
 
 ### Check in the dashboard
