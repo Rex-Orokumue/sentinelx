@@ -1,9 +1,25 @@
 import { z } from 'zod'
 import type { Endpoint } from './define-endpoint'
 
+// zod 4.6 changed how it writes two things. The Flutter app generates code from this contract,
+// so they are still written as before: nullable as `anyOf`, and the same email pattern.
+const EMAIL_PATTERN = "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+
+function asBefore(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(asBefore)
+  if (!node || typeof node !== 'object') return node
+  const out = Object.fromEntries(Object.entries(node).map(([k, v]) => [k, asBefore(v)]))
+  if (out.format === 'email' && typeof out.pattern === 'string') out.pattern = EMAIL_PATTERN
+  if (Array.isArray(out.type) && out.type.length === 2 && out.type.includes('null')) {
+    const { type, ...rest } = out
+    return { anyOf: [{ type: (type as string[]).find((t) => t !== 'null'), ...rest }, { type: 'null' }] }
+  }
+  return out
+}
+
 function schemaOf(s: z.ZodTypeAny): Record<string, unknown> {
   const { $schema: _ignored, ...rest } = z.toJSONSchema(s) as Record<string, unknown>
-  return rest
+  return asBefore(rest) as Record<string, unknown>
 }
 
 const ERROR_RESPONSES = {
