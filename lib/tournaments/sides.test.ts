@@ -60,8 +60,8 @@ describe('sidesReadiness', () => {
 
   it('names the entrants without a side', () => {
     const r = sidesReadiness([e('a1', 'a'), e('b1', 'b'), e('zed', null), e('yam', null)])
-    expect(r.unassigned).toEqual(['zed', 'yam'])
-    expect(r.problem).toBe('Assign a side to: zed, yam.')
+    expect(r.unassigned).toEqual(['yam', 'zed'])
+    expect(r.problem).toBe('Assign a side to: yam, zed.')
   })
 
   it('refuses a side with nobody on it', () => {

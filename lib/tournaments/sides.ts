@@ -58,7 +58,8 @@ export function sidesReadiness(entrants: { username: string; side: string | null
 } {
   const a = entrants.filter((e) => e.side === 'a').length
   const b = entrants.filter((e) => e.side === 'b').length
-  const unassigned = entrants.filter((e) => !isSide(e.side)).map((e) => e.username)
+  // Sorted so the message reads the same on every attempt.
+  const unassigned = entrants.filter((e) => !isSide(e.side)).map((e) => e.username).sort()
   const problem =
     unassigned.length > 0
       ? `Assign a side to: ${unassigned.join(', ')}.`

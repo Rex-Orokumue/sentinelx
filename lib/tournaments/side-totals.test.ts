@@ -10,20 +10,34 @@ const sides = new Map([
   ['ben', 'a'],
   ['cy', 'b'],
 ] as const)
-const row = (username: string | undefined, points: number, played = 1) => ({ username, points, played })
+const match = (a: string | undefined, b: string | undefined, scoreA: number, scoreB: number) => ({
+  score_a: scoreA,
+  score_b: scoreB,
+  playerA: { username: a },
+  playerB: { username: b },
+})
 
 describe('computeSideTotals', () => {
-  it('adds up each side, whatever the side sizes', () => {
-    expect(computeSideTotals([row('ada', 3), row('ben', 1), row('cy', 4)], sides)).toEqual({ a: 4, b: 4 })
+  it('gives 3 for a win and 1 each for a draw', () => {
+    expect(computeSideTotals([match('ada', 'cy', 2, 0), match('ben', 'cy', 1, 1), match('ada', 'cy', 0, 4)], sides)).toEqual({
+      a: 4,
+      b: 4,
+    })
   })
 
-  it('ignores a row with no side or no username', () => {
-    expect(computeSideTotals([row('ada', 3), row('stranger', 9), row(undefined, 9)], sides)).toEqual({ a: 3, b: 0 })
+  it('keeps the points of a player who has since been substituted', () => {
+    // ben won before leaving; his replacement dee has played once. ben no
+    // longer has a table row, but the side still owns the result.
+    const withSub = new Map<string, 'a' | 'b'>([...Array.from(sides), ['dee', 'a']])
+    expect(computeSideTotals([match('ben', 'cy', 1, 0), match('dee', 'cy', 2, 1)], withSub)).toEqual({ a: 6, b: 0 })
+  })
+
+  it('ignores a player with no side or no username', () => {
+    expect(computeSideTotals([match('ada', 'stranger', 0, 3), match('ada', undefined, 1, 0)], sides)).toEqual({ a: 3, b: 0 })
   })
 
   it('is hidden until at least one match is confirmed', () => {
     expect(computeSideTotals([], sides)).toBeNull()
-    expect(computeSideTotals([row('ada', 0, 0), row('cy', 0, 0)], sides)).toBeNull()
   })
 })
 

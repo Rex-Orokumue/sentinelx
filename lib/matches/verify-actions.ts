@@ -733,10 +733,13 @@ export async function creditThirdPlace(
   const admin = createAdminClient()
   const { data: t } = await admin
     .from('tournaments')
-    .select('slug')
+    .select('slug, format')
     .eq('id', tournamentId)
     .maybeSingle()
   if (!t) return { error: 'Tournament not found.' }
+  if (isLeagueTableFormat(t.format)) {
+    return { error: 'A league cup has no third place match. Pay third place from the wallet.' }
+  }
 
   const { count: existing } = await admin
     .from('matches')

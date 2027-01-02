@@ -14,17 +14,28 @@ export interface SideTotals {
   b: number
 }
 
-// Points per side from the general table's rows. Null until a match has been
-// confirmed, so the banner never opens on 0 : 0.
+// Points per side (3 win, 1 draw) from the confirmed matches, not the table
+// rows: a substituted player loses their row, but their side keeps what they
+// won. Null until a match has been confirmed, so the banner never opens on 0 : 0.
 export function computeSideTotals(
-  rows: { username?: string | null; points: number; played: number }[],
+  completed: {
+    score_a: number | null
+    score_b: number | null
+    playerA: { username?: string | null }
+    playerB: { username?: string | null }
+  }[],
   sideByUsername: ReadonlyMap<string, Side>,
 ): SideTotals | null {
-  if (!rows.some((r) => r.played > 0)) return null
+  if (completed.length === 0) return null
   const totals = { a: 0, b: 0 }
-  for (const r of rows) {
-    const side = sideByUsername.get(r.username ?? '')
-    if (side) totals[side] += r.points
+  const add = (username: string | null | undefined, points: number) => {
+    const side = sideByUsername.get(username ?? '')
+    if (side) totals[side] += points
+  }
+  for (const m of completed) {
+    if (m.score_a == null || m.score_b == null) continue
+    add(m.playerA.username, m.score_a > m.score_b ? 3 : m.score_a === m.score_b ? 1 : 0)
+    add(m.playerB.username, m.score_b > m.score_a ? 3 : m.score_a === m.score_b ? 1 : 0)
   }
   return totals
 }

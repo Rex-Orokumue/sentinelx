@@ -110,7 +110,7 @@ export default async function BracketPage({ params }: { params: { slug: string }
   }
   const totals = sides
     ? computeSideTotals(
-        view.standings.flatMap((g) => g.rows),
+        view.fixtures.completed,
         new Map(Object.values(sides.badges).map((b) => [b.username, b.side])),
       )
     : null

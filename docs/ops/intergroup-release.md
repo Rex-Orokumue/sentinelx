@@ -8,6 +8,10 @@ league table. Design: `docs/superpowers/specs/2026-12-30-intergroup-league-desig
 Do these in this order. The new code reads the new columns, so the migration
 goes first; the old code ignores them.
 
+Before step 2, check that `20270101120000_tournament_accepts_coins.sql` (already
+on `main`, the SX Coins toggle) is applied to production. Registration and the
+tournament page read `accepts_coins`, so deploying without it breaks both.
+
 1. **Apply the migration to production by hand** (Supabase SQL editor, project
    `itxubrkbropttfdackmi`): `supabase/migrations/20261229060241_intergroup_league.sql`.
    It is already applied to staging. Do **not** run `supabase/tests/intergroup.sql`
@@ -48,11 +52,26 @@ it discards side assignments and side names.
 - The banner shows both sides' points, and every row and fixture has its A/B badge.
 - Unplayed matches are flagged after midnight; resolve them that day.
 
+## If a player drops out
+
+The cup completes only when **every** match is confirmed.
+
+- **Replace them:** disqualify the player first (this costs them 50 SX Score),
+  then add the substitute, who takes the same side. The side keeps the points
+  already won.
+- **No replacement:** decide each of their remaining matches as a no-show, one by
+  one. A walkover counts as 1-0.
+
 ## Finishing and paying prizes
 
 - The cup completes when the last match is confirmed. All players get placement
   coins then (500 for first down to 10); the top eight also get XP.
-- **Admin → Wallet:** credit each winner by hand.
+- **Admin → Wallet:** credit each winner by hand, third place included. The
+  matches page has no "credit third place" form for a league cup.
+- The table ranks by **points per game**, so a substitute who wins their only
+  match ranks first. Before the cup starts, tell players the minimum number of
+  matches needed for a prize, and apply it when you pay. The app does not, and
+  placement coins follow the table.
 - Players level on points per game, goal difference and goals scored have no real
   order. Settle any prize place with a decider match you organise. It is outside
   the cup, so it changes neither the table nor the placement coins.
