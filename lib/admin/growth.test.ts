@@ -51,6 +51,14 @@ const seeded = () => ({
     { id: 'm2', disputed_at: '2026-12-29T10:00:00Z', tournaments: { is_test: true } },
     { id: 'm3', disputed_at: '2026-12-20T10:00:00Z', tournaments: { is_test: false } },
   ],
+  v_fixture_agreement_weekly: [
+    { week_start: '2026-12-21', fixtures: 16, agreed: 12, agreed_pct: 75, median_hours_to_agree: 5.5, checkin_in_window_pct: 66.7, noshow_agreed_pct: 8, noshow_unagreed_pct: 25, suggestion_sets: 20, accepted_sets: 12 },
+    { week_start: '2027-01-04', fixtures: 4, agreed: 0, agreed_pct: 0, median_hours_to_agree: null, checkin_in_window_pct: null, noshow_agreed_pct: null, noshow_unagreed_pct: null, suggestion_sets: 0, accepted_sets: 0 },
+  ],
+  v_cup_running: [
+    { tournament_id: 't3', title: 'Cup 3', tournament_start: '2026-12-03T10:00:00Z', overrun_days: 2, fixtures: 10, played_in_time_pct: 80, noshow_pct: 20, proposals_confirmed: 3, proposals_overridden: 1, hours_to_resolve: 6, asked: 12, confirmed_pct: 75, released: 3, refilled: 2, offers: 3 },
+    { tournament_id: 't20', title: 'Cup 20', tournament_start: '2026-12-20T10:00:00Z', overrun_days: null, fixtures: 0, played_in_time_pct: null, noshow_pct: null, proposals_confirmed: 0, proposals_overridden: 0, hours_to_resolve: null, asked: 0, confirmed_pct: null, released: 0, refilled: 0, offers: 0 },
+  ],
   v_cup_cadence: [
     { tournament_id: 't3', title: 'Cup 3', tournament_start: '2026-12-03T10:00:00Z', days_since_previous: null, days_since_start: 27 },
     { tournament_id: 't20', title: 'Cup 20', tournament_start: '2026-12-20T10:00:00Z', days_since_previous: 10, days_since_start: 10 },
@@ -119,6 +127,60 @@ describe('loadGrowth', () => {
     expect(s.disputesThisWeek).toBe(1)
   })
 
+  it('reports agreement for the latest week up to this one that has fixtures', async () => {
+    expect((await load()).agreement).toEqual({
+      weekStart: '2026-12-21', fixtures: 16, agreed: 12, agreedPct: 75, medianHoursToAgree: 5.5,
+      checkinInWindowPct: 66.7, noShowAgreedPct: 8, noShowUnagreedPct: 25, suggestionSets: 20, acceptedSets: 12,
+    })
+    expect((await load({})).agreement).toBeNull()
+  })
+
+  it('reports how each cup ran, newest first', async () => {
+    const running = (await load()).running
+    expect(running.map((r) => r.id)).toEqual(['t20', 't3'])
+    expect(running[1]).toEqual({
+      id: 't3', title: 'Cup 3', overrunDays: 2, fixtures: 10, playedInTimePct: 80, noShowPct: 20,
+      proposalsConfirmed: 3, proposalsOverridden: 1, hoursToResolve: 6, asked: 12, confirmedPct: 75,
+      released: 3, refilled: 2, offers: 3,
+    })
+    expect((await load({})).running).toEqual([])
+  })
+
+  const step = (due_at: string, done_at: string | null, tournament_id = 't20') => ({ tournament_id, due_at, done_at })
+
+  it('measures the promo habit: steps done on their day, and early sign-ups', async () => {
+    const s = await load({
+      ...seeded(),
+      tournaments: [
+        { id: 't20', is_test: false, status: 'completed', created_at: '2026-12-01T00:00:00Z', registration_start: '2026-12-14T08:00:00Z' },
+        { id: 'test', is_test: true, status: 'completed', created_at: '2026-12-01T00:00:00Z', registration_start: '2026-12-14T08:00:00Z' },
+      ],
+      tournament_promo_steps: [
+        step('2026-12-14T08:00:00Z', '2026-12-14T20:00:00Z'), // same day: on time
+        step('2026-12-15T08:00:00Z', '2026-12-16T08:00:00Z'), // a day late
+        step('2026-12-16T08:00:00Z', null), // never done
+        step('2026-12-30T08:00:00Z', null), // due today: not judged yet
+        step('2026-12-14T08:00:00Z', null, 'test'),
+      ],
+      tournament_registrations: [
+        { tournament_id: 't20', payment_status: 'paid', registered_at: '2026-12-15T10:00:00Z' },
+        { tournament_id: 't20', payment_status: 'paid', registered_at: '2026-12-17T10:00:00Z' },
+        { tournament_id: 't20', payment_status: 'pending', registered_at: '2026-12-14T10:00:00Z' },
+      ],
+      sx_coin_transactions: [{ id: 'a', source: 'payout_make_good' }, { id: 'b', source: 'purchase' }],
+    })
+    expect(s.promo).toEqual({ dueSteps: 3, onTimePct: 33.3 })
+    expect(s.cups.find((c) => c.id === 't20')!.first48h).toBe(1)
+    expect(s.cups.find((c) => c.id === 't10')!.first48h).toBeNull()
+    expect(s.makeGoods).toBe(1)
+  })
+
+  it('counts the last 8 finished weeks with no cup announced', async () => {
+    const announced = (registration_start: string) => ({ id: registration_start, is_test: false, status: 'completed', created_at: registration_start, registration_start })
+    const s = await load({ tournaments: [announced('2026-12-22T08:00:00Z'), announced('2026-12-08T08:00:00Z')] })
+    expect(s.weeksWithoutCup).toBe(6)
+  })
+
   it('warns when no cup has started in more than 7 days', async () => {
     expect((await load()).cadence).toEqual({ daysSinceLastCup: 10, overdue: true })
     const onDaySeven = { ...seeded(), v_cup_cadence: [{ tournament_id: 't', title: 'x', tournament_start: '2026-12-23T10:00:00Z', days_since_start: 7 }] }
@@ -134,13 +196,15 @@ describe('loadGrowth', () => {
     expect(s.payout).toBeNull()
     expect(s.cadence).toEqual({ daysSinceLastCup: null, overdue: false })
     expect(s.eventsSince).toBeNull()
+    expect(s.promo).toEqual({ dueSteps: 0, onTimePct: null })
+    expect(s.makeGoods).toBe(0)
   })
 
   it('fails loudly when a view cannot be read, rather than showing zeros', async () => {
     const chain: Record<string, unknown> = {
       then: (resolve: (v: unknown) => unknown) => resolve({ data: null, count: null, error: { message: 'permission denied' } }),
     }
-    for (const m of ['select', 'eq', 'gte', 'order', 'limit']) chain[m] = () => chain
+    for (const m of ['select', 'eq', 'gte', 'lte', 'in', 'order', 'limit']) chain[m] = () => chain
     await expect(loadGrowth({ from: () => chain } as never, NOW)).rejects.toThrow('permission denied')
   })
 })

@@ -129,3 +129,23 @@ Cup duration vs planned; fixtures played before `play_by`; walkover proposals co
 3. **Knockout double no-show:** keep `forfeited` as today, or add a "decider" (e.g. the higher-ranked/higher group finisher advances)?
 4. **Round length:** is 3 days the right default league round for DLS/FC Mobile, with a 7-day group stage as two rounds?
 5. Should a player be allowed to dispute a confirmed walkover (appeal within 24 h), or is the admin's call final?
+
+### Assumptions taken at build time (2027-01-02, stated defaults; not yet confirmed by the owner)
+
+1. Unconfirmed paid entries are refunded to the wallet in naira; coins used for a discount are returned.
+2. Confirm timing: T−72 h ask, T−36 h remind, T−24 h release.
+3. Knockout double no-show keeps `forfeited`.
+4. League round length default stays as the admin sets it (`round_gap_days`); 3 days is the suggested value for the weekly cups.
+5. No appeal flow in v1: the admin's confirmation is final.
+
+**What "T" is:** `tournaments.tournament_start`. It is set when the cup is created, so it exists before the draw; `round_start_date` is only chosen when the bracket is generated, which is after confirmation has to run. A cup with no `tournament_start` is never asked to confirm, and nothing is released once fixtures exist.
+
+**Release details found while building:**
+- A release also sets `payment_status = 'refunded'`, because capacity counts rows marked `paid`.
+- The ledger line uses the registration id as `reference_id` (the column is a uuid) and `confirm_release:{id}` as its note.
+- A paid-cup entry with no record of money received (for example an admin-added substitute) is not released automatically; it is left for an admin.
+- A released or removed player cannot re-register by themselves.
+
+**Not built — needs the owner's yes:** paid-cup waitlist offers. A Paystack success only moves a registration from `pending` to `paid`; it does not move `waitlisted` to `active`, so it would need a change to the payment confirmation path. The waitlist while registration is open, and automatic offers, are on free cups only.
+
+**Added after review:** confirm-to-play does not run on invitation-only cups (Masters, Champions Cup), because their payment flow does not know about a release and would take a second payment. This replaces the default of having it on for them, until that flow is changed.

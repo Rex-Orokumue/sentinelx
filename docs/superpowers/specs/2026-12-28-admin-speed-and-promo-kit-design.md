@@ -129,3 +129,14 @@ Admin minutes to create a cup (informal, first three cups); share of promo steps
 3. **Who is the backup payer** (Samuel, or another admin)?
 4. **Seed templates:** confirm fee/size/round-length for the four seeds (esp. the weekly DLS cup and the FC Mobile league).
 5. **Pidgin copy:** who reviews the Nigerian Pidgin announcement text?
+
+### Assumptions the build used (2027-01-02)
+
+The questions above were not answered before the build, so these defaults apply. Each can be changed later.
+
+1. **Promise wording:** "Your prize is credited to your wallet when the final is confirmed. Bank withdrawals are paid within 24 hours of your request." Used on the withdraw page. Other older wording elsewhere was left alone.
+2. **Make-good:** 200 SX Coins per late paid withdrawal. Rejected withdrawals get none.
+3. **Backup payer:** nobody is set. An admin chooses one at `/admin/settings`.
+4. **Seed templates:** Weekly DLS Community Cup (free, 24 players, 3-day rounds), FC Mobile League (₦500), Masters Cup (₦500, invitation), Free Fire Clash Squad. Created by hand after release: `docs/ops/seed-templates.md`.
+5. **Pidgin copy:** drafted during the build; the owner reviews it before release.
+6. **Not built because Specs 1a and 1b are not built:** Today items for walkovers and player reports, and confirm-to-play items on the calendar and finance pages.

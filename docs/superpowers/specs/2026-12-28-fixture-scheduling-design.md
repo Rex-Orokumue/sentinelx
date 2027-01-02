@@ -152,3 +152,10 @@ Share of fixtures with an agreed time; median hours from fixture creation to agr
 2. Feature flag: should the windowed check-in rule be switchable per cup (a `tournaments.use_agreed_time` boolean) so it can wait for the mobile app update?
 3. Window numbers: check-in opens 15 minutes before and closes 30 minutes after the agreed time — right?
 4. Report reasons: is the four-reason list enough for your admins?
+
+### Assumptions taken at build time (2027-01-02, stated defaults; not yet confirmed by the owner)
+
+1. Slot suggestions: 18:00, 20:00 and 21:30 WAT on the days of the match window that are still open.
+2. Per-cup flag: added, `tournaments.use_agreed_time boolean NOT NULL DEFAULT false`. It gates only the windowed check-in rule; proposals and reminders work for every cup.
+3. Window numbers: check-in opens 15 minutes before and closes 30 minutes after the agreed time.
+4. Report reasons: `harassment`, `spam`, `inappropriate`, `other`.

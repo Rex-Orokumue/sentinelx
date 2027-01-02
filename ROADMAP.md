@@ -207,6 +207,41 @@ Follow-ups:
 
 ---
 
+## Rebuild Phase 1a — Fixture scheduling (built, not yet in production)
+
+- ✅ The two sides agree a kick-off time in the Match Room (up to three suggestions a set, three sets a side).
+- ✅ Reminders around the agreed time and one nudge for an unanswered suggestion.
+- ✅ Per-cup switch for check-in from 15 minutes before to 30 minutes after the agreed time (off by default).
+- ✅ Consent line for the shared WhatsApp number; report and block from the fixture; staff queue and time override.
+- ✅ Agreement measures on `/admin/growth`.
+- ⬜ Apply the migrations to production and deploy (`docs/ops/release-2027-01-specs-1abc.md`).
+- ⬜ Mobile app support for agreed times; keep the per-cup switch off until it ships.
+
+## Rebuild Phase 1b — Deadlines, walkovers and confirm-to-play (built, not yet in production)
+
+- ✅ A play-by deadline on new fixtures of cups with round dates, with 24h and 6h warnings.
+- ✅ Players report a no-show; the sweep proposes walkovers with evidence and staff confirm them. It never writes a result.
+- ✅ Optional "confirm you're playing" per cup, with release and wallet refund (off for existing cups).
+- ✅ Timed waitlist offers for free solo cups.
+- ✅ "How cups ran" on `/admin/growth`.
+- ⬜ Apply the migrations, deploy and schedule the `confirm-to-play` cron (`docs/ops/release-2027-01-specs-1abc.md`).
+- ⬜ Waitlist while registration is open for paid cups (needs a money-handling decision).
+- ⬜ Mobile app screens for no-show reports, confirmation and offers.
+
+---
+
+## Rebuild Spec 1c — Admin speed and promo kit
+
+| # | Task | Status |
+|---|------|--------|
+| 1c.1 | Today queue, cup templates, duplicate and prize-rule check | ✅ built |
+| 1c.2 | Promo checklist and announcement kit | ✅ built |
+| 1c.3 | 24-hour payout timer, alerts and make-good | ✅ built |
+| 1c.4 | Cup finance, calendar and growth measures | ✅ built |
+| 1c.5 | Production release (`docs/ops/release-2027-01-specs-1abc.md`) | ⬜ |
+
+---
+
 ## Follow-ups / tech debt
 
 - ✅ **Middleware 25s timeout fix (production incident):** Vercel's runtime error data showed `/middleware`

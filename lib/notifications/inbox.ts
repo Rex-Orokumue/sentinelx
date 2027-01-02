@@ -46,6 +46,13 @@ export type NotificationType =
   | 'status_from_friend'
   | 'status_viewed'
   | 'status_removed'
+  | 'match_time_proposed'
+  | 'match_time_agreed'
+  | 'match_deadline'
+  | 'noshow_reported'
+  | 'confirm_to_play'
+  | 'spot_offered'
+  | 'spot_released'
 
 // Best-effort — NEVER throws into the caller's primary action, mirroring
 // lib/notifications/notify.ts's WhatsApp helper. A failed in-app notification

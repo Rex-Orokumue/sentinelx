@@ -11,7 +11,7 @@ export type JoinWaitlistState = { error?: string; success?: boolean; needsUserna
 const ERROR_MESSAGES: Record<WaitlistErrorCode, string> = {
   needs_username: 'Claim a username before joining the waitlist.',
   tournament_not_found: 'Tournament not found.',
-  waitlist_not_open: 'The waitlist is only open once registration has closed.',
+  waitlist_not_open: 'The waitlist is not open for this tournament.',
   rules_agreement_required: 'Please confirm you have read and agree to the rules.',
   already_on_waitlist: "You're already on the waitlist.",
   already_registered: "You're already registered for this tournament.",

@@ -22,6 +22,18 @@ const SERVER_ONLY_WRITE_TABLES = [
   // supabase/migrations/20261228090000_measure_and_tidy.sql
   'analytics_events',
   'cron_heartbeats',
+  // supabase/migrations/20270102200000_lock_check_ins_and_admin_flags.sql
+  'match_check_ins',
+  // supabase/migrations/20270102190000_fixture_scheduling.sql
+  'match_time_proposals',
+  'match_agreed_time_log',
+  'match_reports',
+  // supabase/migrations/20270102190200_deadlines_confirm_to_play.sql
+  'match_noshow_reports',
+  // supabase/migrations/20270102190400_admin_speed_and_promo_kit.sql
+  'tournament_templates',
+  'tournament_promo_steps',
+  'platform_settings',
 ]
 // Hidden from anon/authenticated by the same migration.
 const PRIVATE_PROFILE_COLUMNS = ['phone', 'whatsapp_number', 'notification_prefs', 'referred_by', 'deletion_requested_at', 'consent_whatsapp_updates']

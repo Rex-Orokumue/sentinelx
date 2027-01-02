@@ -11,3 +11,13 @@ export const noshowKey = (matchId: string, staffId: string) => `noshow:${matchId
 export const mastersReinviteKey = (tournamentId: string, playerId: string, deadline: string) =>
   `season_reinvite:${tournamentId}:${playerId}:${deadline}`
 export const mastersInviteKey = (tournamentId: string, playerId: string) => `season_invite:${tournamentId}:${playerId}`
+// Fixture scheduling: one notice per proposal set / accepted slot / player.
+export const proposalKey = (setId: string, playerId: string) => `match_proposal:${setId}:${playerId}`
+export const agreedKey = (proposalId: string, playerId: string) => `match_agreed:${proposalId}:${playerId}`
+export const reminder60Key = (matchId: string, playerId: string, agreedAt: string) => `reminder60:${matchId}:${playerId}:${agreedAt}`
+export const reminder15Key = (matchId: string, playerId: string, agreedAt: string) => `reminder15:${matchId}:${playerId}:${agreedAt}`
+export const proposalNudgeKey = (setId: string, playerId: string) => `match_proposal_nudge:${setId}:${playerId}`
+
+// Deadlines: keyed by the deadline so a moved one warns again.
+export const deadlineKey = (hours: 24 | 6, matchId: string, playerId: string, playBy: string) =>
+  `match_deadline${hours}:${matchId}:${playerId}:${playBy}`

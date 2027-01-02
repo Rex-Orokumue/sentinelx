@@ -24,6 +24,8 @@ export function resolveRegistrationView(args: {
   invitationOnly?: boolean
 }): RegView {
   if (args.existingStatus === 'paid') return 'registered'
+  // Released or removed with a refund: they cannot enter this cup again.
+  if (args.registrationStatus === 'removed' && args.existingStatus === 'refunded') return 'closed'
   if (args.registrationStatus === 'waitlisted') return 'waitlisted'
   if (args.status === 'completed') return 'ended'
   if (args.status === 'registration_closed' || args.status === 'active') return 'closed'

@@ -44,8 +44,11 @@ export function parseForm(formData: FormData) {
     matchTypeId: formData.get('matchTypeId') ?? '',
     isTest: formData.get('isTest') ?? 'false',
     acceptsCoins: formData.get('acceptsCoins') ?? 'false',
+    useAgreedTime: formData.get('useAgreedTime') ?? 'false',
     prizeSecond: formData.get('prizeSecond') ?? '',
     prizeThird: formData.get('prizeThird') ?? '',
+    sponsorName: formData.get('sponsorName') ?? '',
+    sponsorAmount: formData.get('sponsorAmount') ?? '',
   })
 }
 

@@ -216,3 +216,14 @@ describe('buildOpponentWhatsAppUrl', () => {
     ).toBeNull()
   })
 })
+
+describe('buildOpponentWhatsAppUrl with an agreed time', () => {
+  it('names the agreed kick-off instead of asking to coordinate', () => {
+    const url = buildOpponentWhatsAppUrl({
+      opponentWhatsapp: '08012345678', opponentName: 'Bo', tournamentTitle: 'Cup', agreedAt: '2027-03-05T19:00:00.000Z',
+    })
+    const text = decodeURIComponent(url!.split('text=')[1])
+    expect(text).toContain('Fri 20:00 WAT')
+    expect(text).not.toContain('coordinate on timing')
+  })
+})

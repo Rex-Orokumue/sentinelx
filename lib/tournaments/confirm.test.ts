@@ -77,3 +77,11 @@ describe('decideConfirmation', () => {
     expect(result).toBe('confirmed')
   })
 })
+
+describe('a released entry', () => {
+  it('is not payable again', () => {
+    expect(
+      decideConfirmation({ existing: { payment_status: 'refunded' }, verify: { status: 'success', amountKobo: 50000 }, expectedKobo: 50000 }),
+    ).toBe('already_paid')
+  })
+})

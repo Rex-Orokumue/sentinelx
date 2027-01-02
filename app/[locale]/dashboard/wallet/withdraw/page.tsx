@@ -58,7 +58,7 @@ export default async function WalletWithdrawPage() {
       </div>
       <WithdrawForm balance={balance} hasActive={!!activeRes.data} />
       <p className="mt-4 text-xs text-sx-gray">
-        🔒 Withdrawals are reviewed and processed within 24 hours. Funds go to your linked account above.
+        🔒 Your prize is credited to your wallet when the final is confirmed. Bank withdrawals are paid within 24 hours of your request, to your linked account above.
       </p>
     </section>
   )

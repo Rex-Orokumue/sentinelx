@@ -13,6 +13,12 @@ import { canMarkBothNoShow, mutualNoShowNotice } from '@/lib/matches/noshow-elig
 import { resolveBackLink } from '@/lib/nav/back-link'
 import { checkInSummary, checkInVerdict, soleAttendee } from '@/lib/matches/check-in'
 import { RosterAttendanceGrid, type SideInfo } from '@/components/admin/RosterAttendanceGrid'
+import { MatchReportsPanel } from '@/components/admin/MatchReportsPanel'
+import { StaffAgreedTimeForm } from '@/components/admin/StaffAgreedTimeForm'
+import { StaffDeadlineForm } from '@/components/admin/StaffDeadlineForm'
+import { ConfirmWalkoverButton } from '@/components/admin/ConfirmWalkoverButton'
+import { formatDateTime } from '@/lib/format'
+import type { ProposalReason } from '@/lib/matches/walkover-proposal'
 
 export const metadata: Metadata = { title: 'Review · Admin · SentinelX' }
 
@@ -40,7 +46,7 @@ export default async function ReviewMatchPage({
   const { data: mRaw } = await supabase
     .from('matches')
     .select(
-      'id, status, resolution, admin_note, noshow_flagged_at, tournament_id, team_a_id, team_b_id, ' +
+      'id, status, agreed_at, play_by, resolution, admin_note, noshow_flagged_at, walkover_proposed_side, walkover_proposed_reason, tournament_id, team_a_id, team_b_id, ' +
         'player_a:profiles!matches_player_a_id_fkey(id, username, display_name), ' +
         'player_b:profiles!matches_player_b_id_fkey(id, username, display_name)',
     )
@@ -50,9 +56,13 @@ export default async function ReviewMatchPage({
   const m = mRaw as unknown as {
     id: string
     status: string
+    agreed_at: string | null
+    play_by: string | null
     resolution: string | null
     admin_note: string | null
     noshow_flagged_at: string | null
+    walkover_proposed_side: 'a' | 'b' | 'none' | null
+    walkover_proposed_reason: ProposalReason | null
     tournament_id: string
     team_a_id: string | null
     team_b_id: string | null
@@ -120,6 +130,36 @@ export default async function ReviewMatchPage({
   const checkIns = (checkInRows ?? []) as { player_id: string; checked_in_at: string }[]
   const checkedInIds = new Set(checkIns.map((c) => c.player_id))
 
+  type Name = { username: string | null } | { username: string | null }[] | null
+  const usernameOf = (n: Name) => (Array.isArray(n) ? n[0] : n)?.username ?? 'Player'
+  const { data: reportRows } = await supabase
+    .from('match_reports')
+    .select(
+      'id, reason_code, note, resolved_at, resolution_note, ' +
+        'reporter:profiles!match_reports_reporter_id_fkey(username), reported:profiles!match_reports_reported_id_fkey(username)',
+    )
+    .eq('match_id', params.id)
+    .order('created_at')
+  const reports = (
+    (reportRows ?? []) as unknown as {
+      id: string
+      reason_code: string
+      note: string | null
+      resolved_at: string | null
+      resolution_note: string | null
+      reporter: Name
+      reported: Name
+    }[]
+  ).map((r) => ({
+    id: r.id,
+    reporter: usernameOf(r.reporter),
+    reported: usernameOf(r.reported),
+    reason: r.reason_code,
+    note: r.note,
+    resolvedAt: r.resolved_at,
+    resolutionNote: r.resolution_note,
+  }))
+
   const isTeamMatch = !!(m.team_a_id || m.team_b_id)
   let playerA = nameOf(m.player_a)
   let playerB = nameOf(m.player_b)
@@ -162,6 +202,11 @@ export default async function ReviewMatchPage({
   const verdict = checkInVerdict(checkInState)
   const sideAId = isTeamMatch ? m.team_a_id : (m.player_a?.id ?? null)
   const sideBId = isTeamMatch ? m.team_b_id : (m.player_b?.id ?? null)
+  const { data: noShowReports } = await admin
+    .from('match_noshow_reports')
+    .select('id, reported_side, response_note, created_at')
+    .eq('match_id', m.id)
+    .order('created_at')
   const attendee = soleAttendee(checkInState, sideAId, sideBId)
   const attendeeName = attendee === sideAId ? playerA : attendee === sideBId ? playerB : null
   const mutualNoShow = mutualNoShowNotice({ status: m.status, resolution: m.resolution, adminNote: m.admin_note })
@@ -180,6 +225,8 @@ export default async function ReviewMatchPage({
         <PlayerName name={playerA} username={m.player_a?.username} /> vs <PlayerName name={playerB} username={m.player_b?.username} />
       </h2>
       <p className="mb-4 text-xs text-slate-500">Status: {m.status}</p>
+
+      <MatchReportsPanel reports={reports} />
 
       {mutualNoShow && (
         <p className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm font-semibold text-red-300">
@@ -252,6 +299,35 @@ export default async function ReviewMatchPage({
       </div>
 
       <ResultReviewForms matchId={m.id} playerAName={playerA} playerBName={playerB} prefill={prefill} />
+
+      {(m.status === 'scheduled' || m.status === 'live') && <StaffAgreedTimeForm matchId={m.id} agreedAt={m.agreed_at} />}
+      {(m.status === 'scheduled' || m.status === 'live') && <StaffDeadlineForm matchId={m.id} playBy={m.play_by} />}
+
+      {(noShowReports ?? []).length > 0 && (
+        <div className="mb-4 space-y-2 rounded-2xl border border-slate-800 bg-slate-900 p-4">
+          <h3 className="text-[11px] font-bold uppercase tracking-widest text-slate-500">No-show reports</h3>
+          {(noShowReports ?? []).map((r) => (
+            <div key={r.id} className="text-sm text-slate-300">
+              <p>
+                {r.reported_side === 'a' ? playerB : playerA} says {r.reported_side === 'a' ? playerA : playerB} did not show
+                <span className="text-slate-500"> · {formatDateTime(r.created_at)} WAT</span>
+              </p>
+              <p className="text-xs text-slate-400">{r.response_note ? `Reply: ${r.response_note}` : 'No reply yet.'}</p>
+            </div>
+          ))}
+        </div>
+      )}
+      {m.walkover_proposed_side && m.walkover_proposed_reason && (
+        <div className="mb-4">
+          <ConfirmWalkoverButton
+            matchId={m.id}
+            side={m.walkover_proposed_side}
+            reason={m.walkover_proposed_reason}
+            nameA={playerA}
+            nameB={playerB}
+          />
+        </div>
+      )}
 
       <RosterAttendanceGrid sideA={sideA} sideB={sideB} />
 

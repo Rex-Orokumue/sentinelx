@@ -5,6 +5,8 @@ import {
   exchangeListingNotification,
   resultNotification,
   withdrawalNotification,
+  matchReportNotification,
+  noShowReportNotification,
   noSubmissionNotification,
   sortByCreatedAtDesc,
   type AdminNotificationItem,
@@ -21,13 +23,19 @@ function nameOf(p: ProfileRef): string {
   return row?.display_name ?? row?.username ?? 'Player'
 }
 
-async function fetchWithdrawalItems(supabase: SupabaseClient): Promise<AdminNotificationItem[]> {
+// `strict` makes a failed read throw instead of reading as an empty queue; the bell stays lenient.
+function check(error: { message: string } | null, strict: boolean) {
+  if (error && strict) throw new Error(`admin queue: ${error.message}`)
+}
+
+export async function fetchWithdrawalItems(supabase: SupabaseClient, strict = false): Promise<AdminNotificationItem[]> {
   type Row = { id: string; amount: number; requested_at: string; profiles: ProfileRef }
 
-  const { data: w } = await supabase
+  const { data: w, error } = await supabase
     .from('withdrawal_requests')
     .select('id, amount, requested_at, profiles(username, display_name)')
     .eq('status', 'pending')
+  check(error, strict)
 
   return ((w as Row[] | null) ?? []).map((row) =>
     withdrawalNotification({
@@ -39,17 +47,18 @@ async function fetchWithdrawalItems(supabase: SupabaseClient): Promise<AdminNoti
   )
 }
 
-async function fetchExchangeItems(supabase: SupabaseClient): Promise<AdminNotificationItem[]> {
+export async function fetchExchangeItems(supabase: SupabaseClient, strict = false): Promise<AdminNotificationItem[]> {
   type Row = {
     id: string
     title: string
     created_at: string
     seller: { username: string | null } | { username: string | null }[] | null
   }
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('marketplace_listings')
     .select('id, title, created_at, seller:profiles!marketplace_listings_seller_id_fkey(username)')
     .eq('status', 'pending')
+  check(error, strict)
 
   return ((data as unknown[] | null) ?? []).map((raw) => {
     const l = raw as Row
@@ -62,7 +71,7 @@ async function fetchExchangeItems(supabase: SupabaseClient): Promise<AdminNotifi
   })
 }
 
-async function fetchResultItems(supabase: SupabaseClient): Promise<AdminNotificationItem[]> {
+export async function fetchResultItems(supabase: SupabaseClient, strict = false): Promise<AdminNotificationItem[]> {
   type NameRef = ProfileRef
   type TournamentRef = { title: string } | { title: string }[] | null
   type Row = {
@@ -81,7 +90,7 @@ async function fetchResultItems(supabase: SupabaseClient): Promise<AdminNotifica
     match_results: { count: number }[]
   }
 
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('matches')
     .select(
       'id, round, status, scheduled_at, is_full_day, noshow_flagged_at, created_at, ' +
@@ -92,6 +101,7 @@ async function fetchResultItems(supabase: SupabaseClient): Promise<AdminNotifica
         'tournament:tournaments(title), match_results(count)',
     )
     .in('status', ['scheduled', 'live', 'disputed'])
+  check(error, strict)
 
   const rows = ((data as unknown[] | null) ?? []) as Row[]
   const createdAtById = new Map(rows.map((r) => [r.id, r.created_at]))
@@ -146,16 +156,71 @@ async function fetchResultItems(supabase: SupabaseClient): Promise<AdminNotifica
   ]
 }
 
+async function fetchReportItems(supabase: SupabaseClient): Promise<AdminNotificationItem[]> {
+  type Name = { username: string | null } | { username: string | null }[] | null
+  const usernameOf = (n: Name) => (Array.isArray(n) ? n[0] : n)?.username ?? 'Player'
+  const { data } = await supabase
+    .from('match_reports')
+    .select(
+      'match_id, reason_code, created_at, ' +
+        'reporter:profiles!match_reports_reporter_id_fkey(username), reported:profiles!match_reports_reported_id_fkey(username)',
+    )
+    .is('resolved_at', null)
+  const rows = (data ?? []) as unknown as {
+    match_id: string
+    reason_code: string
+    created_at: string
+    reporter: Name
+    reported: Name
+  }[]
+  return rows.map((r) =>
+    matchReportNotification({
+      matchId: r.match_id,
+      reporterName: usernameOf(r.reporter),
+      reportedName: usernameOf(r.reported),
+      reasonCode: r.reason_code,
+      createdAt: r.created_at,
+    }),
+  )
+}
+
+// Reports on matches that are still open. They leave the queue once the match is
+// resolved, so there is nothing to tick off.
+async function fetchNoShowItems(supabase: SupabaseClient): Promise<AdminNotificationItem[]> {
+  const { data } = await supabase
+    .from('match_noshow_reports')
+    .select(
+      'match_id, created_at, responded_at, reporter:profiles!match_noshow_reports_reporter_id_fkey(username), match:matches!inner(status)',
+    )
+    .in('match.status', ['scheduled', 'live'])
+  const rows = (data ?? []) as unknown as {
+    match_id: string
+    created_at: string
+    responded_at: string | null
+    reporter: { username: string | null } | { username: string | null }[] | null
+  }[]
+  return rows.map((r) =>
+    noShowReportNotification({
+      matchId: r.match_id,
+      reporterName: (Array.isArray(r.reporter) ? r.reporter[0] : r.reporter)?.username ?? 'Player',
+      answered: !!r.responded_at,
+      createdAt: r.created_at,
+    }),
+  )
+}
+
 export async function getAdminNotificationQueue(
   staffRole: 'admin' | 'moderator',
 ): Promise<AdminNotificationItem[]> {
   const supabase = createClient()
 
-  const [exchangeItems, resultItems, withdrawalItems] = await Promise.all([
+  const [exchangeItems, resultItems, withdrawalItems, reportItems, noShowItems] = await Promise.all([
     fetchExchangeItems(supabase),
     fetchResultItems(supabase),
     staffRole === 'admin' ? fetchWithdrawalItems(supabase) : Promise.resolve([]),
+    fetchReportItems(supabase),
+    fetchNoShowItems(supabase),
   ])
 
-  return sortByCreatedAtDesc([...exchangeItems, ...resultItems, ...withdrawalItems])
+  return sortByCreatedAtDesc([...exchangeItems, ...resultItems, ...withdrawalItems, ...reportItems, ...noShowItems])
 }

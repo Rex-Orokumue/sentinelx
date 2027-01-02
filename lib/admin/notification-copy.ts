@@ -6,6 +6,8 @@ export type AdminNotificationType =
   | 'result_disputed'
   | 'result_no_submission'
   | 'withdrawal_pending'
+  | 'match_report_open'
+  | 'noshow_report_open'
 
 export interface AdminNotificationItem {
   type: AdminNotificationType
@@ -21,6 +23,8 @@ const TYPE_LINK: Record<AdminNotificationType, string> = {
   result_disputed: '/admin/results',
   result_no_submission: '/admin/results',
   withdrawal_pending: '/admin/wallet',
+  match_report_open: '/admin/matches',
+  noshow_report_open: '/admin/matches',
 }
 
 export function exchangeListingNotification(row: {
@@ -88,6 +92,37 @@ export function withdrawalNotification(row: {
     title: WITHDRAWAL_TITLE[row.type],
     body: `${row.username} — ${formatNaira(row.amount)}`,
     link: TYPE_LINK[row.type],
+    createdAt: row.createdAt,
+  }
+}
+
+export function matchReportNotification(row: {
+  matchId: string
+  reporterName: string
+  reportedName: string
+  reasonCode: string
+  createdAt: string
+}): AdminNotificationItem {
+  return {
+    type: 'match_report_open',
+    title: 'Player report',
+    body: `${row.reporterName} reported ${row.reportedName} — ${row.reasonCode}`,
+    link: `${TYPE_LINK.match_report_open}/${row.matchId}/review`,
+    createdAt: row.createdAt,
+  }
+}
+
+export function noShowReportNotification(row: {
+  matchId: string
+  reporterName: string
+  answered: boolean
+  createdAt: string
+}): AdminNotificationItem {
+  return {
+    type: 'noshow_report_open',
+    title: 'No-show reported',
+    body: `${row.reporterName} says their opponent did not show${row.answered ? ' (reply received)' : ''}`,
+    link: `${TYPE_LINK.noshow_report_open}/${row.matchId}/review`,
     createdAt: row.createdAt,
   }
 }

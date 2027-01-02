@@ -12,44 +12,10 @@ import {
 } from '@/lib/tournaments/mode-selection'
 import type { ModeCatalogue } from '@/lib/tournaments/mode-catalogue'
 import { seasonTierLabelsFor } from '@/lib/games/season-tier-labels'
+import type { TournamentFormValues } from '@/lib/tournaments/form-values'
+import { PrizeRuleNote } from './PrizeRuleNote'
 
-export interface TournamentFormValues {
-  id?: string
-  title: string
-  slug: string
-  gameId: string
-  description: string
-  bannerUrl: string
-  cardImageUrl: string
-  registrationFee: string
-  acceptsCoins: boolean
-  prizePool: string
-  maxPlayers: string
-  registrationStart: string
-  registrationEnd: string
-  tournamentStart: string
-  tournamentEnd: string
-  rules: string
-  dataSupportText: string
-  dataSupportWhatsapp: string
-  tournamentType: string
-  seasonId: string
-  format: string
-  sideAName: string
-  sideBName: string
-  manualKnockoutPairing: boolean
-  prizeSecond: string
-  prizeThird: string
-  competitionFormat: string
-  entryUnit: string
-  squadSize: string
-  modeId: string
-  formatId: string
-  defaultMapId: string
-  matchRuleId: string
-  matchTypeId: string
-  isTest?: boolean
-}
+export type { TournamentFormValues }
 
 type Action = (prev: TournamentFormState, fd: FormData) => Promise<TournamentFormState>
 
@@ -77,12 +43,21 @@ export function TournamentForm({
   const [gameId, setGameId] = useState(initial.gameId)
   const [competitionFormat, setCompetitionFormat] = useState(initial.competitionFormat || 'head_to_head')
   const [entryUnit, setEntryUnit] = useState(initial.entryUnit || 'solo')
+  const [money, setMoney] = useState({
+    registrationFee: initial.registrationFee,
+    maxPlayers: initial.maxPlayers,
+    prizePool: initial.prizePool,
+    sponsorAmount: initial.sponsorAmount,
+  })
 
   const [modeId, setModeId] = useState(initial.modeId)
   const [formatId, setFormatId] = useState(initial.formatId)
   const [bracketFormat, setBracketFormat] = useState(initial.format || 'group_knockout')
   const [mapId, setMapId] = useState(initial.defaultMapId)
   const [matchRuleId, setMatchRuleId] = useState(initial.matchRuleId)
+  // On by default for paid and invitation-only cups, until the admin chooses.
+  const [fee, setFee] = useState(initial.registrationFee)
+  const [confirmChoice, setConfirmChoice] = useState<boolean | null>(initial.requiresConfirmation ?? null)
 
   // Only the formats the chosen game declares. Falls back to head-to-head
   // when no game is picked yet, so the control is never empty.
@@ -120,7 +95,20 @@ export function TournamentForm({
   // generic label set when no game is picked yet or the game has none of its own.
   const tierLabels = seasonTierLabelsFor(games.find((g) => g.id === gameId)?.slug ?? '')
   return (
-    <form action={formAction} className="space-y-4">
+    <form
+      action={formAction}
+      onChange={(e) => {
+        const data = new FormData(e.currentTarget)
+        const read = (name: string) => String(data.get(name) ?? '')
+        setMoney({
+          registrationFee: read('registrationFee'),
+          maxPlayers: read('maxPlayers'),
+          prizePool: read('prizePool'),
+          sponsorAmount: read('sponsorAmount'),
+        })
+      }}
+      className="space-y-4"
+    >
       {initial.id && <input type="hidden" name="id" value={initial.id} />}
 
       {isAdmin && (
@@ -130,6 +118,40 @@ export function TournamentForm({
             Test cup
             <span className="mt-0.5 block text-xs text-slate-500">
               Hidden from public lists, totals and search engines. Anyone with the link can still open it.
+            </span>
+          </span>
+        </label>
+      )}
+
+      {isAdmin && (
+        <label className="flex items-start gap-2 text-sm text-slate-300">
+          <input type="checkbox" name="useAgreedTime" value="true" defaultChecked={initial.useAgreedTime} className="mt-0.5 accent-violet-600" />
+          <span>
+            Check-in follows the agreed time
+            <span className="mt-0.5 block text-xs text-slate-500">
+              Check-in opens 15 minutes before the time the two players agreed and closes 30 minutes after. Leave off until
+              the mobile app supports it.
+            </span>
+          </span>
+        </label>
+      )}
+
+      {isAdmin && !isInvitationOnly && (
+        <label className="flex items-start gap-2 text-sm text-slate-300">
+          <input
+            type="checkbox"
+            name="requiresConfirmation"
+            value="true"
+            checked={confirmChoice ?? Number(fee) > 0}
+            onChange={(e) => setConfirmChoice(e.target.checked)}
+            className="mt-0.5 accent-violet-600"
+          />
+          <span>
+            Players must confirm before the draw
+            <span className="mt-0.5 block text-xs text-slate-500">
+              Solo cups only, and needs a start date. Entrants are asked 72 hours before the start and released 24 hours
+              before if they have not answered; a paid entry is refunded to their wallet. Closing registration draws the cup,
+              so close it less than 24 hours before the start, after releases have run.
             </span>
           </span>
         </label>
@@ -549,6 +571,7 @@ export function TournamentForm({
           label="Registration fee (₦)"
           name="registrationFee"
           type="number"
+          onValue={setFee}
           defaultValue={initial.registrationFee}
         />
         <Field
@@ -598,6 +621,12 @@ export function TournamentForm({
       />
 
       <div className="grid grid-cols-2 gap-4">
+        <Field label="Sponsor name (optional)" name="sponsorName" defaultValue={initial.sponsorName} />
+        <Field label="Sponsor amount (₦)" name="sponsorAmount" type="number" defaultValue={initial.sponsorAmount} />
+      </div>
+      <PrizeRuleNote {...money} />
+
+      <div className="grid grid-cols-2 gap-4">
         <Field
           label="Registration start"
           name="registrationStart"
@@ -637,12 +666,14 @@ function Field({
   type = 'text',
   defaultValue,
   required,
+  onValue,
 }: {
   label: string
   name: string
   type?: string
   defaultValue?: string
   required?: boolean
+  onValue?: (value: string) => void
 }) {
   return (
     <div className="space-y-1.5">
@@ -652,6 +683,7 @@ function Field({
       <input
         id={name}
         name={name}
+        onChange={onValue ? (e) => onValue(e.target.value) : undefined}
         type={type}
         defaultValue={defaultValue}
         required={required}

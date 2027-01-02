@@ -23,7 +23,7 @@ export type NotificationInput =
   | { type: 'status_viewed'; viewerName: string }
   | { type: 'status_removed' }
   | { type: 'result_submitted'; scoreline: string; tournament: string; isResubmission: boolean }
-  | { type: 'noshow_needs_decision'; tournament: string; playerA: string; playerB: string }
+  | { type: 'noshow_needs_decision'; tournament: string; playerA: string; playerB: string; evidence?: string }
   | {
       type: 'result_confirmed'
       playerA: string
@@ -39,8 +39,17 @@ export type NotificationInput =
   | { type: 'bracket_released'; tournament: string }
   | { type: 'wager_settled'; won: boolean; payout: number; stake: number }
   | { type: 'prize_credited'; amount: string }
+  | { type: 'payout_late'; coins: number }
   | { type: 'match_reminder'; tournament: string; opponent: string }
   | { type: 'new_follower'; followerName: string }
+  | { type: 'match_reminder_at'; tournament: string; opponent: string; when: string }
+  | { type: 'match_time_proposed'; fromName: string; tournament: string }
+  | { type: 'match_deadline'; tournament: string; opponent: string; when: string }
+  | { type: 'noshow_reported'; tournament: string; when: string }
+  | { type: 'confirm_to_play'; tournament: string; when: string }
+  | { type: 'spot_offered'; tournament: string; when: string }
+  | { type: 'spot_released'; tournament: string }
+  | { type: 'match_time_agreed'; opponent: string; tournament: string; when: string }
   | {
       type: 'direct_message'
       fromName: string
@@ -80,7 +89,18 @@ const PUSH_TYPE: Record<NotificationInput['type'], PushNotificationType> = {
   bracket_released: 'bracket_released',
   wager_settled: 'wager_settled',
   prize_credited: 'prize_credited',
+  // Answers to the same opt-out as the payout it apologises for.
+  payout_late: 'prize_credited',
   match_reminder: 'match_reminder',
+  // Same opt-out as the one-hour reminder.
+  match_reminder_at: 'match_reminder',
+  match_time_proposed: 'match_time_proposed',
+  match_time_agreed: 'match_time_agreed',
+  match_deadline: 'match_deadline',
+  noshow_reported: 'noshow_reported',
+  confirm_to_play: 'confirm_to_play',
+  spot_offered: 'spot_offered',
+  spot_released: 'spot_released',
   new_follower: 'new_follower',
   direct_message: 'direct_message',
 }
@@ -93,6 +113,8 @@ export function pushTypeFor(input: NotificationInput): PushNotificationType {
 // `notifications.push` namespace.
 export function renderNotification(input: NotificationInput, t: Translate): RenderedNotification {
   switch (input.type) {
+    case 'payout_late':
+      return { title: t('payoutLate.title'), body: t('payoutLate.body', { coins: input.coins }) }
     case 'achievement_unlocked':
       return {
         title: t('achievementUnlocked.title'),
@@ -146,11 +168,16 @@ export function renderNotification(input: NotificationInput, t: Translate): Rend
     case 'noshow_needs_decision':
       return {
         title: t('noshowNeedsDecision.title'),
-        body: t('noshowNeedsDecision.body', {
-          tournament: input.tournament,
-          playerA: input.playerA,
-          playerB: input.playerB,
-        }),
+        body: [
+          t('noshowNeedsDecision.body', {
+            tournament: input.tournament,
+            playerA: input.playerA,
+            playerB: input.playerB,
+          }),
+          input.evidence,
+        ]
+          .filter(Boolean)
+          .join(' '),
       }
     case 'result_confirmed':
       return {
@@ -210,6 +237,34 @@ export function renderNotification(input: NotificationInput, t: Translate): Rend
       return {
         title: t('matchReminder.title'),
         body: t('matchReminder.body', { tournament: input.tournament, opponent: input.opponent }),
+      }
+    case 'match_reminder_at':
+      return {
+        title: t('matchReminderAt.title', { when: input.when }),
+        body: t('matchReminderAt.body', { tournament: input.tournament, opponent: input.opponent }),
+      }
+    case 'match_deadline':
+      return {
+        title: t('matchDeadline.title', { when: input.when }),
+        body: t('matchDeadline.body', { tournament: input.tournament, opponent: input.opponent }),
+      }
+    case 'noshow_reported':
+      return { title: t('noshowReported.title'), body: t('noshowReported.body', { tournament: input.tournament, when: input.when }) }
+    case 'confirm_to_play':
+      return { title: t('confirmToPlay.title', { tournament: input.tournament }), body: t('confirmToPlay.body', { when: input.when }) }
+    case 'spot_offered':
+      return { title: t('spotOffered.title'), body: t('spotOffered.body', { tournament: input.tournament, when: input.when }) }
+    case 'spot_released':
+      return { title: t('spotReleased.title'), body: t('spotReleased.body', { tournament: input.tournament }) }
+    case 'match_time_proposed':
+      return {
+        title: t('matchTimeProposed.title'),
+        body: t('matchTimeProposed.body', { fromName: input.fromName, tournament: input.tournament }),
+      }
+    case 'match_time_agreed':
+      return {
+        title: t('matchTimeAgreed.title'),
+        body: t('matchTimeAgreed.body', { opponent: input.opponent, tournament: input.tournament, when: input.when }),
       }
     case 'new_follower':
       return {

@@ -72,12 +72,29 @@ export const tournamentSchema = z
       .union([z.literal('true'), z.literal('false'), z.literal(''), z.boolean()])
       .transform((v) => v === true || v === 'true')
       .default(false),
+    // Admin only (a release refunds money): ask entrants to confirm before the draw.
+    requiresConfirmation: z
+      .union([z.literal('true'), z.literal('false'), z.literal(''), z.boolean()])
+      .transform((v) => v === true || v === 'true')
+      .default(false),
+    // Admin only: open match check-in around the time the two players agreed.
+    useAgreedTime: z
+      .union([z.literal('true'), z.literal('false'), z.literal(''), z.boolean()])
+      .transform((v) => v === true || v === 'true')
+      .default(false),
     acceptsCoins: z
       .union([z.literal('true'), z.literal('false'), z.boolean()])
       .transform((v) => v === true || v === 'true')
       .default(true),
     prizeSecond: z.union([z.literal(''), money(1_000_000_000)]).default(''),
     prizeThird: z.union([z.literal(''), money(1_000_000_000)]).default(''),
+    // For the prize rule only; Spec 4 replaces these with a sponsors relation.
+    sponsorName: optionalText(120).default(''),
+    sponsorAmount: z.union([z.literal(''), money(1_000_000_000)]).default(''),
+  })
+  .refine((d) => !d.sponsorAmount || d.sponsorName !== '', {
+    message: 'Name the sponsor.',
+    path: ['sponsorName'],
   })
   .refine((d) => d.tournamentType === 'open' || d.seasonId !== '', {
     message: 'Choose a season for this tournament type.',
@@ -98,5 +115,10 @@ export const tournamentSchema = z
     (d) => d.competitionFormat === 'points_race' || d.maxPlayers === '' || d.maxPlayers <= 64,
     { message: 'Head-to-head tournaments support at most 64 players.', path: ['maxPlayers'] },
   )
+  // Invitation cups cannot ask for confirmation: a release cannot undo an invitation payment.
+  .transform((d) => ({
+    ...d,
+    requiresConfirmation: d.requiresConfirmation && d.tournamentType !== 'masters' && d.tournamentType !== 'champions_cup',
+  }))
 
 export type TournamentInput = z.infer<typeof tournamentSchema>

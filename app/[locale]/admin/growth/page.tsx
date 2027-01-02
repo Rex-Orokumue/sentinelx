@@ -135,6 +135,7 @@ export default async function AdminGrowthPage() {
                 <p className="mt-1 text-sm text-slate-400">
                   {day(cup.startsAt)} · {cup.entrants}
                   {cup.maxPlayers ? `/${cup.maxPlayers}` : ''} entries · {percent(cup.fillPct)} full · {percent(cup.returningPct)} returning
+                  {cup.first48h === null ? '' : ` · ${cup.first48h} in the first 48h`}
                 </p>
               </div>
             ))}
@@ -195,6 +196,69 @@ export default async function AdminGrowthPage() {
           </>
         )}
         <p className="mt-2 text-xs text-slate-500">Test cups can’t be excluded from payout figures: withdrawals aren’t tied to a cup.</p>
+      </Section>
+
+      <Section title="Match times">
+        {s.agreement ? (
+          <Grid>
+            <Card
+              label="Fixtures with an agreed time"
+              value={percent(s.agreement.agreedPct)}
+              hint={`${s.agreement.agreed} of ${s.agreement.fixtures}, week of ${day(s.agreement.weekStart)}.`}
+            />
+            <Card
+              label="Median hours to agree"
+              value={s.agreement.medianHoursToAgree === null ? '—' : `${s.agreement.medianHoursToAgree}h`}
+              hint={`${s.agreement.acceptedSets} of ${s.agreement.suggestionSets} suggestions accepted.`}
+            />
+            <Card label="Check-ins on time" value={percent(s.agreement.checkinInWindowPct)} hint="Sides, in agreed fixtures." />
+            <Card
+              label="No-shows when agreed"
+              value={percent(s.agreement.noShowAgreedPct)}
+              hint={`Without an agreed time: ${percent(s.agreement.noShowUnagreedPct)}.`}
+            />
+          </Grid>
+        ) : (
+          <Empty>No fixtures to measure yet.</Empty>
+        )}
+      </Section>
+
+      <Section title="How cups ran">
+        {s.running.length === 0 ? (
+          <Empty>No cup has closed registration yet.</Empty>
+        ) : (
+          <ul className="space-y-2">
+            {s.running.map((r) => (
+              <li key={r.id} className="rounded-2xl border border-slate-800 bg-slate-900 p-4 text-xs text-slate-400">
+                <p className="mb-1 text-sm font-bold text-white">{r.title}</p>
+                <p>
+                  {r.overrunDays === null ? 'Not finished' : `${r.overrunDays} days over plan`} · {r.fixtures} fixtures ·{' '}
+                  {percent(r.playedInTimePct)} played by the deadline · {percent(r.noShowPct)} no-shows
+                </p>
+                <p>
+                  Proposals: {r.proposalsConfirmed} confirmed, {r.proposalsOverridden} overridden ·{' '}
+                  {r.hoursToResolve === null ? '—' : `${r.hoursToResolve}h`} from deadline to decision
+                </p>
+                <p>
+                  Confirmation: {percent(r.confirmedPct)} of {r.asked} · {r.released} released · {r.refilled} of {r.offers}{' '}
+                  waitlist offers taken
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
+      <Section title="Promotion" note="Last 8 weeks. Payout speed is under Trust, above.">
+        <Grid>
+          <Card
+            label="Promo steps on time"
+            value={percent(s.promo.onTimePct)}
+            hint={`${s.promo.dueSteps} steps were due. On time means ticked by the end of the due day.`}
+          />
+          <Card label="Weeks with no new cup" value={s.weeksWithoutCup} hint="Of the last 8 finished weeks." />
+          <Card label="Make-goods issued" value={s.makeGoods} hint="Coins paid for late withdrawals, all time." />
+        </Grid>
       </Section>
 
       <Section title="Cadence">

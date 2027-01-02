@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { requireStaff } from '@/lib/admin/auth'
 import { bucketReviewQueue, type ReviewMatchInput } from '@/lib/matches/review-queue'
+import type { ProposalReason } from '@/lib/matches/walkover-proposal'
 import { hasScoreMismatch } from '@/lib/matches/verify'
 import { AdminResultsQueue } from '@/components/admin/AdminResultsQueue'
 import { sideName, sideUsername, type SquadRef } from '@/lib/matches/sides'
@@ -28,7 +29,7 @@ export default async function AdminResultsPage() {
   const { data } = await supabase
     .from('matches')
     .select(
-      'id, round, status, scheduled_at, is_full_day, noshow_flagged_at, tournament_id, ' +
+      'id, round, status, scheduled_at, is_full_day, noshow_flagged_at, tournament_id, walkover_proposed_side, walkover_proposed_reason, ' +
         'player_a:profiles!matches_player_a_id_fkey(id, username, display_name), ' +
         'player_b:profiles!matches_player_b_id_fkey(id, username, display_name), ' +
         'team_a:squads!matches_team_a_id_fkey(id, name), ' +
@@ -78,6 +79,8 @@ export default async function AdminResultsPage() {
       is_full_day: boolean
       noshow_flagged_at: string | null
       tournament_id: string
+      walkover_proposed_side: 'a' | 'b' | 'none' | null
+      walkover_proposed_reason: ProposalReason | null
       player_a: ProfileRef
       player_b: ProfileRef
       team_a: SquadRef
@@ -104,6 +107,10 @@ export default async function AdminResultsPage() {
       tournamentTitle: t?.title ?? 'Tournament',
       tournamentSlug: t?.slug ?? '',
       noshowFlaggedAt: m.noshow_flagged_at,
+      proposal:
+        m.walkover_proposed_side && m.walkover_proposed_reason
+          ? { side: m.walkover_proposed_side, reason: m.walkover_proposed_reason }
+          : null,
     }
   })
 

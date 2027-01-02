@@ -6,9 +6,11 @@ import { requireStaff, requireAdmin } from '@/lib/admin/auth'
 import { type TournamentInput } from './admin-schema'
 import { parseForm } from './admin-form'
 import { slugify } from './slug'
+import { createPromoSteps, reschedulePromoSteps } from './promo-service'
 import { missingForPublish } from './readiness'
 import { manualCreditWallet } from '@/lib/admin/wallet-actions'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { fromDateTimeLocal } from '@/lib/format'
 import { recomputeGroupStats } from '@/lib/matches/verify-actions'
 import { broadcastInApp } from '@/lib/notifications/inbox'
 import { broadcastPush } from '@/lib/notifications/push'
@@ -29,10 +31,11 @@ function toRow(d: TournamentInput) {
     accepts_coins: d.acceptsCoins,
     prize_pool: d.prizePool,
     max_players: d.maxPlayers === '' ? null : d.maxPlayers,
-    registration_start: orNull(d.registrationStart),
-    registration_end: orNull(d.registrationEnd),
-    tournament_start: orNull(d.tournamentStart),
-    tournament_end: orNull(d.tournamentEnd),
+    // The inputs are WAT wall-clock times.
+    registration_start: fromDateTimeLocal(d.registrationStart),
+    registration_end: fromDateTimeLocal(d.registrationEnd),
+    tournament_start: fromDateTimeLocal(d.tournamentStart),
+    tournament_end: fromDateTimeLocal(d.tournamentEnd),
     rules: orNull(d.rules),
     data_support_text: orNull(d.dataSupportText),
     data_support_whatsapp: orNull(d.dataSupportWhatsapp),
@@ -53,12 +56,15 @@ function toRow(d: TournamentInput) {
     match_type_id: d.matchTypeId === '' ? null : d.matchTypeId,
     prize_second: d.prizeSecond === '' ? null : d.prizeSecond,
     prize_third: d.prizeThird === '' ? null : d.prizeThird,
+    sponsor_name: orNull(d.sponsorName),
+    sponsor_amount: d.sponsorAmount || 0,
   }
 }
 
 // Left out for moderators, so their saves never change the flag. A database
 // trigger enforces the same rule for direct writes.
-const testFlag = (d: TournamentInput, isAdmin: boolean) => (isAdmin ? { is_test: d.isTest } : {})
+const adminOnlyFlags = (d: TournamentInput, isAdmin: boolean) =>
+  isAdmin ? { is_test: d.isTest, use_agreed_time: d.useAgreedTime, requires_confirmation: d.requiresConfirmation } : {}
 
 function isUniqueViolation(error: unknown): boolean {
   return (error as { code?: string } | null)?.code === '23505'
@@ -76,7 +82,7 @@ export async function createTournament(
   if (!base) return { error: 'Enter a title that produces a valid URL slug.' }
 
   const supabase = createClient()
-  const row = { ...toRow(parsed.data), ...testFlag(parsed.data, isAdmin), status: 'draft' }
+  const row = { ...toRow(parsed.data), ...adminOnlyFlags(parsed.data, isAdmin), status: 'draft' }
 
   // Insert, retrying with a random suffix if the slug collides (23505).
   let slug = base
@@ -114,7 +120,7 @@ export async function updateTournament(
   const supabase = createClient()
   const { data: current } = await supabase
     .from('tournaments')
-    .select('status, slug')
+    .select('status, slug, registration_start, registration_end, tournament_start, tournament_end')
     .eq('id', id)
     .maybeSingle()
   if (!current) return { error: 'Tournament not found.' }
@@ -127,13 +133,33 @@ export async function updateTournament(
     slug = base
   }
 
+  // Compared before the write: did any of the dates change?
+  const saved = toRow(parsed.data)
+  const moved = (['registration_start', 'registration_end', 'tournament_start', 'tournament_end'] as const).some(
+    (k) => Date.parse(saved[k] ?? '') !== Date.parse(current[k] ?? '') && (saved[k] || current[k]),
+  )
+
   const { error } = await supabase
     .from('tournaments')
-    .update({ ...toRow(parsed.data), ...testFlag(parsed.data, isAdmin), slug })
+    .update({ ...saved, ...adminOnlyFlags(parsed.data, isAdmin), slug })
     .eq('id', id)
   if (error) {
     if (isUniqueViolation(error)) return { error: 'That URL slug is already taken.' }
     return { error: 'Could not save changes. Please try again.' }
+  }
+
+  if (moved) {
+    await reschedulePromoSteps(
+      createAdminClient(),
+      id,
+      {
+        registrationStart: saved.registration_start,
+        registrationEnd: saved.registration_end,
+        tournamentStart: saved.tournament_start,
+        tournamentEnd: saved.tournament_end,
+      },
+      new Date(),
+    )
   }
 
   revalidatePath('/admin/tournaments')
@@ -246,6 +272,19 @@ export async function openRegistration(
     .update({ status: 'registration_open' })
     .eq('id', id)
   if (error) return { error: 'Could not open registration.' }
+
+  // A failure here is logged, not returned: the cup is already open, and the checklist can be added from its page.
+  await createPromoSteps(
+    createAdminClient(),
+    id,
+    {
+      registrationStart: t.registration_start,
+      registrationEnd: t.registration_end,
+      tournamentStart: t.tournament_start,
+      tournamentEnd: t.tournament_end,
+    },
+    new Date(),
+  )
 
   void broadcastInApp({
     type: 'tournament_announced',

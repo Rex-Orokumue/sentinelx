@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/admin/auth'
 import { formatDate, formatNaira } from '@/lib/format'
+import { formatRemaining, payoutState } from '@/lib/admin/payout-timer'
 import { WalletCreditForm } from '@/components/admin/WalletCreditForm'
 import { WalletListRow, type AdminWalletRow } from '@/components/admin/WalletListRow'
 import { WalletWithdrawalQueueRow, type PendingWalletWithdrawal } from '@/components/admin/WalletWithdrawalQueueRow'
@@ -32,7 +33,7 @@ export default async function AdminWalletPage() {
     supabase
       .from('withdrawal_requests')
       .select(
-        'id, amount, bank_name, account_number, account_name, profiles(username, display_name)',
+        'id, amount, bank_name, account_number, account_name, requested_at, profiles(username, display_name)',
       )
       .eq('status', 'pending')
       .order('requested_at', { ascending: true }),
@@ -68,9 +69,12 @@ export default async function AdminWalletPage() {
       bank_name: string
       account_number: string
       account_name: string
+      requested_at: string
       profiles: ProfileRef | ProfileRef[]
     }
+    const payout = payoutState(w.requested_at, new Date())
     return {
+      timer: { label: formatRemaining(payout.remainingMs), level: payout.state },
       id: w.id,
       playerName: nameOf(firstP(w.profiles)),
       playerUsername: firstP(w.profiles)?.username ?? undefined,

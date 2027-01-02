@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/supabase/types'
 import type { createAdminClient } from '@/lib/supabase/admin'
 import { checkCanRegister } from './guard'
+import { heldSpots, offerLapsed, paidSpots } from './capacity'
 import { spendCoins } from '@/lib/coins/service'
 import { NAIRA_PER_COIN } from '@/lib/coins/value'
 import { settleReferralForPaidEntry } from '@/lib/referrals/credit'
@@ -58,22 +59,25 @@ export async function performRegisterForTournament(
 
   if (tournament.rules && !input.agreedToRules) return { ok: false, errorCode: 'rules_agreement_required' }
 
-  const { count: paidCount } = await supabase
-    .from('tournament_registrations')
-    .select('id', { count: 'exact', head: true })
-    .eq('tournament_id', tournamentId)
-    .eq('payment_status', 'paid')
-
   const { data: existing } = await supabase
     .from('tournament_registrations')
-    .select('id, payment_status, coins_used, coin_discount_naira')
+    .select('id, status, payment_status, coins_used, coin_discount_naira, offered_at, offer_expires_at')
     .eq('tournament_id', tournamentId)
     .eq('player_id', userId)
     .maybeSingle()
 
+  // A released or removed entry must not be paid back into the cup. A waitlist
+  // entry is filled by accepting an offer, or directly once its offer lapsed.
+  const lapsed = offerLapsed(existing, tournament.registration_fee)
+  if (existing?.status === 'removed' || existing?.status === 'disqualified') return { ok: false, errorCode: 'registration_closed' }
+  if (existing?.status === 'waitlisted' && !lapsed) return { ok: false, errorCode: 'tournament_full' }
+
+  // Spots held for the waitlist count as taken.
+  const taken = (await paidSpots(admin, tournamentId)) + (await heldSpots(admin, tournamentId, tournament.registration_fee))
+
   const guard = checkCanRegister({
     status: tournament.status,
-    paidCount: paidCount ?? 0,
+    paidCount: taken,
     maxPlayers: tournament.max_players,
     existingStatus: existing?.payment_status ?? null,
     invitationOnly: tournament.invitation_only,
@@ -97,6 +101,8 @@ export async function performRegisterForTournament(
   }
 
   const regFields = {
+    // A lapsed waitlist entry becomes a normal one again.
+    ...(lapsed ? { status: 'active' } : {}),
     // Always the account's username — input.displayName is accepted from older clients but never stored.
     reg_display_name: callerProfile.username, reg_whatsapp: input.whatsapp,
     registration_details: input.registrationDetails,

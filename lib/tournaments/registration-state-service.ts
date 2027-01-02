@@ -1,3 +1,4 @@
+import { heldSpots, offerLapsed, paidSpots } from './capacity'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/supabase/types'
 import type { createAdminClient } from '@/lib/supabase/admin'
@@ -36,21 +37,17 @@ export async function buildRegistrationState(
   let hasWaiver = false
 
   if (userId) {
-    const { count } = await supabase
-      .from('tournament_registrations')
-      .select('id', { count: 'exact', head: true })
-      .eq('tournament_id', tournamentId)
-      .eq('payment_status', 'paid')
-    paidCount = count ?? 0
+    paidCount = (await paidSpots(admin, tournamentId)) + (await heldSpots(admin, tournamentId, tournament.registration_fee))
 
     const { data: existing } = await supabase
       .from('tournament_registrations')
-      .select('id, payment_status, status')
+      .select('id, payment_status, status, offered_at, offer_expires_at')
       .eq('tournament_id', tournamentId)
       .eq('player_id', userId)
       .maybeSingle()
-    existingStatus = existing?.payment_status ?? null
-    registrationStatus = existing?.status ?? null
+    const lapsed = offerLapsed(existing, tournament.registration_fee)
+    existingStatus = lapsed ? null : (existing?.payment_status ?? null)
+    registrationStatus = lapsed ? null : (existing?.status ?? null)
 
     const { data: waiver } = await admin
       .from('tournament_fee_waivers')

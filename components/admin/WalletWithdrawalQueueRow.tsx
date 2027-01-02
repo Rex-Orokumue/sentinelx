@@ -3,6 +3,13 @@ import { useFormState, useFormStatus } from 'react-dom'
 import { resolveWalletWithdrawal, type WalletWithdrawalResolveState } from '@/lib/wallet/admin-actions'
 import { formatNaira } from '@/lib/format'
 
+const TIMER_STYLE = {
+  ok: 'bg-slate-800 text-slate-300',
+  warn12: 'bg-amber-500/15 text-amber-300',
+  warn20: 'bg-amber-500/25 text-amber-200',
+  overdue: 'bg-red-500/15 text-red-300',
+} as const
+
 // Two submit buttons share one form here, so a generic SubmitButton can't
 // tell which one was clicked — `data` is the pending submission's FormData,
 // which includes the clicked button's name/value pair.
@@ -29,6 +36,8 @@ export interface PendingWalletWithdrawal {
   bankName: string
   accountNumber: string
   accountName: string
+  /** Time left against the 24h promise, worded by the server. */
+  timer?: { label: string; level: 'ok' | 'warn12' | 'warn20' | 'overdue' }
 }
 
 export function WalletWithdrawalQueueRow({ req }: { req: PendingWalletWithdrawal }) {
@@ -44,6 +53,11 @@ export function WalletWithdrawalQueueRow({ req }: { req: PendingWalletWithdrawal
       <p className="mt-1 text-xs text-slate-500">
         {req.bankName} · {req.accountNumber} · {req.accountName}
       </p>
+      {req.timer && (
+        <p className={`mt-2 inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${TIMER_STYLE[req.timer.level]}`}>
+          {req.timer.label}
+        </p>
+      )}
       <textarea
         name="note"
         rows={2}

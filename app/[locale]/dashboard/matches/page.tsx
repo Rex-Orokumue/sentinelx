@@ -14,6 +14,8 @@ import {
 import type { MembershipInput } from '@/lib/tournaments/standings'
 import { computeDataSupportEligibility } from '@/lib/dashboard/data-support'
 import { DashboardShell } from '@/components/dashboard/DashboardShell'
+import { blockedOpponentIds } from '@/lib/matches/contact-safety'
+import { canShowOpponentNumber } from '@/lib/matches/scheduling'
 import {
   MATCH_SIDES_SELECT,
   getMySquadIds,
@@ -58,7 +60,7 @@ export default async function DashboardMatchesPage() {
     supabase
       .from('matches')
       .select(
-        'id, status, scheduled_at, is_full_day, round, tournament_id, player_a_id, player_b_id, team_a_id, team_b_id, score_a, score_b, ' +
+        'id, status, scheduled_at, agreed_at, is_full_day, round, tournament_id, player_a_id, player_b_id, team_a_id, team_b_id, score_a, score_b, ' +
           MATCH_SIDES_SELECT +
           ', tournament:tournaments(title, slug, status, data_support_text, data_support_whatsapp)',
       )
@@ -78,7 +80,7 @@ export default async function DashboardMatchesPage() {
   const submittedMatchIds = new Set((resultsRes.data ?? []).map((r) => r.match_id))
 
   const rawMatches = ((matchesRes.data as unknown[] | null) ?? []) as {
-    id: string; status: string; scheduled_at: string | null; is_full_day: boolean; round: string
+    id: string; status: string; scheduled_at: string | null; agreed_at: string | null; is_full_day: boolean; round: string
     tournament_id: string; player_a_id: string | null; player_b_id: string | null
     team_a_id: string | null; team_b_id: string | null; score_a: number | null; score_b: number | null
     player_a: ProfileRef; player_b: ProfileRef; team_a: SquadRef; team_b: SquadRef; tournament: TournamentRef
@@ -114,6 +116,9 @@ export default async function DashboardMatchesPage() {
       : { data: [] as { tournament_id: string; player_id: string; reg_whatsapp: string | null }[] }
   const whatsappByKey = new Map((regRows ?? []).map((r) => [`${r.tournament_id}:${r.player_id}`, r.reg_whatsapp]))
 
+  // No number is shown once either side has blocked the other.
+  const blocked = await blockedOpponentIds(createAdminClient(), user.id, opponentIds)
+
   const matches: DashboardMatchInput[] = visibleMatches.map((mm) => {
     const opponent = pickOpponent(mm, user.id, squadIds)
     const opponentProfile = isMySide(mm, user.id, squadIds) === 'b' ? mm.player_a : mm.player_b
@@ -126,7 +131,9 @@ export default async function DashboardMatchesPage() {
       round: mm.round,
       opponentName: opponent.name,
       opponentUsername: opponent.username,
-      opponentWhatsapp: opponent.contactPlayerId
+      agreedAt: mm.agreed_at,
+      opponentWhatsapp: opponent.contactPlayerId &&
+        canShowOpponentNumber({ blockedEitherWay: blocked.has(opponent.contactPlayerId), hideForMinors: false })
         ? whatsappByKey.get(`${mm.tournament_id}:${opponent.contactPlayerId}`) ?? null
         : null,
       opponentCountry: countryOf(opponentProfile),

@@ -12,6 +12,8 @@ vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => state.client }
 vi.mock('@/lib/supabase/server', () => ({ createClient: () => state.client }))
 vi.mock('@/lib/notifications/inbox', () => ({ notifyInApp }))
 vi.mock('@/lib/notifications/send', () => ({ notifyBoth }))
+const { applyMakeGood } = vi.hoisted(() => ({ applyMakeGood: vi.fn().mockResolvedValue(undefined) }))
+vi.mock('./make-good', () => ({ applyMakeGood }))
 
 import { resolveWalletWithdrawal, adminCreditWallet } from './admin-actions'
 
@@ -92,6 +94,25 @@ describe('resolveWalletWithdrawal', () => {
     expect(results).toContainEqual(handled)
     expect(refunds).toHaveLength(row.status === 'rejected' ? 1 : 0)
     expect(notifyBoth.mock.calls.length + notifyInApp.mock.calls.length).toBe(1)
+  })
+
+  it('runs the make-good once after marking a request paid, and never for a rejection', async () => {
+    database()
+    expect(await resolve('paid')).toEqual({ success: true })
+    expect(applyMakeGood).toHaveBeenCalledTimes(1)
+    expect(applyMakeGood).toHaveBeenCalledWith(state.client, expect.objectContaining({ withdrawalId: 'w1', playerId: 'p1' }))
+    applyMakeGood.mockClear()
+    database()
+    await resolve('rejected')
+    expect(applyMakeGood).not.toHaveBeenCalled()
+  })
+
+  it('does not run the make-good a second time when the request was already resolved', async () => {
+    database()
+    await resolve('paid')
+    applyMakeGood.mockClear()
+    expect(await resolve('paid')).toEqual(handled)
+    expect(applyMakeGood).not.toHaveBeenCalled()
   })
 
   it('tells the admin when the refund fails, and records it on the request', async () => {

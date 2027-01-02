@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/supabase/types'
 import { isMatchParticipant } from './participant'
-import { canCheckIn, checkInVerdict, soleAttendee } from './check-in'
+import { canCheckIn, checkInVerdict, effectiveAgreedAt, soleAttendee } from './check-in'
 import { canMarkBothNoShow } from './noshow-eligibility'
 import { wagerWindowOpen, estimateWagerPayout, WAGER_FEE_RATE, MIN_WAGER_STAKE, MAX_WAGER_STAKE } from '@/lib/wagers/market'
 
@@ -10,6 +10,7 @@ export interface MatchCentreView {
   status: string
   scheduledAt: string | null
   isFullDay: boolean
+  agreedAt: string | null
   isParticipant: boolean
   canCheckIn: boolean
   checkedInPlayerIds: string[]
@@ -35,7 +36,7 @@ export async function buildMatchCentre(
 ): Promise<MatchCentreView | null> {
   const { data: match } = await supabase
     .from('matches')
-    .select('id, status, scheduled_at, is_full_day, player_a_id, player_b_id, team_a_id, team_b_id, noshow_flagged_at')
+    .select('id, status, scheduled_at, is_full_day, player_a_id, player_b_id, team_a_id, team_b_id, noshow_flagged_at, agreed_at, tournament:tournaments(use_agreed_time)')
     .eq('id', matchId)
     .maybeSingle()
   if (!match) return null
@@ -72,8 +73,9 @@ export async function buildMatchCentre(
     status: match.status,
     scheduledAt: match.scheduled_at,
     isFullDay: match.is_full_day,
+    agreedAt: match.agreed_at ?? null,
     isParticipant,
-    canCheckIn: canCheckIn({ isParticipant, dayReached, status: match.status, alreadyCheckedIn }),
+    canCheckIn: canCheckIn({ isParticipant, dayReached, status: match.status, alreadyCheckedIn, agreedAt: effectiveAgreedAt(match) }),
     checkedInPlayerIds,
     checkInVerdict: checkInVerdict(cis),
     soleAttendeeId: soleAttendee(cis, match.player_a_id, match.player_b_id),

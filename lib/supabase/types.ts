@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.17"
   }
   public: {
     Tables: {
@@ -20,6 +20,7 @@ export type Database = {
           id: string
           subject_key: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -46,6 +47,7 @@ export type Database = {
           sort_order: number
           xp_reward: number
         }
+        ComputedFields: never
         Insert: {
           category: string
           coin_reward?: number
@@ -83,6 +85,7 @@ export type Database = {
           reason: string
           severity: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           flagged_by: string
@@ -124,6 +127,7 @@ export type Database = {
           id: string
           target: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id: string
@@ -192,6 +196,7 @@ export type Database = {
           status_code: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -218,6 +223,7 @@ export type Database = {
           hash: string
           kind: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           hash: string
@@ -238,6 +244,7 @@ export type Database = {
           post_id: string
           week_start: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -270,6 +277,7 @@ export type Database = {
           player_id: string
           week_start: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -315,6 +323,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           budget: number
@@ -367,6 +376,7 @@ export type Database = {
           player_id: string
           role: string
         }
+        ComputedFields: never
         Insert: {
           client_turn_id?: string | null
           content: string
@@ -399,6 +409,7 @@ export type Database = {
           id: string
           subject_key: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -408,6 +419,28 @@ export type Database = {
           created_at?: string
           id?: string
           subject_key?: string
+        }
+        Relationships: []
+      }
+      chat_usage_daily: {
+        Row: {
+          alerted_at: string | null
+          day: string
+          scope: string
+          turns: number
+        }
+        ComputedFields: never
+        Insert: {
+          alerted_at?: string | null
+          day: string
+          scope: string
+          turns?: number
+        }
+        Update: {
+          alerted_at?: string | null
+          day?: string
+          scope?: string
+          turns?: number
         }
         Relationships: []
       }
@@ -423,6 +456,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           digest?: string | null
@@ -459,6 +493,7 @@ export type Database = {
           title: string
           xp_reward: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           challenge_type: string
@@ -496,6 +531,7 @@ export type Database = {
           resolved_at: string | null
           resolved_by: string | null
         }
+        ComputedFields: never
         Insert: {
           comment_id?: string | null
           created_at?: string
@@ -559,6 +595,7 @@ export type Database = {
           image_url: string
           post_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_order?: number
@@ -597,6 +634,7 @@ export type Database = {
           post_type: string
           reference_id: string | null
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           boosted_until?: string | null
@@ -665,6 +703,7 @@ export type Database = {
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           blocked_id: string
           blocker_id: string
@@ -702,6 +741,7 @@ export type Database = {
           image_url_before: string | null
           message_id: string
         }
+        ComputedFields: never
         Insert: {
           body_before?: string | null
           edited_at?: string
@@ -744,6 +784,7 @@ export type Database = {
           sticker_id: string | null
           thread_id: string
         }
+        ComputedFields: never
         Insert: {
           audio_duration_seconds?: number | null
           audio_url?: string | null
@@ -808,6 +849,7 @@ export type Database = {
           muted_by: string | null
           player_id: string
         }
+        ComputedFields: never
         Insert: {
           muted_at?: string
           muted_by?: string | null
@@ -847,6 +889,7 @@ export type Database = {
           resolved_by: string | null
           thread_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -917,6 +960,7 @@ export type Database = {
           player_b: string
           request_state: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -969,6 +1013,7 @@ export type Database = {
           player_id: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           app_version?: string | null
           created_at?: string
@@ -1007,6 +1052,7 @@ export type Database = {
           screenshot_url: string
           submitted_by: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           friendly_match_id: string
@@ -1044,12 +1090,14 @@ export type Database = {
       }
       friendly_matches: {
         Row: {
+          accepted_at: string | null
           admin_note: string | null
           challenger_id: string
           challenger_paid: boolean
           challenger_paystack_reference: string | null
           completed_at: string | null
           created_at: string
+          expires_at: string | null
           game_code: string | null
           id: string
           opponent_id: string
@@ -1062,13 +1110,16 @@ export type Database = {
           status: string
           winner_id: string | null
         }
+        ComputedFields: never
         Insert: {
+          accepted_at?: string | null
           admin_note?: string | null
           challenger_id: string
           challenger_paid?: boolean
           challenger_paystack_reference?: string | null
           completed_at?: string | null
           created_at?: string
+          expires_at?: string | null
           game_code?: string | null
           id?: string
           opponent_id: string
@@ -1082,12 +1133,14 @@ export type Database = {
           winner_id?: string | null
         }
         Update: {
+          accepted_at?: string | null
           admin_note?: string | null
           challenger_id?: string
           challenger_paid?: boolean
           challenger_paystack_reference?: string | null
           completed_at?: string | null
           created_at?: string
+          expires_at?: string | null
           game_code?: string | null
           id?: string
           opponent_id?: string
@@ -1124,6 +1177,55 @@ export type Database = {
           },
         ]
       }
+      friendly_stake_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          match_id: string
+          player_id: string
+          reference: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          match_id: string
+          player_id: string
+          reference: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          match_id?: string
+          player_id?: string
+          reference?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friendly_stake_payments_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "friendly_matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendly_stake_payments_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       friends: {
         Row: {
           created_at: string
@@ -1132,6 +1234,7 @@ export type Database = {
           requester_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1169,6 +1272,7 @@ export type Database = {
           game_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           game_id: string
@@ -1208,6 +1312,7 @@ export type Database = {
           slug: string
           team_size: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           available?: boolean
@@ -1248,6 +1353,7 @@ export type Database = {
           name: string
           seq: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           id?: string
@@ -1281,6 +1387,7 @@ export type Database = {
           seq: number
           slug: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           id?: string
@@ -1318,6 +1425,7 @@ export type Database = {
           seq: number
           slug: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           competition_format: string
@@ -1364,6 +1472,7 @@ export type Database = {
           validation_message: string | null
           validation_pattern: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -1416,6 +1525,7 @@ export type Database = {
           slug: string
           supported_formats: string[]
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           category?: string
@@ -1453,6 +1563,7 @@ export type Database = {
           team_id: string | null
           wins: number
         }
+        ComputedFields: never
         Insert: {
           draws?: number
           goals_against?: number
@@ -1508,6 +1619,7 @@ export type Database = {
           name: string
           tournament_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1528,6 +1640,34 @@ export type Database = {
             referencedRelation: "tournaments"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "groups_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_cadence"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "groups_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_fill"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "groups_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_running"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "groups_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_real_tournaments"
+            referencedColumns: ["id"]
+          },
         ]
       }
       homepage_banners: {
@@ -1540,6 +1680,7 @@ export type Database = {
           link_url: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -1576,6 +1717,7 @@ export type Database = {
           image_url: string
           listing_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_order?: number
@@ -1606,6 +1748,7 @@ export type Database = {
           id: string
           lobby_id: string
         }
+        ComputedFields: never
         Insert: {
           entrant_id: string
           id?: string
@@ -1650,6 +1793,7 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entrant_id: string
@@ -1662,7 +1806,7 @@ export type Database = {
           screenshot_url?: string | null
           status?: string
           submitted_by?: string | null
-          total_points?: number | null
+          total_points?: never
           verified_at?: string | null
           verified_by?: string | null
         }
@@ -1678,7 +1822,7 @@ export type Database = {
           screenshot_url?: string | null
           status?: string
           submitted_by?: string | null
-          total_points?: number | null
+          total_points?: never
           verified_at?: string | null
           verified_by?: string | null
         }
@@ -1713,6 +1857,103 @@ export type Database = {
           },
         ]
       }
+      manual_tournament_payments: {
+        Row: {
+          actor_id: string
+          amount: number
+          channel: string
+          created_at: string
+          id: string
+          note: string | null
+          player_id: string
+          reference: string
+          registration_id: string
+          tournament_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          amount: number
+          channel: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          player_id: string
+          reference: string
+          registration_id: string
+          tournament_id: string
+        }
+        Update: {
+          actor_id?: string
+          amount?: number
+          channel?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          player_id?: string
+          reference?: string
+          registration_id?: string
+          tournament_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "manual_tournament_payments_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "manual_tournament_payments_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "manual_tournament_payments_registration_id_fkey"
+            columns: ["registration_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_registrations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "manual_tournament_payments_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "manual_tournament_payments_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_cadence"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "manual_tournament_payments_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_fill"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "manual_tournament_payments_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_running"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "manual_tournament_payments_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_real_tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       marketplace_listings: {
         Row: {
           badge: string | null
@@ -1731,6 +1972,7 @@ export type Database = {
           updated_at: string
           view_count: number
         }
+        ComputedFields: never
         Insert: {
           badge?: string | null
           category: string
@@ -1796,6 +2038,7 @@ export type Database = {
           zolarux_order_id: string
           zolarux_order_ref: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           buyer_id: string
@@ -1846,6 +2089,49 @@ export type Database = {
           },
         ]
       }
+      match_agreed_time_log: {
+        Row: {
+          actor_id: string | null
+          agreed_at: string | null
+          created_at: string
+          id: string
+          match_id: string
+          note: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          agreed_at?: string | null
+          created_at?: string
+          id?: string
+          match_id: string
+          note: string
+        }
+        Update: {
+          actor_id?: string | null
+          agreed_at?: string | null
+          created_at?: string
+          id?: string
+          match_id?: string
+          note?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_agreed_time_log_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_agreed_time_log_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       match_check_ins: {
         Row: {
           checked_in_at: string
@@ -1853,6 +2139,7 @@ export type Database = {
           match_id: string
           player_id: string
         }
+        ComputedFields: never
         Insert: {
           checked_in_at?: string
           id?: string
@@ -1882,6 +2169,124 @@ export type Database = {
           },
         ]
       }
+      match_noshow_reports: {
+        Row: {
+          check_in_snapshot: NonNullable<Json>
+          created_at: string
+          id: string
+          match_id: string
+          reported_side: string
+          reporter_id: string
+          responded_at: string | null
+          response_note: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          check_in_snapshot?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          match_id: string
+          reported_side: string
+          reporter_id: string
+          responded_at?: string | null
+          response_note?: string | null
+        }
+        Update: {
+          check_in_snapshot?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          match_id?: string
+          reported_side?: string
+          reporter_id?: string
+          responded_at?: string | null
+          response_note?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_noshow_reports_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_noshow_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      match_reports: {
+        Row: {
+          created_at: string
+          id: string
+          match_id: string
+          note: string | null
+          reason_code: string
+          reported_id: string
+          reporter_id: string
+          resolution_note: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          match_id: string
+          note?: string | null
+          reason_code: string
+          reported_id: string
+          reporter_id: string
+          resolution_note?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          match_id?: string
+          note?: string | null
+          reason_code?: string
+          reported_id?: string
+          reporter_id?: string
+          resolution_note?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_reports_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_reports_reported_id_fkey"
+            columns: ["reported_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_reports_resolved_by_fkey"
+            columns: ["resolved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       match_results: {
         Row: {
           created_at: string
@@ -1897,6 +2302,7 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1949,6 +2355,58 @@ export type Database = {
           },
         ]
       }
+      match_time_proposals: {
+        Row: {
+          created_at: string
+          id: string
+          match_id: string
+          proposed_by: string
+          proposer_side: string
+          responded_at: string | null
+          set_id: string
+          slot_at: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          match_id: string
+          proposed_by: string
+          proposer_side: string
+          responded_at?: string | null
+          set_id: string
+          slot_at: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          match_id?: string
+          proposed_by?: string
+          proposer_side?: string
+          responded_at?: string | null
+          set_id?: string
+          slot_at?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_time_proposals_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_time_proposals_proposed_by_fkey"
+            columns: ["proposed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       match_types: {
         Row: {
           active: boolean
@@ -1958,6 +2416,7 @@ export type Database = {
           seq: number
           slug: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           available?: boolean
@@ -1988,6 +2447,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bettor_id: string
           created_at?: string
@@ -2037,6 +2497,8 @@ export type Database = {
       matches: {
         Row: {
           admin_note: string | null
+          agreed_at: string | null
+          agreed_proposal_id: string | null
           auto_expired: boolean
           completed_at: string | null
           created_at: string
@@ -2046,6 +2508,7 @@ export type Database = {
           id: string
           is_full_day: boolean
           noshow_flagged_at: string | null
+          play_by: string | null
           player_a_id: string | null
           player_b_id: string | null
           replay_url: string | null
@@ -2059,10 +2522,18 @@ export type Database = {
           team_b_id: string | null
           tournament_id: string
           updated_at: string
+          walkover_outcome: string | null
+          walkover_proposed_at: string | null
+          walkover_proposed_reason: string | null
+          walkover_proposed_side: string | null
           youtube_stream_url: string | null
+          match_window_end: string | null
         }
+        ComputedFields: "match_window_end"
         Insert: {
           admin_note?: string | null
+          agreed_at?: string | null
+          agreed_proposal_id?: string | null
           auto_expired?: boolean
           completed_at?: string | null
           created_at?: string
@@ -2072,6 +2543,7 @@ export type Database = {
           id?: string
           is_full_day?: boolean
           noshow_flagged_at?: string | null
+          play_by?: string | null
           player_a_id?: string | null
           player_b_id?: string | null
           replay_url?: string | null
@@ -2085,10 +2557,16 @@ export type Database = {
           team_b_id?: string | null
           tournament_id: string
           updated_at?: string
+          walkover_outcome?: string | null
+          walkover_proposed_at?: string | null
+          walkover_proposed_reason?: string | null
+          walkover_proposed_side?: string | null
           youtube_stream_url?: string | null
         }
         Update: {
           admin_note?: string | null
+          agreed_at?: string | null
+          agreed_proposal_id?: string | null
           auto_expired?: boolean
           completed_at?: string | null
           created_at?: string
@@ -2098,6 +2576,7 @@ export type Database = {
           id?: string
           is_full_day?: boolean
           noshow_flagged_at?: string | null
+          play_by?: string | null
           player_a_id?: string | null
           player_b_id?: string | null
           replay_url?: string | null
@@ -2111,9 +2590,20 @@ export type Database = {
           team_b_id?: string | null
           tournament_id?: string
           updated_at?: string
+          walkover_outcome?: string | null
+          walkover_proposed_at?: string | null
+          walkover_proposed_reason?: string | null
+          walkover_proposed_side?: string | null
           youtube_stream_url?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "matches_agreed_proposal_id_fkey"
+            columns: ["agreed_proposal_id"]
+            isOneToOne: false
+            referencedRelation: "match_time_proposals"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "matches_group_id_fkey"
             columns: ["group_id"]
@@ -2156,6 +2646,34 @@ export type Database = {
             referencedRelation: "tournaments"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "matches_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_cadence"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "matches_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_fill"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "matches_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_running"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "matches_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_real_tournaments"
+            referencedColumns: ["id"]
+          },
         ]
       }
       notification_mutes: {
@@ -2167,6 +2685,7 @@ export type Database = {
           player_id: string
           post_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2216,6 +2735,7 @@ export type Database = {
           to_number: string | null
           type: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           channel?: string
@@ -2265,6 +2785,7 @@ export type Database = {
           rater_id: string
           stars: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2315,6 +2836,7 @@ export type Database = {
           phone: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           code_hash: string
@@ -2351,6 +2873,7 @@ export type Database = {
           match_id: string | null
           source: string
         }
+        ComputedFields: never
         Insert: {
           coins: number
           created_at?: string
@@ -2375,6 +2898,36 @@ export type Database = {
           },
         ]
       }
+      platform_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          updated_by: string | null
+          value: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+          value: NonNullable<Json>
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_settings_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       player_achievements: {
         Row: {
           achievement_id: string
@@ -2384,6 +2937,7 @@ export type Database = {
           rewards_granted_at: string | null
           unlocked_at: string
         }
+        ComputedFields: never
         Insert: {
           achievement_id: string
           id?: string
@@ -2427,6 +2981,7 @@ export type Database = {
           rewarded_at: string | null
           week_start: string
         }
+        ComputedFields: never
         Insert: {
           challenge_id: string
           completed?: boolean
@@ -2468,6 +3023,7 @@ export type Database = {
           follower_id: string
           following_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           follower_id: string
@@ -2508,6 +3064,7 @@ export type Database = {
           player_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           kyc_failure_reason?: string | null
           kyc_status?: string
@@ -2553,6 +3110,7 @@ export type Database = {
           title: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -2594,6 +3152,7 @@ export type Database = {
           rank: number
           scope_key: string | null
         }
+        ComputedFields: never
         Insert: {
           captured_on: string
           created_at?: string
@@ -2602,7 +3161,7 @@ export type Database = {
           metric_value: number
           player_id: string
           rank: number
-          scope_key?: string | null
+          scope_key?: never
         }
         Update: {
           captured_on?: string
@@ -2612,7 +3171,7 @@ export type Database = {
           metric_value?: number
           player_id?: string
           rank?: number
-          scope_key?: string | null
+          scope_key?: never
         }
         Relationships: [
           {
@@ -2640,6 +3199,7 @@ export type Database = {
           image_url: string | null
           player_id: string
         }
+        ComputedFields: never
         Insert: {
           caption?: string | null
           created_at?: string
@@ -2674,6 +3234,7 @@ export type Database = {
           player_id: string
           purchased_at: string
         }
+        ComputedFields: never
         Insert: {
           equipped?: boolean
           id?: string
@@ -2714,6 +3275,7 @@ export type Database = {
           is_deleted: boolean
           post_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           content: string
@@ -2755,6 +3317,7 @@ export type Database = {
           post_id: string
           reaction: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2807,7 +3370,7 @@ export type Database = {
           login_streak: number
           losses: number
           membership_tier: string
-          notification_prefs: Json
+          notification_prefs: NonNullable<Json>
           phone: string | null
           phone_verified_at: string | null
           profile_completed_at: string | null
@@ -2823,6 +3386,7 @@ export type Database = {
           wins: number
           xp: number
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string | null
@@ -2843,12 +3407,12 @@ export type Database = {
           login_streak?: number
           losses?: number
           membership_tier?: string
-          notification_prefs?: Json
+          notification_prefs?: NonNullable<Json>
           phone?: string | null
           phone_verified_at?: string | null
           profile_completed_at?: string | null
           referred_by?: string | null
-          sentinel_tier?: string | null
+          sentinel_tier?: never
           sx_score?: number
           total_matches?: number
           total_titles?: number
@@ -2879,12 +3443,12 @@ export type Database = {
           login_streak?: number
           losses?: number
           membership_tier?: string
-          notification_prefs?: Json
+          notification_prefs?: NonNullable<Json>
           phone?: string | null
           phone_verified_at?: string | null
           profile_completed_at?: string | null
           referred_by?: string | null
-          sentinel_tier?: string | null
+          sentinel_tier?: never
           sx_score?: number
           total_matches?: number
           total_titles?: number
@@ -2915,6 +3479,7 @@ export type Database = {
           referrer_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           coins_awarded?: number | null
           converted_at?: string | null
@@ -2955,6 +3520,7 @@ export type Database = {
           retired_at: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           retired_at?: string
           username: string
@@ -2974,6 +3540,7 @@ export type Database = {
           points: number
           season_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -3024,6 +3591,7 @@ export type Database = {
           season_id: string
           tournament_id: string
         }
+        ComputedFields: never
         Insert: {
           awarded_at?: string
           id?: string
@@ -3064,6 +3632,34 @@ export type Database = {
             referencedRelation: "tournaments"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "season_ranking_points_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_cadence"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "season_ranking_points_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_fill"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "season_ranking_points_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_running"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "season_ranking_points_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_real_tournaments"
+            referencedColumns: ["id"]
+          },
         ]
       }
       seasons: {
@@ -3076,6 +3672,7 @@ export type Database = {
           start_date: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           end_date: string
@@ -3106,6 +3703,7 @@ export type Database = {
           squad_id: string
           tournament_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           joined_at?: string
@@ -3165,6 +3763,7 @@ export type Database = {
           status: string
           tournament_id: string
         }
+        ComputedFields: never
         Insert: {
           captain_id: string
           created_at?: string
@@ -3198,6 +3797,34 @@ export type Database = {
             referencedRelation: "tournaments"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "squads_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_cadence"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "squads_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_fill"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "squads_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_running"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "squads_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_real_tournaments"
+            referencedColumns: ["id"]
+          },
         ]
       }
       status_views: {
@@ -3207,6 +3834,7 @@ export type Database = {
           viewed_at: string
           viewer_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           status_id: string
@@ -3249,6 +3877,7 @@ export type Database = {
           slug: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           category: string
@@ -3286,6 +3915,7 @@ export type Database = {
           reference_id: string | null
           source: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           balance_after: number
@@ -3324,6 +3954,7 @@ export type Database = {
           total_spent: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           player_id: string
@@ -3358,6 +3989,7 @@ export type Database = {
           player_id: string
           points_delta: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_type: string
@@ -3404,6 +4036,7 @@ export type Database = {
           status: string
           tournament_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name: string
@@ -3446,6 +4079,34 @@ export type Database = {
             referencedRelation: "tournaments"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "tournament_entrants_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_cadence"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_entrants_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_fill"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_entrants_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_running"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_entrants_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_real_tournaments"
+            referencedColumns: ["id"]
+          },
         ]
       }
       tournament_fee_waivers: {
@@ -3458,6 +4119,7 @@ export type Database = {
           redeemed_at: string | null
           tournament_id: string
         }
+        ComputedFields: never
         Insert: {
           granted_at?: string
           granted_by: string
@@ -3498,6 +4160,34 @@ export type Database = {
             referencedRelation: "tournaments"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "tournament_fee_waivers_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_cadence"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_fee_waivers_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_fill"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_fee_waivers_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_running"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_fee_waivers_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_real_tournaments"
+            referencedColumns: ["id"]
+          },
         ]
       }
       tournament_invitations: {
@@ -3511,6 +4201,7 @@ export type Database = {
           status: string
           tournament_id: string
         }
+        ComputedFields: never
         Insert: {
           expires_at: string
           id?: string
@@ -3546,6 +4237,34 @@ export type Database = {
             referencedRelation: "tournaments"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "tournament_invitations_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_cadence"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_invitations_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_fill"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_invitations_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_running"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_invitations_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_real_tournaments"
+            referencedColumns: ["id"]
+          },
         ]
       }
       tournament_lobbies: {
@@ -3562,6 +4281,7 @@ export type Database = {
           status: string
           youtube_stream_url: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -3605,122 +4325,170 @@ export type Database = {
           },
         ]
       }
-      manual_tournament_payments: {
-        Row: {
-          id: string
-          registration_id: string
-          tournament_id: string
-          player_id: string
-          actor_id: string
-          amount: number
-          channel: string
-          reference: string
-          note: string | null
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          registration_id: string
-          tournament_id: string
-          player_id: string
-          actor_id: string
-          amount: number
-          channel: string
-          reference: string
-          note?: string | null
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          registration_id?: string
-          tournament_id?: string
-          player_id?: string
-          actor_id?: string
-          amount?: number
-          channel?: string
-          reference?: string
-          note?: string | null
-          created_at?: string
-        }
-        Relationships: [
-          { foreignKeyName: "manual_tournament_payments_registration_id_fkey"; columns: ["registration_id"]; isOneToOne: true; referencedRelation: "tournament_registrations"; referencedColumns: ["id"] },
-          { foreignKeyName: "manual_tournament_payments_tournament_id_fkey"; columns: ["tournament_id"]; isOneToOne: false; referencedRelation: "tournaments"; referencedColumns: ["id"] },
-          { foreignKeyName: "manual_tournament_payments_player_id_fkey"; columns: ["player_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
-          { foreignKeyName: "manual_tournament_payments_actor_id_fkey"; columns: ["actor_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
-        ]
-      }
       tournament_payment_attempts: {
         Row: {
-          id: string
-          registration_id: string
-          paystack_reference: string
-          credited_at: string | null
           created_at: string
-        }
-        Insert: {
-          id?: string
-          registration_id: string
+          credited_at: string | null
+          id: string
           paystack_reference: string
-          credited_at?: string | null
+          registration_id: string
+        }
+        ComputedFields: never
+        Insert: {
           created_at?: string
+          credited_at?: string | null
+          id?: string
+          paystack_reference: string
+          registration_id: string
         }
         Update: {
-          id?: string
-          registration_id?: string
-          paystack_reference?: string
-          credited_at?: string | null
           created_at?: string
+          credited_at?: string | null
+          id?: string
+          paystack_reference?: string
+          registration_id?: string
         }
-        Relationships: [{
-          foreignKeyName: "tournament_payment_attempts_registration_id_fkey"
-          columns: ["registration_id"]
-          isOneToOne: false
-          referencedRelation: "tournament_registrations"
-          referencedColumns: ["id"]
-        }]
+        Relationships: [
+          {
+            foreignKeyName: "tournament_payment_attempts_registration_id_fkey"
+            columns: ["registration_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_registrations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tournament_promo_steps: {
+        Row: {
+          done_at: string | null
+          done_by: string | null
+          due_at: string
+          id: string
+          note: string | null
+          step_key: string
+          tournament_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          done_at?: string | null
+          done_by?: string | null
+          due_at: string
+          id?: string
+          note?: string | null
+          step_key: string
+          tournament_id: string
+        }
+        Update: {
+          done_at?: string | null
+          done_by?: string | null
+          due_at?: string
+          id?: string
+          note?: string | null
+          step_key?: string
+          tournament_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_promo_steps_done_by_fkey"
+            columns: ["done_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_promo_steps_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_promo_steps_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_cadence"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_promo_steps_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_fill"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_promo_steps_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_running"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_promo_steps_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_real_tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       tournament_registrations: {
         Row: {
           coin_discount_naira: number
           coins_used: number
+          confirm_note: string | null
+          confirm_requested_at: string | null
+          confirmed_at: string | null
           disqualification_note: string | null
           disqualified_at: string | null
           entrant_id: string | null
+          fee_paid_naira: number | null
           fee_waived: boolean
           id: string
           joining_squad_id: string | null
-          payment_status: string
-          payment_source: string | null
+          offer_expires_at: string | null
+          offered_at: string | null
           paid_attempt_id: string | null
+          payment_source: string | null
+          payment_status: string
           paystack_reference: string | null
           player_id: string
           reg_display_name: string | null
           reg_whatsapp: string | null
           registered_at: string
-          registration_details: Json
+          registration_details: NonNullable<Json>
+          release_reason: string | null
           replaces_registration_id: string | null
           side: string | null
           status: string
           tournament_id: string
         }
+        ComputedFields: never
         Insert: {
           coin_discount_naira?: number
           coins_used?: number
+          confirm_note?: string | null
+          confirm_requested_at?: string | null
+          confirmed_at?: string | null
           disqualification_note?: string | null
           disqualified_at?: string | null
           entrant_id?: string | null
+          fee_paid_naira?: number | null
           fee_waived?: boolean
           id?: string
           joining_squad_id?: string | null
-          payment_status?: string
-          payment_source?: string | null
+          offer_expires_at?: string | null
+          offered_at?: string | null
           paid_attempt_id?: string | null
+          payment_source?: string | null
+          payment_status?: string
           paystack_reference?: string | null
           player_id: string
           reg_display_name?: string | null
           reg_whatsapp?: string | null
           registered_at?: string
-          registration_details?: Json
+          registration_details?: NonNullable<Json>
+          release_reason?: string | null
           replaces_registration_id?: string | null
           side?: string | null
           status?: string
@@ -3729,21 +4497,28 @@ export type Database = {
         Update: {
           coin_discount_naira?: number
           coins_used?: number
+          confirm_note?: string | null
+          confirm_requested_at?: string | null
+          confirmed_at?: string | null
           disqualification_note?: string | null
           disqualified_at?: string | null
           entrant_id?: string | null
+          fee_paid_naira?: number | null
           fee_waived?: boolean
           id?: string
           joining_squad_id?: string | null
-          payment_status?: string
-          payment_source?: string | null
+          offer_expires_at?: string | null
+          offered_at?: string | null
           paid_attempt_id?: string | null
+          payment_source?: string | null
+          payment_status?: string
           paystack_reference?: string | null
           player_id?: string
           reg_display_name?: string | null
           reg_whatsapp?: string | null
           registered_at?: string
-          registration_details?: Json
+          registration_details?: NonNullable<Json>
+          release_reason?: string | null
           replaces_registration_id?: string | null
           side?: string | null
           status?: string
@@ -3762,6 +4537,13 @@ export type Database = {
             columns: ["joining_squad_id"]
             isOneToOne: false
             referencedRelation: "squads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_registrations_paid_attempt_fkey"
+            columns: ["paid_attempt_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_payment_attempts"
             referencedColumns: ["id"]
           },
           {
@@ -3785,6 +4567,34 @@ export type Database = {
             referencedRelation: "tournaments"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "tournament_registrations_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_cadence"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_registrations_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_fill"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_registrations_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_running"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_registrations_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_real_tournaments"
+            referencedColumns: ["id"]
+          },
         ]
       }
       tournament_stages: {
@@ -3794,19 +4604,20 @@ export type Database = {
           id: string
           lobby_size: number
           name: string
-          points_config: Json
+          points_config: NonNullable<Json>
           rounds_count: number
           seq: number
           status: string
           tournament_id: string
         }
+        ComputedFields: never
         Insert: {
           advance_count: number
           created_at?: string
           id?: string
           lobby_size: number
           name: string
-          points_config: Json
+          points_config: NonNullable<Json>
           rounds_count: number
           seq: number
           status?: string
@@ -3818,7 +4629,7 @@ export type Database = {
           id?: string
           lobby_size?: number
           name?: string
-          points_config?: Json
+          points_config?: NonNullable<Json>
           rounds_count?: number
           seq?: number
           status?: string
@@ -3830,6 +4641,80 @@ export type Database = {
             columns: ["tournament_id"]
             isOneToOne: false
             referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_stages_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_cadence"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_stages_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_fill"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_stages_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_running"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_stages_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_real_tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tournament_templates: {
+        Row: {
+          archived_at: string | null
+          config: NonNullable<Json>
+          created_at: string
+          created_by: string | null
+          game_id: string
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          config: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          game_id: string
+          id?: string
+          name: string
+        }
+        Update: {
+          archived_at?: string | null
+          config?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          game_id?: string
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_templates_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_templates_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
             referencedColumns: ["id"]
           },
         ]
@@ -3863,6 +4748,7 @@ export type Database = {
           registration_end: string | null
           registration_fee: number
           registration_start: string | null
+          requires_confirmation: boolean
           round_gap_days: number
           round_start_date: string | null
           rules: string | null
@@ -3870,6 +4756,8 @@ export type Database = {
           side_a_name: string | null
           side_b_name: string | null
           slug: string
+          sponsor_amount: number
+          sponsor_name: string | null
           squad_size: number | null
           status: string
           third_place_prize_credited: boolean
@@ -3878,7 +4766,9 @@ export type Database = {
           tournament_start: string | null
           tournament_type: string
           updated_at: string
+          use_agreed_time: boolean
         }
+        ComputedFields: never
         Insert: {
           accepts_coins?: boolean
           banner_url?: string | null
@@ -3907,6 +4797,7 @@ export type Database = {
           registration_end?: string | null
           registration_fee?: number
           registration_start?: string | null
+          requires_confirmation?: boolean
           round_gap_days?: number
           round_start_date?: string | null
           rules?: string | null
@@ -3914,6 +4805,8 @@ export type Database = {
           side_a_name?: string | null
           side_b_name?: string | null
           slug: string
+          sponsor_amount?: number
+          sponsor_name?: string | null
           squad_size?: number | null
           status?: string
           third_place_prize_credited?: boolean
@@ -3922,6 +4815,7 @@ export type Database = {
           tournament_start?: string | null
           tournament_type?: string
           updated_at?: string
+          use_agreed_time?: boolean
         }
         Update: {
           accepts_coins?: boolean
@@ -3951,6 +4845,7 @@ export type Database = {
           registration_end?: string | null
           registration_fee?: number
           registration_start?: string | null
+          requires_confirmation?: boolean
           round_gap_days?: number
           round_start_date?: string | null
           rules?: string | null
@@ -3958,6 +4853,8 @@ export type Database = {
           side_a_name?: string | null
           side_b_name?: string | null
           slug?: string
+          sponsor_amount?: number
+          sponsor_name?: string | null
           squad_size?: number | null
           status?: string
           third_place_prize_credited?: boolean
@@ -3966,6 +4863,7 @@ export type Database = {
           tournament_start?: string | null
           tournament_type?: string
           updated_at?: string
+          use_agreed_time?: boolean
         }
         Relationships: [
           {
@@ -4031,6 +4929,7 @@ export type Database = {
           title: string
           youtube_url: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           category: string
@@ -4069,6 +4968,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: string
@@ -4100,6 +5000,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -4141,6 +5042,7 @@ export type Database = {
           reference_id: string | null
           type: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category?: string | null
@@ -4177,6 +5079,7 @@ export type Database = {
           player_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           player_id: string
@@ -4210,6 +5113,7 @@ export type Database = {
           resolved_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           account_name: string
           account_number: string
@@ -4253,6 +5157,7 @@ export type Database = {
           source: string
           xp: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -4307,6 +5212,43 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      v_cup_running: {
+        Row: {
+          asked: number | null
+          confirmed_pct: number | null
+          fixtures: number | null
+          hours_to_resolve: number | null
+          noshow_pct: number | null
+          offers: number | null
+          overrun_days: number | null
+          played_in_time_pct: number | null
+          proposals_confirmed: number | null
+          proposals_overridden: number | null
+          refilled: number | null
+          released: number | null
+          title: string | null
+          tournament_id: string | null
+          tournament_start: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_fixture_agreement_weekly: {
+        Row: {
+          accepted_sets: number | null
+          agreed: number | null
+          agreed_pct: number | null
+          checkin_in_window_pct: number | null
+          fixtures: number | null
+          median_hours_to_agree: number | null
+          noshow_agreed_pct: number | null
+          noshow_unagreed_pct: number | null
+          suggestion_sets: number | null
+          week_start: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       v_payout_sla: {
         Row: {
           median_hours: number | null
@@ -4357,7 +5299,15 @@ export type Database = {
           title?: string | null
           tournament_start?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "tournaments_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       v_repeat_play: {
         Row: {
@@ -4400,6 +5350,14 @@ export type Database = {
       }
     }
     Functions: {
+      accept_invitation_registration: {
+        Args: { p_invitation: string; p_player: string }
+        Returns: Json
+      }
+      accept_waitlist_offer: {
+        Args: { p_actor: string; p_reg: string }
+        Returns: Json
+      }
       analytics_auth_users: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4409,124 +5367,185 @@ export type Database = {
           last_sign_in_at: string
         }[]
       }
-      coin_apply: {
-        Args: {
-          p_player: string
-          p_delta: number
-          p_source: string
-          p_reference: string | null
-          p_description: string | null
-          p_clamp: boolean
-        }
-        Returns: number | null
-      }
-      prune_analytics_events: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      store_purchase: {
-        Args: {
-          p_player: string
-          p_item: string
-        }
-        Returns: Json
-      }
-      store_equip: {
-        Args: {
-          p_player: string
-          p_item: string
-          p_equipped: boolean
-        }
-        Returns: Json
-      }
-      wallet_apply: {
-        Args: {
-          p_player: string
-          p_delta: number
-          p_type: string
-          p_reference: string | null
-          p_note: string | null
-          p_category: string
-        }
-        Returns: number | null
-      }
-      accept_invitation_registration: {
-        Args: { p_player: string; p_invitation: string }
-        Returns: Json
-      }
-      pay_invitation_from_wallet: {
-        Args: { p_player: string; p_invitation: string }
-        Returns: Json
-      }
-      start_invitation_payment_attempt: {
-        Args: { p_player: string; p_invitation: string; p_reference: string }
-        Returns: Json
-      }
-      settle_invitation_paystack: {
-        Args: { p_reference: string; p_amount_kobo: number }
-        Returns: Json
-      }
-      record_manual_invitation_payment: {
-        Args: {
-          p_tournament: string
-          p_player: string
-          p_actor: string
-          p_amount: number
-          p_channel: string
-          p_reference: string
-          p_note: string | null
-        }
-        Returns: Json
-      }
-      wallet_request_withdrawal: {
-        Args: {
-          p_player: string
-          p_amount: number
-          p_bank_name: string
-          p_account_number: string
-          p_account_name: string
-          p_category: string
-        }
-        Returns: Json
-      }
       anonymise_account: { Args: { p_id: string }; Returns: undefined }
-      complete_profile_onboarding: {
-        Args: {
-          p_user_id: string
-          p_country: string
-          p_whatsapp: string
-          p_consent: boolean
-          p_game_ids: string[]
-        }
-        Returns: undefined
-      }
       chat_budget_hit: {
         Args: { p_alert_pct: number; p_ceiling: number; p_scope: string }
-        Returns: { allowed: boolean; crossed_alert: boolean }[]
+        Returns: {
+          allowed: boolean
+          crossed_alert: boolean
+        }[]
       }
       chat_rate_limit_hit: {
-        Args: { p_limit_long: number; p_limit_short: number; p_subject: string; p_window_long: number; p_window_short: number }
-        Returns: { allowed: boolean; retry_after_seconds: number }[]
+        Args: {
+          p_limit_long: number
+          p_limit_short: number
+          p_subject: string
+          p_window_long: number
+          p_window_short: number
+        }
+        Returns: {
+          allowed: boolean
+          retry_after_seconds: number
+        }[]
+      }
+      coin_apply: {
+        Args: {
+          p_clamp: boolean
+          p_delta: number
+          p_description: string | null
+          p_player: string
+          p_reference: string | null
+          p_source: string
+        }
+        Returns: number | null
+      }
+      complete_profile_onboarding: {
+        Args: {
+          p_consent: boolean
+          p_country: string
+          p_game_ids: string[]
+          p_user_id: string
+          p_whatsapp: string
+        }
+        Returns: undefined
+      }
+      confirm_registration: {
+        Args: { p_actor: string; p_note?: string; p_reg: string }
+        Returns: Json
       }
       dm_can_message: {
         Args: { p_sender: string; p_thread: string }
         Returns: boolean
       }
-      dm_is_exempt: { Args: { p_other: string; p_sender: string }; Returns: boolean }
-      dm_pending_message_cap: { Args: never; Returns: number }
-      dm_typing_topic_allowed: { Args: { p_topic: string; p_user: string }; Returns: boolean }
-      expire_unconfirmed_signups: { Args: never; Returns: undefined }
+      dm_is_exempt: {
+        Args: { p_other: string; p_sender: string }
+        Returns: boolean
+      }
+      dm_pending_message_cap: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      dm_typing_topic_allowed: {
+        Args: { p_topic: string; p_user: string }
+        Returns: boolean
+      }
+      expire_match_time_proposals: {
+        Args: { p_match: string }
+        Returns: undefined
+      }
+      expire_unconfirmed_signups: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      friendly_apply_paid_stake: {
+        Args: { p_reference: string }
+        Returns: Json
+      }
+      friendly_cancel: {
+        Args: { p_match: string; p_player: string }
+        Returns: Json
+      }
+      friendly_close: {
+        Args: { p_actor: string; p_match: string; p_status: string }
+        Returns: Json
+      }
+      friendly_expire_due: { Args: Record<PropertyKey, never>; Returns: number }
+      friendly_pay_coin_stake: {
+        Args: { p_match: string; p_player: string }
+        Returns: Json
+      }
+      friendly_start_naira_stake: {
+        Args: { p_match: string; p_player: string; p_reference: string }
+        Returns: Json
+      }
       increment_listing_view: {
         Args: { p_listing_id: string }
         Returns: undefined
       }
-      is_admin: { Args: never; Returns: boolean }
-      is_staff: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       jsonb_merge_notification_prefs: {
         Args: { p_id: string; p_key: string; p_patch: Json }
         Returns: undefined
       }
+      match_actor_side: {
+        Args: {
+          p_actor: string
+          p_match: Omit<
+            Database["public"]["Tables"]["matches"]["Row"],
+            Database["public"]["Tables"]["matches"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      match_window_end: {
+        Args: {
+          p_match: Omit<
+            Database["public"]["Tables"]["matches"]["Row"],
+            Database["public"]["Tables"]["matches"]["ComputedFields"]
+          >
+        }
+        Returns: string
+      }
+      offer_waitlist_spot: { Args: { p_tournament: string }; Returns: Json }
+      pay_invitation_from_wallet: {
+        Args: { p_invitation: string; p_player: string }
+        Returns: Json
+      }
       player_rank: { Args: { uname: string }; Returns: number }
+      propose_match_times: {
+        Args: { p_actor: string; p_match: string; p_slots: string[] }
+        Returns: Json
+      }
+      prune_analytics_events: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      record_manual_invitation_payment: {
+        Args: {
+          p_actor: string
+          p_amount: number
+          p_channel: string
+          p_note?: string | null
+          p_player: string
+          p_reference: string
+          p_tournament: string
+        }
+        Returns: Json
+      }
+      release_unconfirmed_registration: {
+        Args: { p_reason?: string; p_reg: string }
+        Returns: Json
+      }
+      respond_match_time: {
+        Args: {
+          p_action: string
+          p_actor: string
+          p_match: string
+          p_proposal: string
+        }
+        Returns: Json
+      }
+      settle_invitation_paystack: {
+        Args: { p_amount_kobo: number; p_reference: string }
+        Returns: Json
+      }
+      staff_set_agreed_at: {
+        Args: { p_actor: string; p_at: string; p_match: string; p_note: string }
+        Returns: Json
+      }
+      start_invitation_payment_attempt: {
+        Args: { p_invitation: string; p_player: string; p_reference: string }
+        Returns: Json
+      }
+      store_equip: {
+        Args: { p_equipped: boolean; p_item: string; p_player: string }
+        Returns: Json
+      }
+      store_purchase: {
+        Args: { p_item: string; p_player: string }
+        Returns: Json
+      }
       sync_equipped_avatar_border: {
         Args: { target: string }
         Returns: undefined
@@ -4534,6 +5553,32 @@ export type Database = {
       sync_equipped_bubble_skin: {
         Args: { target: string }
         Returns: undefined
+      }
+      wallet_apply: {
+        Args: {
+          p_category: string
+          p_delta: number
+          p_note: string | null
+          p_player: string
+          p_reference: string | null
+          p_type: string
+        }
+        Returns: number | null
+      }
+      wallet_request_withdrawal: {
+        Args: {
+          p_account_name: string
+          p_account_number: string
+          p_amount: number
+          p_bank_name: string
+          p_category: string
+          p_player: string
+        }
+        Returns: Json
+      }
+      withdraw_match_times: {
+        Args: { p_actor: string; p_match: string }
+        Returns: Json
       }
     }
     Enums: {

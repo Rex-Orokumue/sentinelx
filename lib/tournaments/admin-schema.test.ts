@@ -236,3 +236,19 @@ describe('intergroup side names', () => {
     expect(parseForm(form({ sideBName: 'x'.repeat(41) })).success).toBe(false)
   })
 })
+
+describe('requiresConfirmation', () => {
+  it('is off unless the box is ticked', () => {
+    expect(tournamentSchema.parse(valid).requiresConfirmation).toBe(false)
+    expect(tournamentSchema.parse({ ...valid, requiresConfirmation: 'true' }).requiresConfirmation).toBe(true)
+  })
+})
+
+describe('confirmation on invitation cups', () => {
+  it('is dropped, so an invitation payment is never released', () => {
+    const base = { ...valid, tournamentType: 'masters', seasonId: '11111111-1111-4111-8111-111111111111', requiresConfirmation: 'true' }
+    const parsed = tournamentSchema.safeParse(base)
+    expect(parsed.success).toBe(true)
+    if (parsed.success) expect(parsed.data.requiresConfirmation).toBe(false)
+  })
+})

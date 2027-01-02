@@ -7,9 +7,9 @@ To refresh, run this in the production SQL editor and **redact any token or `CRO
 select jobname, schedule, command from cron.job order by jobname;
 ```
 
-11 jobs run in production today; `prune-analytics-events` makes 12 once the Spec 0 migration is applied there.
+11 jobs run in production today; `prune-analytics-events` makes 12 once the Spec 0 migration is applied there, and `payout-watch` makes 13 once scheduled.
 
-## Jobs with a route in this repo (6)
+## Jobs with a route in this repo (7)
 
 Each sends an HTTP request with the `CRON_SECRET` bearer. If the app is down, they fail. Their schedules exist only in production's `cron.job`.
 
@@ -17,7 +17,9 @@ Each sends an HTTP request with the `CRON_SECRET` bearer. If the app is down, th
 |---|---|---|
 | `cascade-season-invitations` | `5 * * * *` | `app/api/cron/cascade-season-invitations/route.ts` |
 | `execute-account-deletions` | `30 2 * * *` | `app/api/cron/execute-account-deletions/route.ts` |
+| `confirm-to-play` | `15 * * * *` | `app/api/cron/confirm-to-play/route.ts` (**new, schedule it at deploy**; asks, reminds and releases entrants of cups with confirmation on) |
 | `fixture-reminders` | `*/10 * * * *` | `app/api/cron/fixture-reminders/route.ts` |
+| `payout-watch` | `*/30 * * * *` | `app/api/cron/payout-watch/route.ts` (**new, Spec 1c: not scheduled in production yet**, see [release-2027-01-specs-1abc.md](release-2027-01-specs-1abc.md)) |
 | `refund-abandoned-coin-discounts` | `0 * * * *` | `app/api/cron/refund-abandoned-coin-discounts/route.ts` |
 | `resolve-noshow-matches` | `0 * * * *` | `app/api/cron/resolve-noshow-matches/route.ts` |
 | `snapshot-ranks` | `5 23 * * *` | `app/api/cron/snapshot-ranks/route.ts` |

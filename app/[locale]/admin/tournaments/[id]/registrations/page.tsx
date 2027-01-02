@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { requireStaff } from '@/lib/admin/auth'
 import { RegistrationsTable, type AdminRegistrationRow } from '@/components/admin/RegistrationsTable'
+import { ConfirmationsPanel } from '@/components/admin/ConfirmationsPanel'
 import { WaitlistPanel } from '@/components/admin/WaitlistPanel'
 import { AssignSidesPanel } from '@/components/admin/AssignSidesPanel'
 import { WaiverForm } from '@/components/admin/WaiverForm'
@@ -22,7 +23,7 @@ export default async function AdminRegistrationsPage({ params }: { params: { id:
   const supabase = createClient()
   const { data: t } = await supabase
     .from('tournaments')
-    .select('id, title, status, registration_fee, max_players, game_id, format, side_a_name, side_b_name')
+    .select('id, title, status, registration_fee, max_players, game_id, format, side_a_name, side_b_name, requires_confirmation')
     .eq('id', params.id)
     .maybeSingle()
   if (!t) notFound()
@@ -33,7 +34,7 @@ export default async function AdminRegistrationsPage({ params }: { params: { id:
     supabase
       .from('tournament_registrations')
       .select(
-        'id, player_id, payment_status, registered_at, reg_display_name, reg_whatsapp, registration_details, status, replaces_registration_id, side, profiles(username, display_name)',
+        'id, player_id, payment_status, registered_at, reg_display_name, reg_whatsapp, registration_details, status, replaces_registration_id, side, confirm_requested_at, confirmed_at, profiles(username, display_name)',
       )
       .eq('tournament_id', t.id)
       .order('registered_at', { ascending: false }),
@@ -44,7 +45,7 @@ export default async function AdminRegistrationsPage({ params }: { params: { id:
       .order('granted_at', { ascending: false }),
   ])
 
-  const rows: AdminRegistrationRow[] = ((data as unknown[] | null) ?? []).map((raw) => {
+  const rows: (AdminRegistrationRow & { confirmRequestedAt: string | null; confirmedAt: string | null })[] = ((data as unknown[] | null) ?? []).map((raw) => {
     const r = raw as {
       id: string
       player_id: string
@@ -55,6 +56,8 @@ export default async function AdminRegistrationsPage({ params }: { params: { id:
       registration_details: Record<string, string> | null
       status: string
       replaces_registration_id: string | null
+      confirm_requested_at: string | null
+      confirmed_at: string | null
       profiles: ProfileRef
     }
     return {
@@ -69,6 +72,8 @@ export default async function AdminRegistrationsPage({ params }: { params: { id:
       registeredAt: r.registered_at,
       status: r.status,
       replacesRegistrationId: r.replaces_registration_id,
+      confirmRequestedAt: r.confirm_requested_at,
+      confirmedAt: r.confirmed_at,
     }
   })
 
@@ -135,6 +140,20 @@ export default async function AdminRegistrationsPage({ params }: { params: { id:
             </div>
           )}
         </div>
+      )}
+
+      {t.requires_confirmation && (
+        <ConfirmationsPanel
+          isAdmin={ctx.isAdmin}
+          rows={registeredRows
+            .filter((r) => r.paymentStatus === 'paid' && r.status === 'active')
+            .map((r) => ({
+              id: r.id,
+              name: r.regDisplayName ?? r.displayName ?? r.username ?? 'Player',
+              requestedAt: r.confirmRequestedAt,
+              confirmedAt: r.confirmedAt,
+            }))}
+        />
       )}
 
       <WaitlistPanel rows={waitlistRows} tournamentId={t.id} tournamentTitle={t.title} fields={registrationFields} />
