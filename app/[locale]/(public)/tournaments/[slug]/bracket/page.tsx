@@ -3,6 +3,9 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { computeSideTotals, loadSideBadges } from '@/lib/tournaments/side-totals'
+import { SideTotalsBanner } from '@/components/tournament/SideTotalsBanner'
 import { getStaffContext } from '@/lib/admin/auth'
 import { loadBracketView } from '@/lib/tournaments/bracket-view'
 import { GroupStage } from '@/components/bracket/GroupStage'
@@ -42,7 +45,10 @@ export async function generateMetadata({
   if (t.is_test) return hiddenMetadata('Bracket — Sentinel X')
   return buildMetadata({
     title: `Bracket — ${t.title} | Sentinel X`,
-    description: `Group standings and knockout bracket for ${t.title} on Sentinel X.`,
+    description:
+      t.format === 'intergroup'
+        ? `League table and fixtures for ${t.title} on Sentinel X.`
+        : `Group standings and knockout bracket for ${t.title} on Sentinel X.`,
     locale: params.locale,
     path: `/tournaments/${t.slug}/bracket`,
     image: DEFAULT_OG_IMAGE,
@@ -96,6 +102,22 @@ export default async function BracketPage({ params }: { params: { slug: string }
   const supabase = createClient()
   const view = await loadBracketView(supabase, t.id, t.format)
   const isEmpty = !view.hasGroups && !view.hasKnockout
+
+  let sides: Awaited<ReturnType<typeof loadSideBadges>> | null = null
+  if (t.format === 'intergroup' && view.hasGroups) {
+    const shown = new Set(view.standings.flatMap((g) => g.rows.map((r) => r.playerId)))
+    // A departed player keeps their completed fixtures, so badge those too.
+    for (const bucket of Object.values(view.fixtures))
+      for (const m of bucket) shown.add(m.playerA.id).add(m.playerB.id)
+    shown.delete('')
+    sides = await loadSideBadges(createAdminClient(), t.id, Array.from(shown))
+  }
+  const totals = sides
+    ? computeSideTotals(
+        view.fixtures.completed,
+        new Map(Object.values(sides.badges).map((b) => [b.username, b.side])),
+      )
+    : null
 
   return (
     <div className="mx-auto max-w-3xl px-4 pb-20">
@@ -152,7 +174,10 @@ export default async function BracketPage({ params }: { params: { slug: string }
         </div>
       ) : (
         <>
-          {view.hasGroups && <GroupStage standings={view.standings} fixtures={view.fixtures} />}
+          {sides && <SideTotalsBanner names={sides.names} totals={totals} />}
+          {view.hasGroups && (
+            <GroupStage standings={view.standings} fixtures={view.fixtures} sides={sides?.badges} />
+          )}
           <BracketTree rounds={view.rounds} projected={view.projected} thirdPlace={view.thirdPlaceMatch} />
         </>
       )}

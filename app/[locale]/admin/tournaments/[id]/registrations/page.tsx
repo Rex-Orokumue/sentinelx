@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { requireStaff } from '@/lib/admin/auth'
 import { RegistrationsTable, type AdminRegistrationRow } from '@/components/admin/RegistrationsTable'
 import { WaitlistPanel } from '@/components/admin/WaitlistPanel'
+import { AssignSidesPanel } from '@/components/admin/AssignSidesPanel'
 import { WaiverForm } from '@/components/admin/WaiverForm'
 import { WaiverRow, type AdminWaiver } from '@/components/admin/WaiverRow'
 import { safeFetchRegistrationFields } from '@/lib/tournaments/registration-fields'
@@ -21,7 +22,7 @@ export default async function AdminRegistrationsPage({ params }: { params: { id:
   const supabase = createClient()
   const { data: t } = await supabase
     .from('tournaments')
-    .select('id, title, status, registration_fee, max_players, game_id')
+    .select('id, title, status, registration_fee, max_players, game_id, format, side_a_name, side_b_name')
     .eq('id', params.id)
     .maybeSingle()
   if (!t) notFound()
@@ -32,7 +33,7 @@ export default async function AdminRegistrationsPage({ params }: { params: { id:
     supabase
       .from('tournament_registrations')
       .select(
-        'id, player_id, payment_status, registered_at, reg_display_name, reg_whatsapp, registration_details, status, replaces_registration_id, profiles(username, display_name)',
+        'id, player_id, payment_status, registered_at, reg_display_name, reg_whatsapp, registration_details, status, replaces_registration_id, side, profiles(username, display_name)',
       )
       .eq('tournament_id', t.id)
       .order('registered_at', { ascending: false }),
@@ -71,6 +72,13 @@ export default async function AdminRegistrationsPage({ params }: { params: { id:
     }
   })
 
+  // The same entrants bracket generation draws from (seededPaidPlayers).
+  const sideEntrants = ((data as unknown[] | null) ?? [])
+    .map((raw) => raw as { id: string; payment_status: string; status: string; side: string | null; profiles: ProfileRef })
+    .filter((r) => r.payment_status === 'paid' && r.status === 'active')
+    .map((r) => ({ registrationId: r.id, username: firstUsername(r.profiles) ?? '(no username)', side: r.side }))
+    .sort((x, y) => x.username.localeCompare(y.username))
+
   // Waitlisted players get their own panel — they're not competing yet, and
   // burying them in the main table makes them impossible to find when a slot
   // opens. The substitute autocomplete still reads from the same rows.
@@ -106,6 +114,15 @@ export default async function AdminRegistrationsPage({ params }: { params: { id:
         {registeredRows.filter((r) => r.status === 'active').length} registered
         {t.max_players != null && ` · max ${t.max_players}`}
       </p>
+
+      {t.format === 'intergroup' && (
+        <AssignSidesPanel
+          tournamentId={t.id}
+          entrants={sideEntrants}
+          names={{ side_a_name: t.side_a_name, side_b_name: t.side_b_name }}
+          editable={t.status === 'registration_open' || t.status === 'registration_closed'}
+        />
+      )}
 
       {(ctx.isAdmin || waivers.length > 0) && (
         <div className="mb-6 space-y-3">

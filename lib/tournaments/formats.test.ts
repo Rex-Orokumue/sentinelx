@@ -5,6 +5,8 @@ import {
   formatsForGame,
   isCompetitionFormat,
   isEntryUnit,
+  isLeagueTableFormat,
+  bracketFormatLabel,
 } from './formats'
 
 describe('isCompetitionFormat', () => {
@@ -61,5 +63,31 @@ describe('FORMAT_LABEL', () => {
     for (const f of COMPETITION_FORMATS) {
       expect(FORMAT_LABEL[f].length).toBeGreaterThan(0)
     }
+  })
+})
+
+describe('isLeagueTableFormat', () => {
+  it('is true for the formats a league table decides', () => {
+    expect(isLeagueTableFormat('round_robin')).toBe(true)
+    expect(isLeagueTableFormat('intergroup')).toBe(true)
+  })
+
+  it('is false for a knockout cup and anything unknown', () => {
+    expect(isLeagueTableFormat('group_knockout')).toBe(false)
+    expect(isLeagueTableFormat('other')).toBe(false)
+    expect(isLeagueTableFormat(null)).toBe(false)
+    expect(isLeagueTableFormat(undefined)).toBe(false)
+  })
+})
+
+describe('bracketFormatLabel', () => {
+  it('names each format for the public page', () => {
+    expect(bracketFormatLabel('intergroup')).toBe('Intergroup league')
+    expect(bracketFormatLabel('round_robin')).toBe('Round Robin')
+    expect(bracketFormatLabel('group_knockout')).toBe('Groups + KO')
+  })
+
+  it('shows an unknown value as it is', () => {
+    expect(bracketFormatLabel('swiss')).toBe('swiss')
   })
 })

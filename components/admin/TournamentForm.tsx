@@ -35,6 +35,8 @@ export interface TournamentFormValues {
   tournamentType: string
   seasonId: string
   format: string
+  sideAName: string
+  sideBName: string
   manualKnockoutPairing: boolean
   prizeSecond: string
   prizeThird: string
@@ -78,6 +80,7 @@ export function TournamentForm({
 
   const [modeId, setModeId] = useState(initial.modeId)
   const [formatId, setFormatId] = useState(initial.formatId)
+  const [bracketFormat, setBracketFormat] = useState(initial.format || 'group_knockout')
   const [mapId, setMapId] = useState(initial.defaultMapId)
   const [matchRuleId, setMatchRuleId] = useState(initial.matchRuleId)
 
@@ -431,13 +434,35 @@ export function TournamentForm({
             <select
               id="format"
               name="format"
-              defaultValue={initial.format || 'group_knockout'}
+              value={bracketFormat}
+              onChange={(e) => setBracketFormat(e.target.value)}
               className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-violet-500 focus:outline-none"
             >
               <option value="group_knockout">Groups + Knockout</option>
               <option value="round_robin">Round Robin (table only, no bracket)</option>
+              <option value="intergroup">Intergroup league (two sides, table only)</option>
             </select>
           </div>
+
+          {bracketFormat === 'intergroup' && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {(['A', 'B'] as const).map((side) => (
+                <div key={side} className="space-y-1.5">
+                  <label htmlFor={`side${side}Name`} className="text-sm font-medium text-slate-300">
+                    Side {side} name
+                  </label>
+                  <input
+                    id={`side${side}Name`}
+                    name={`side${side}Name`}
+                    maxLength={40}
+                    placeholder={`Group ${side}`}
+                    defaultValue={side === 'A' ? initial.sideAName : initial.sideBName}
+                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-violet-500 focus:outline-none"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
 
           <label className="flex items-start gap-2 text-sm text-slate-300">
             <input

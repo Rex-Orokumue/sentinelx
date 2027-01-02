@@ -67,7 +67,8 @@ export interface ResolveChampionInput {
 // Two branches, because the platform runs two formats:
 //   group_knockout -> a `final` match decides it, reusing the bracket helpers
 //                     the bracket page already renders from
-//   round_robin    -> no final exists; the League Table decides it
+//   round_robin,
+//   intergroup     -> no final exists; the League Table decides it
 //
 // A tie the tiebreaks cannot separate returns null. sortStandings is a stable
 // sort, so two genuinely level players come back in input order — crowning

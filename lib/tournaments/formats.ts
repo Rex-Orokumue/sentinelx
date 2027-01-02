@@ -18,6 +18,23 @@ export const FORMAT_LABEL: Record<CompetitionFormat, string> = {
   points_race: 'Points race (battle royale lobbies)',
 }
 
+// `tournaments.format` is the head-to-head SHAPE, separate from the above.
+// These two are decided by one league table: no knockout, no final, and the
+// cup completes when its last match is confirmed.
+export function isLeagueTableFormat(format: string | null | undefined): boolean {
+  return format === 'round_robin' || format === 'intergroup'
+}
+
+const BRACKET_FORMAT_LABEL: Record<string, string> = {
+  group_knockout: 'Groups + KO',
+  round_robin: 'Round Robin',
+  intergroup: 'Intergroup league',
+}
+
+export function bracketFormatLabel(format: string): string {
+  return BRACKET_FORMAT_LABEL[format] ?? format
+}
+
 export function isCompetitionFormat(v: unknown): v is CompetitionFormat {
   return typeof v === 'string' && (COMPETITION_FORMATS as readonly string[]).includes(v)
 }

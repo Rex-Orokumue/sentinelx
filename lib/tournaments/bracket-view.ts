@@ -9,6 +9,7 @@ import {
   type BracketMatch,
 } from './bracket'
 import { projectBracketRounds, type ProjectedRound } from './bracket-tree'
+import { isLeagueTableFormat } from './formats'
 import { safeFetchRegistrationFields, pickDisplayValue } from './registration-fields'
 
 // Top two of every group advance (sortStandings' advancingCount default).
@@ -175,9 +176,9 @@ export async function loadBracketView(
     // Only groups let us know the eventual bracket size up front. A straight
     // knockout has no group stage to qualify out of, so its chart is whatever
     // rounds exist — buildBracketDisplay falls back to that on an empty
-    // projection. A round_robin tournament never generates a knockout stage
+    // projection. A league-table tournament never generates a knockout stage
     // at all, regardless of group count, so it's excluded here too.
-    projected: hasGroups && format !== 'round_robin' ? projectBracketRounds((groups ?? []).length * ADVANCE_PER_GROUP) : [],
+    projected: hasGroups && !isLeagueTableFormat(format) ? projectBracketRounds((groups ?? []).length * ADVANCE_PER_GROUP) : [],
     champion: getChampion(allMatches),
     thirdPlace: getThirdPlace(allMatches),
     thirdPlaceMatch: allMatches.find((m) => m.round === 'third_place') ?? null,

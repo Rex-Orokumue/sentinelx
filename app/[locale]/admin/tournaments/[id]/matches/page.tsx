@@ -12,6 +12,7 @@ import { NoShowBanner, type FlaggedMatchRow } from '@/components/admin/NoShowBan
 import { buildAdminPlayerWhatsAppUrl, resolvePlayerPhone } from '@/lib/matches/admin-whatsapp'
 import { toDateTimeLocal } from '@/lib/format'
 import { sideName, sideUsername } from '@/lib/matches/sides'
+import { isLeagueTableFormat } from '@/lib/tournaments/formats'
 
 export const metadata: Metadata = { title: 'Matches · Admin · SentinelX' }
 
@@ -47,7 +48,7 @@ export default async function AdminMatchesPage({ params }: { params: { id: strin
   const admin = createAdminClient()
   const { data: t } = await supabase
     .from('tournaments')
-    .select('id, title')
+    .select('id, title, format')
     .eq('id', params.id)
     .maybeSingle()
   if (!t) notFound()
@@ -235,7 +236,7 @@ export default async function AdminMatchesPage({ params }: { params: { id: strin
               </div>
             </div>
           ))}
-          {(thirdPlaceMatch || thirdPlaceCandidates.length > 0) && (
+          {(thirdPlaceMatch || (!isLeagueTableFormat(t.format) && thirdPlaceCandidates.length > 0)) && (
             <div>
               <h3 className="mb-3 text-[11px] font-bold uppercase tracking-widest text-slate-500">
                 Third Place Match

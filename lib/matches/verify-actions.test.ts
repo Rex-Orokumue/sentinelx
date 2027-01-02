@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { advanceKnockout, completeTournamentIfFinal, creditThirdPlacePrize, recomputeGroupAndMaybeAdvance, recomputeGroupStats } from './verify-actions'
+import { advanceKnockout, completeTournamentIfFinal, creditThirdPlace, creditThirdPlacePrize, recomputeGroupAndMaybeAdvance, recomputeGroupStats } from './verify-actions'
 
 vi.mock('@/lib/wallet/service', () => ({ creditWallet: vi.fn() }))
 vi.mock('./season-points', () => ({ awardSeasonPoints: vi.fn() }))
@@ -181,6 +181,28 @@ describe('recomputeGroupAndMaybeAdvance — round_robin', () => {
     const { awardSeasonPoints } = await import('./season-points')
     vi.mocked(awardSeasonPoints).mockClear()
     const admin = fakeAdminForRoundRobinAdvance({ format: 'round_robin', remaining: 0, alreadyCompleted: true })
+    await recomputeGroupAndMaybeAdvance(admin as never, 't1', 'g1')
+    expect(awardSeasonPoints).not.toHaveBeenCalled()
+  })
+})
+
+describe('recomputeGroupAndMaybeAdvance — intergroup', () => {
+  it('completes the cup and awards placements once, with no knockout stage', async () => {
+    const { awardSeasonPoints } = await import('./season-points')
+    const { creditWallet } = await import('@/lib/wallet/service')
+    vi.mocked(awardSeasonPoints).mockClear()
+    vi.mocked(creditWallet).mockClear()
+    const admin = fakeAdminForRoundRobinAdvance({ format: 'intergroup', remaining: 0 })
+    await recomputeGroupAndMaybeAdvance(admin as never, 't1', 'g1')
+    await recomputeGroupAndMaybeAdvance(admin as never, 't1', 'g1')
+    expect(awardSeasonPoints).toHaveBeenCalledTimes(1)
+    expect(creditWallet).not.toHaveBeenCalled()
+  })
+
+  it('does not complete while matches remain', async () => {
+    const { awardSeasonPoints } = await import('./season-points')
+    vi.mocked(awardSeasonPoints).mockClear()
+    const admin = fakeAdminForRoundRobinAdvance({ format: 'intergroup', remaining: 1 })
     await recomputeGroupAndMaybeAdvance(admin as never, 't1', 'g1')
     expect(awardSeasonPoints).not.toHaveBeenCalled()
   })
@@ -428,5 +450,27 @@ describe('completeTournamentIfFinal — team prize split', () => {
     expect(creditWallet).toHaveBeenCalledWith(admin, 'p1', 2000, 'prize', 't1')
     expect(creditWallet).toHaveBeenCalledWith(admin, 'p3', 1000, 'prize', 't1')
     expect(creditWallet).toHaveBeenCalledTimes(4)
+  })
+})
+
+// A third-place row is not 'completed', so in a league cup it would block
+// completion for ever, and it would pay a prize that staff also pay by hand.
+describe('creditThirdPlace on a league cup', () => {
+  it.each(['intergroup', 'round_robin'])('refuses for %s and writes nothing', async (format) => {
+    const insert = vi.fn()
+    const { createAdminClient } = await import('@/lib/supabase/admin')
+    vi.mocked(createAdminClient).mockReturnValue({
+      from: () => ({
+        select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { slug: 'cup', format } }) }) }),
+        insert,
+      }),
+    } as never)
+    const form = new FormData()
+    form.set('tournamentId', 't1')
+    form.set('playerId', 'p1')
+    expect(await creditThirdPlace(undefined, form)).toEqual({
+      error: 'A league cup has no third place match. Pay third place from the wallet.',
+    })
+    expect(insert).not.toHaveBeenCalled()
   })
 })

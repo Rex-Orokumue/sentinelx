@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireStaff } from '@/lib/admin/auth'
 import { loadBracketView } from '@/lib/tournaments/bracket-view'
+import { sidesReadiness } from '@/lib/tournaments/sides'
 import {
   computePendingKnockoutRound,
   computeRearrangeableKnockoutRound,
@@ -64,6 +65,22 @@ export default async function AdminBracketPage({ params }: { params: { id: strin
     .select('*', { count: 'exact', head: true })
     .eq('tournament_id', t.id)
     .eq('payment_status', 'paid')
+
+  let sidesProblem: string | null = null
+  if (t.format === 'intergroup' && (t.status === 'registration_open' || t.status === 'registration_closed')) {
+    const { data: sideRows } = await supabase
+      .from('tournament_registrations')
+      .select('side, profiles(username)')
+      .eq('tournament_id', t.id)
+      .eq('payment_status', 'paid')
+      .eq('status', 'active')
+    const entrants = ((sideRows as unknown[] | null) ?? []).map((raw) => {
+      const r = raw as { side: string | null; profiles: { username: string | null } | { username: string | null }[] | null }
+      const profile = Array.isArray(r.profiles) ? r.profiles[0] : r.profiles
+      return { username: profile?.username ?? '(no username)', side: r.side }
+    })
+    sidesProblem = sidesReadiness(entrants).problem
+  }
 
   // Contact links for the Fixtures tab, so a stalling group match can be chased
   // from the same screen it's spotted on. Built here rather than in
@@ -143,6 +160,8 @@ export default async function AdminBracketPage({ params }: { params: { id: strin
         paidCount={paidCount ?? 0}
         roundStartDate={t.round_start_date}
         roundGapDays={t.round_gap_days}
+        intergroup={t.format === 'intergroup'}
+        blockedReason={sidesProblem}
       />
 
       {view.hasGroups && (
@@ -160,6 +179,7 @@ export default async function AdminBracketPage({ params }: { params: { id: strin
           tournamentId={t.id}
           status={t.status}
           entryUnit={t.entry_unit}
+          allowGroupMoves={t.format !== 'intergroup'}
           standings={view.standings}
           fixtures={view.fixtures}
           rounds={view.rounds}

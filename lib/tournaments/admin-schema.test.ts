@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { tournamentSchema } from './admin-schema'
+import { parseForm } from './admin-form'
 
 const valid = {
   title: 'DLS Cup',
@@ -83,6 +84,10 @@ describe('tournamentSchema', () => {
     const r2 = tournamentSchema.safeParse({ ...valid, format: 'round_robin' })
     expect(r2.success).toBe(true)
     if (r2.success) expect(r2.data.format).toBe('round_robin')
+  })
+  it('accepts the intergroup format', () => {
+    const r = tournamentSchema.safeParse({ ...valid, format: 'intergroup' })
+    expect(r.success && r.data.format).toBe('intergroup')
   })
   it('rejects an unknown format', () => {
     expect(tournamentSchema.safeParse({ ...valid, format: 'bogus' }).success).toBe(false)
@@ -206,5 +211,28 @@ describe('tournamentSchema — competition format', () => {
     })
     expect(r.success).toBe(true)
     if (r.success) expect(r.data.format).toBe('group_knockout')
+  })
+})
+
+describe('intergroup side names', () => {
+  const form = (extra: Record<string, string>) => {
+    const f = new FormData()
+    for (const [k, v] of Object.entries({ ...valid, ...extra })) if (typeof v === 'string') f.set(k, v)
+    return f
+  }
+
+  it('reads both names off the submitted form, trimmed', () => {
+    const r = parseForm(form({ format: 'intergroup', sideAName: ' Sentinel X ', sideBName: 'Rivals' }))
+    expect(r.success && [r.data.sideAName, r.data.sideBName]).toEqual(['Sentinel X', 'Rivals'])
+  })
+
+  it('leaves them empty when the form does not send them', () => {
+    const r = parseForm(form({}))
+    expect(r.success && [r.data.sideAName, r.data.sideBName]).toEqual(['', ''])
+  })
+
+  it('refuses a name longer than 40 characters', () => {
+    expect(parseForm(form({ sideAName: 'x'.repeat(41) })).success).toBe(false)
+    expect(parseForm(form({ sideBName: 'x'.repeat(41) })).success).toBe(false)
   })
 })

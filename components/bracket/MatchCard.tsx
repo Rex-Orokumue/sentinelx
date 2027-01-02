@@ -3,6 +3,8 @@ import Link from 'next/link'
 import type { BracketMatch } from '@/lib/tournaments/bracket'
 import { formatFixtureDate } from '@/lib/format'
 import { WhatsAppChip } from '@/components/shared/WhatsAppChip'
+import { SideBadge } from '@/components/tournament/SideBadge'
+import type { SideBadgeInfo } from '@/lib/tournaments/side-totals'
 
 const STATUS_BADGE: Record<string, { label: string; cls: string }> = {
   live:      { label: 'LIVE',      cls: 'bg-red-500/20 text-red-400 border-red-500/30' },
@@ -17,12 +19,15 @@ export function MatchCard({
   match,
   showGroup = false,
   contact,
+  sides,
 }: {
   match: BracketMatch
   showGroup?: boolean
   // Admin-only: pre-built wa.me links for the two players. Omitted on public
   // pages, which is what keeps player numbers out of the public bundle.
   contact?: { a: string | null; b: string | null }
+  // Intergroup cups only, keyed by username.
+  sides?: Record<string, SideBadgeInfo>
 }) {
   const badge = STATUS_BADGE[match.status] ?? STATUS_BADGE.scheduled
   const hasScore = match.score_a != null && match.score_b != null
@@ -49,8 +54,8 @@ export function MatchCard({
         )}
       </div>
       {dateLabel && <p className="mb-1.5 text-[11px] font-medium text-slate-500">{dateLabel}</p>}
-      <PlayerRow name={match.playerA.name} username={match.playerA.username} score={match.score_a} win={aWon} />
-      <PlayerRow name={match.playerB.name} username={match.playerB.username} score={match.score_b} win={bWon} />
+      <PlayerRow name={match.playerA.name} username={match.playerA.username} score={match.score_a} win={aWon} side={sides?.[match.playerA.username ?? '']} />
+      <PlayerRow name={match.playerB.name} username={match.playerB.username} score={match.score_b} win={bWon} side={sides?.[match.playerB.username ?? '']} />
     </Link>
   )
 
@@ -69,10 +74,22 @@ export function MatchCard({
   )
 }
 
-function PlayerRow({ name, username, score, win }: { name: string; username?: string | null; score: number | null; win: boolean }) {
+function PlayerRow({
+  name,
+  username,
+  score,
+  win,
+  side,
+}: {
+  name: string
+  username?: string | null
+  score: number | null
+  win: boolean
+  side?: SideBadgeInfo
+}) {
   return (
     <div className="flex items-center justify-between py-0.5">
-      <span className={`truncate text-sm ${win ? 'font-bold text-white' : 'text-slate-300'}`}><PlayerName name={name} username={username} /></span>
+      <span className={`truncate text-sm ${win ? 'font-bold text-white' : 'text-slate-300'}`}>{side && <span className="mr-1.5"><SideBadge side={side.side} sideName={side.sideName} /></span>}<PlayerName name={name} username={username} /></span>
       <span className={`ml-2 shrink-0 text-sm tabular-nums ${win ? 'font-bold text-white' : 'text-slate-400'}`}>
         {score ?? '–'}
       </span>

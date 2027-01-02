@@ -8,6 +8,7 @@ import {
   knockoutRound1,
   canMoveOutOfGroup,
   canReceiveIntoGroup,
+  crossGroupPairs,
 } from './draw'
 import { nextRoundName } from './advancement'
 
@@ -177,5 +178,70 @@ describe('knockoutRound1', () => {
       }
       expect({ n, current, count }).toEqual({ n, current: 'final', count: 1 })
     }
+  })
+})
+
+describe('crossGroupPairs', () => {
+  const side = (prefix: string, n: number) => Array.from({ length: n }, (_, i) => `${prefix}${i}`)
+  const key = (p: { a: string; b: string }) => `${p.a}-${p.b}`
+  const playersOn = (pairs: { matchday: number; a: string; b: string }[], day: number) =>
+    pairs.filter((p) => p.matchday === day).flatMap((p) => [p.a, p.b])
+
+  it('pairs every A with every B exactly once, and never two from one side', () => {
+    const A = side('a', 10)
+    const B = side('b', 10)
+    const pairs = crossGroupPairs(A, B)
+    expect(pairs).toHaveLength(100)
+    expect(new Set(pairs.map(key)).size).toBe(100)
+    expect(pairs.every((p) => A.includes(p.a) && B.includes(p.b))).toBe(true)
+  })
+
+  it('gives each of 10 v 10 players exactly one match on each of 10 matchdays', () => {
+    const pairs = crossGroupPairs(side('a', 10), side('b', 10))
+    expect(Array.from(new Set(pairs.map((p) => p.matchday)))).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+    for (let day = 0; day < 10; day++) {
+      const players = playersOn(pairs, day)
+      expect(players).toHaveLength(20)
+      expect(new Set(players).size).toBe(20)
+    }
+  })
+
+  it('rests players on the longer side when the sides are unequal', () => {
+    const pairs = crossGroupPairs(side('a', 10), side('b', 8))
+    expect(new Set(pairs.map(key)).size).toBe(80)
+    expect(pairs).toHaveLength(80)
+    expect(new Set(pairs.map((p) => p.matchday)).size).toBe(10)
+    for (let day = 0; day < 10; day++) {
+      const players = playersOn(pairs, day)
+      expect(new Set(players).size).toBe(players.length)
+    }
+  })
+
+  it('handles 1 v 5 as five matchdays of one match', () => {
+    const pairs = crossGroupPairs(['a0'], side('b', 5))
+    expect(pairs.map((p) => p.matchday)).toEqual([0, 1, 2, 3, 4])
+    expect(new Set(pairs.map(key)).size).toBe(5)
+  })
+
+  it('rotates side B by one each matchday', () => {
+    expect(crossGroupPairs(['a0', 'a1'], ['b0', 'b1'])).toEqual([
+      { matchday: 0, a: 'a0', b: 'b0' },
+      { matchday: 0, a: 'a1', b: 'b1' },
+      { matchday: 1, a: 'a0', b: 'b1' },
+      { matchday: 1, a: 'a1', b: 'b0' },
+    ])
+  })
+
+  it('refuses an empty side', () => {
+    expect(() => crossGroupPairs([], ['b0'])).toThrow('both sides')
+    expect(() => crossGroupPairs(['a0'], [])).toThrow('both sides')
+  })
+
+  it('does not change its input arrays', () => {
+    const A = Object.freeze(side('a', 3)) as string[]
+    const B = Object.freeze(side('b', 2)) as string[]
+    crossGroupPairs(A, B)
+    expect(A).toEqual(['a0', 'a1', 'a2'])
+    expect(B).toEqual(['b0', 'b1'])
   })
 })

@@ -37,9 +37,12 @@ export const tournamentSchema = z
     dataSupportWhatsapp: optionalText(20),
     tournamentType: z.enum(['open', 'community_club', 'masters', 'champions_cup']),
     seasonId: z.union([z.literal(''), z.string().uuid()]),
-    format: z.enum(['group_knockout', 'round_robin']).default('group_knockout'),
+    format: z.enum(['group_knockout', 'round_robin', 'intergroup']).default('group_knockout'),
+    // Intergroup cups only; blank shows "Group A" / "Group B".
+    sideAName: z.string().trim().max(40, 'Side names are at most 40 characters').default(''),
+    sideBName: z.string().trim().max(40, 'Side names are at most 40 characters').default(''),
     // Distinct from `format` above, which is the head-to-head SHAPE
-    // (group_knockout / round_robin). This is which engine runs at all.
+    // (group_knockout / round_robin / intergroup). This is which engine runs at all.
     competitionFormat: z.enum(['head_to_head', 'points_race']).default('head_to_head'),
     entryUnit: z.enum(['solo', 'squad']).default('solo'),
     squadSize: z.union([z.literal(''), z.coerce.number().int().min(2).max(6)]).default(''),

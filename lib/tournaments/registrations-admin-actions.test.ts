@@ -13,13 +13,14 @@ function chain(result: unknown): unknown {
 }
 
 let registrationReads = 0
+let removedSide: string | null = null
 vi.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => ({
     from: (table: string) => {
       if (table === 'profiles') return chain({ id: 'sub1', username: 'ada', display_name: 'Something Else', whatsapp_number: null })
       if (table === 'tournament_registrations') {
         // 1st read: the disqualified registration. 2nd: no waitlist row for the substitute.
-        const row = registrationReads++ === 0 ? { id: 'r1', player_id: 'p1', status: 'disqualified' } : null
+        const row = registrationReads++ === 0 ? { id: 'r1', player_id: 'p1', status: 'disqualified', side: removedSide } : null
         return { select: () => chain(row), insert }
       }
       return chain(null)
@@ -41,5 +42,21 @@ describe('addSubstitute — registration name', () => {
     await addSubstitute(undefined, form)
 
     expect(insert).toHaveBeenCalledWith(expect.objectContaining({ reg_display_name: 'ada' }))
+  })
+})
+
+describe('addSubstitute — intergroup side', () => {
+  it('puts the substitute on the side of the player they replace', async () => {
+    registrationReads = 0
+    removedSide = 'b'
+    insert.mockClear()
+    const form = new FormData()
+    form.set('tournamentId', 't1')
+    form.set('disqualifiedRegistrationId', 'r1')
+    form.set('username', 'ada')
+
+    await addSubstitute(undefined, form)
+
+    expect(insert).toHaveBeenCalledWith(expect.objectContaining({ side: 'b' }))
   })
 })

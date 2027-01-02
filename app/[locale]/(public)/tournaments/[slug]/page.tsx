@@ -26,6 +26,7 @@ import { isClosedWithoutWinner } from '@/lib/tournaments/no-winner'
 import { gameGenreEmoji } from '@/lib/games/genre-emoji'
 import { splitRules } from '@/lib/tournaments/split-rules'
 import { safeFetchRegistrationFields } from '@/lib/tournaments/registration-fields'
+import { bracketFormatLabel } from '@/lib/tournaments/formats'
 
 const STATUS: Record<string, { label: string; cls: string }> = {
   active:              { label: 'LIVE',        cls: 'bg-red-500/20 text-red-400 border-red-500/30' },
@@ -280,7 +281,7 @@ export default async function TournamentDetailPage({
         />
         <Stat
           label="Format"
-          value={t.format === 'group_knockout' ? 'Groups + KO' : t.format === 'round_robin' ? 'Round Robin' : t.format}
+          value={bracketFormatLabel(t.format)}
         />
       </div>
 
