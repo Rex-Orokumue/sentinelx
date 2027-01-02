@@ -20,10 +20,10 @@ export interface MatchWindow {
 
 // The span a kick-off may fall in: from the match day to the end of the round gap.
 // `end` is exclusive.
-export function matchWindow(args: { scheduledAt: string; roundGapDays: number }): MatchWindow {
+export function matchWindow(args: { scheduledAt: string; roundGapDays: number; playBy?: string | null }): MatchWindow {
   return {
     start: new Date(args.scheduledAt).toISOString(),
-    end: addRoundGapDays(args.scheduledAt, args.roundGapDays),
+    end: args.playBy ? new Date(args.playBy).toISOString() : addRoundGapDays(args.scheduledAt, args.roundGapDays),
   }
 }
 
