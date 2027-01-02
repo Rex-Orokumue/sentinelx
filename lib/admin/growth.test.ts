@@ -131,7 +131,7 @@ describe('loadGrowth', () => {
     const chain: Record<string, unknown> = {
       then: (resolve: (v: unknown) => unknown) => resolve({ data: null, count: null, error: { message: 'permission denied' } }),
     }
-    for (const m of ['select', 'eq', 'gte', 'order', 'limit']) chain[m] = () => chain
+    for (const m of ['select', 'eq', 'gte', 'lte', 'order', 'limit']) chain[m] = () => chain
     await expect(loadGrowth({ from: () => chain } as never, NOW)).rejects.toThrow('permission denied')
   })
 })
