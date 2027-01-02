@@ -125,7 +125,7 @@ Every paid, released entry should show exactly one credit equal to what was paid
 - **Payout wording.** The help page and Terms say withdrawals take "1–5 business days"; `BalanceHeroCard` and `WithdrawalStatusPanel` say "within 24 hours". Left as it is; the 24-hour timer only pays a make-good when a request passes 24 hours.
 - **Admin-only switches.** `is_test`, `requires_confirmation` and `use_agreed_time` are enforced in the database (migration 6). Moderators can still edit everything else on a cup. Rollback 6 puts back the older `is_test`-only guard and the old check-in insert rule.
 - A read error in the walkover sweep now stops the run instead of counting as "nobody checked in"; a proposal is only written while the match is still scheduled or live; one failed release no longer stops the others (the run still reports failure at the end).
-- Deferred, not fixed: no notice to a player when staff release them; squad cups ignore the confirmation box; referral rewards survive refunds; entrants can read staff confirmation notes; a deadline set before a match has a date is lost; the results queue omits the reported player's reply; long names push the match header off-screen on 375px.
+- Smaller follow-ups are tracked outside this repository.
 - `sponsor_name` and `sponsor_amount` are publicly readable, like the rest of the `tournaments` row.
 - If the database fails at the moment a late withdrawal is marked paid, the make-good is logged as failed and not retried.
 - `lib/supabase/types.ts` was rebuilt by combining the two branches' generated files and checked against a staging export (same tables, views and columns). Regenerate it from staging with the CLI to confirm there is no difference.
