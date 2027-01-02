@@ -4,6 +4,7 @@ import { requireStaff } from '@/lib/admin/auth'
 import { StatCard } from '@/components/admin/StatCard'
 import { RecomputeButton } from '@/components/admin/RecomputeButton'
 import { TodayList } from '@/components/admin/TodayList'
+import { MarkStepDone } from '@/components/admin/MarkStepDone'
 import { getTodayQueue } from '@/lib/admin/today-queue'
 import Link from 'next/link'
 import { getAdminNotificationQueue, type AdminNotificationType } from '@/lib/admin/notification-queue'
@@ -38,7 +39,11 @@ export default async function AdminHomePage() {
             {today.items.length > 5 ? `All ${today.items.length} →` : 'Open →'}
           </Link>
         </div>
-        <TodayList items={today.items.slice(0, 5)} nextClosing={today.nextClosing} />
+        <TodayList
+          items={today.items.slice(0, 5)}
+          nextClosing={today.nextClosing}
+          renderAction={(item) => <MarkStepDone item={item} />}
+        />
       </div>
 
       <h2 className="mb-4 text-[11px] font-bold uppercase tracking-widest text-slate-500">

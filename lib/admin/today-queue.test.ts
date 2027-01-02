@@ -50,6 +50,34 @@ describe('getTodayQueue', () => {
     expect(items).toEqual([expect.objectContaining({ kind: 'cadence_gap', href: '/admin/templates', severity: 'due_soon' })])
   })
 
+  it('surfaces an overdue promo step with a one-tap tick', async () => {
+    const step = (o: Record<string, unknown>) => ({ tournament_id: 'c1', step_key: 'poster_status', due_at: '2027-01-09T09:00:00Z', done_at: null, ...o })
+    const { items } = await queue({
+      tournaments: [cup({})],
+      tournament_promo_steps: [step({}), step({ step_key: 'reminder', done_at: '2027-01-09T10:00:00Z' }), step({ step_key: 'last_call', due_at: '2027-01-19T09:00:00Z' })],
+    })
+    expect(items).toEqual([expect.objectContaining({
+      kind: 'promo_step', severity: 'overdue', href: '/admin/tournaments/c1/promote', title: 'Post the poster as a WhatsApp Status',
+      action: { type: 'mark_promo_step', tournamentId: 'c1', stepKey: 'poster_status' },
+    })])
+  })
+
+  it('drops sign-up steps once registration is over, and old steps of finished cups', async () => {
+    const step = (o: Record<string, unknown>) => ({ tournament_id: 'c1', due_at: '2027-01-09T09:00:00Z', done_at: null, ...o })
+    const closed = await queue({ tournaments: [cup({ status: 'active' })], tournament_promo_steps: [step({ step_key: 'last_call' }), step({ step_key: 'round_results' })] })
+    expect(closed.items.filter((i) => i.kind === 'promo_step').map((i) => i.action?.stepKey)).toEqual(['round_results'])
+    const old = await queue({ tournaments: [cup({ status: 'completed' })], tournament_promo_steps: [step({ step_key: 'winners', due_at: '2027-01-02T09:00:00Z' })] })
+    expect(old.items.filter((i) => i.kind === 'promo_step')).toEqual([])
+  })
+
+  it('flags an under-filled cup close to its deadline', async () => {
+    const { items } = await queue({
+      tournaments: [cup({ registration_end: '2027-01-12T09:00:00Z' })],
+      tournament_registrations: [{ tournament_id: 'c1', payment_status: 'paid' }, { tournament_id: 'c1', payment_status: 'pending' }],
+    })
+    expect(items).toEqual([expect.objectContaining({ kind: 'underfilled_cup', subtitle: 'DLS Cup — 1 of 24 places', severity: 'due_soon', href: '/admin/tournaments/c1/promote' })])
+  })
+
   it('is empty and names the next cup to close when nothing needs doing', async () => {
     const result = await queue({ tournaments: [cup({})] })
     expect(result.items).toEqual([])

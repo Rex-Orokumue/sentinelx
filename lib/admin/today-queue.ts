@@ -6,6 +6,13 @@ import type { AdminNotificationItem } from './notification-copy'
 import { cadenceGap } from './cadence'
 import { buildItem, rankToday, visibleForRole, type TodayItem, type TodayKind } from './today'
 import { payoutState } from './payout-timer'
+import { isUnderfilled } from './today'
+import { promoStepLabel } from '@/lib/tournaments/promo-schedule'
+
+// Steps that only make sense while players can still sign up.
+const SIGNUP_STEPS = ['announce_community', 'poster_status', 'partner_groups', 'reminder', 'last_call']
+// A finished cup's last steps stop nagging after this long.
+const FINISHED_STEP_MS = 7 * 86_400_000
 
 export interface TodayQueue {
   items: TodayItem[]
@@ -26,7 +33,7 @@ export async function getTodayQueue(role: StaffRole, now: Date = new Date()): Pr
     role === 'admin' ? fetchWithdrawalItems(supabase) : Promise.resolve([]),
     supabase
       .from('tournaments')
-      .select('id, title, status, registration_start, registration_end, created_at, is_test')
+      .select('id, title, status, max_players, registration_start, registration_end, created_at, is_test')
       .eq('is_test', false),
   ])
   const cups = cupRows ?? []
@@ -47,6 +54,54 @@ export async function getTodayQueue(role: StaffRole, now: Date = new Date()): Pr
     items.push(
       buildItem(
         { kind: 'close_registration', title: 'Close registration and draw', subtitle: c.title, createdAt: end, dueAt: end, href: `/admin/tournaments/${c.id}/bracket` },
+        now,
+      ),
+    )
+  }
+
+  const [{ data: steps }, { data: entries }] = await Promise.all([
+    supabase.from('tournament_promo_steps').select('tournament_id, step_key, due_at').is('done_at', null).lt('due_at', now.toISOString()),
+    open.length
+      ? supabase.from('tournament_registrations').select('tournament_id').in('tournament_id', open.map((c) => c.id)).eq('payment_status', 'paid')
+      : Promise.resolve({ data: [] as { tournament_id: string }[] }),
+  ])
+
+  const cupById = new Map(cups.map((c) => [c.id, c]))
+  for (const s of steps ?? []) {
+    const cup = cupById.get(s.tournament_id)
+    if (!cup || cup.status === 'draft' || cup.status === 'cancelled') continue
+    if (cup.status !== 'registration_open' && SIGNUP_STEPS.includes(s.step_key)) continue
+    if (cup.status === 'completed' && now.getTime() - Date.parse(s.due_at) > FINISHED_STEP_MS) continue
+    items.push(
+      buildItem(
+        {
+          kind: 'promo_step',
+          title: promoStepLabel(s.step_key),
+          subtitle: cup.title,
+          createdAt: s.due_at,
+          dueAt: s.due_at,
+          href: `/admin/tournaments/${cup.id}/promote`,
+          action: { type: 'mark_promo_step', tournamentId: cup.id, stepKey: s.step_key },
+        },
+        now,
+      ),
+    )
+  }
+
+  for (const c of open) {
+    const entrants = (entries ?? []).filter((e) => e.tournament_id === c.id).length
+    if (!isUnderfilled({ ...c, entrants }, now)) continue
+    items.push(
+      buildItem(
+        {
+          kind: 'underfilled_cup',
+          title: 'Cup is under half full',
+          subtitle: `${c.title} — ${entrants} of ${c.max_players} places`,
+          createdAt: now.toISOString(),
+          dueAt: c.registration_end,
+          severity: 'due_soon',
+          href: `/admin/tournaments/${c.id}/promote`,
+        },
         now,
       ),
     )

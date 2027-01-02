@@ -6,6 +6,7 @@ import { requireStaff, requireAdmin } from '@/lib/admin/auth'
 import { type TournamentInput } from './admin-schema'
 import { parseForm } from './admin-form'
 import { slugify } from './slug'
+import { createPromoSteps } from './promo-service'
 import { missingForPublish } from './readiness'
 import { manualCreditWallet } from '@/lib/admin/wallet-actions'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -205,6 +206,19 @@ export async function openRegistration(
     .update({ status: 'registration_open' })
     .eq('id', id)
   if (error) return { error: 'Could not open registration.' }
+
+  // A failure here is logged, not returned: the cup is already open, and the checklist can be added from its page.
+  await createPromoSteps(
+    createAdminClient(),
+    id,
+    {
+      registrationStart: t.registration_start,
+      registrationEnd: t.registration_end,
+      tournamentStart: t.tournament_start,
+      tournamentEnd: t.tournament_end,
+    },
+    new Date(),
+  )
 
   void broadcastInApp({
     type: 'tournament_announced',

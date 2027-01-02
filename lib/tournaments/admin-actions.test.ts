@@ -12,7 +12,7 @@ vi.mock('@/lib/matches/verify-actions', () => ({ recomputeGroupStats: vi.fn() })
 vi.mock('@/lib/notifications/inbox', () => ({ broadcastInApp: vi.fn() }))
 vi.mock('@/lib/notifications/push', () => ({ broadcastPush: vi.fn() }))
 
-import { createTournament } from './admin-actions'
+import { createTournament, openRegistration } from './admin-actions'
 
 const tables: Record<string, Record<string, unknown>[]> = {}
 function form(extra: Record<string, string>) {
@@ -39,5 +39,24 @@ describe('createTournament', () => {
   it('defaults to no sponsor', async () => {
     await createTournament(undefined, form({}))
     expect(tables.tournaments[0]).toMatchObject({ sponsor_name: null, sponsor_amount: 0 })
+  })
+})
+
+describe('openRegistration', () => {
+  const draft = {
+    id: 'c1', status: 'draft', title: 'DLS Cup', game_id: 'g1', max_players: 16, registration_fee: 500, prize_pool: 4000,
+    registration_start: '2027-01-04T08:00:00Z', registration_end: '2027-01-10T20:00:00Z',
+    tournament_start: '2027-01-11T17:00:00Z', tournament_end: '2027-01-17T20:00:00Z',
+  }
+  const publish = () => { const fd = new FormData(); fd.set('id', 'c1'); return openRegistration(undefined, fd) }
+
+  it('creates the promo checklist once', async () => {
+    tables.tournaments = [{ ...draft }]
+    tables.tournament_promo_steps = []
+    expect(await publish()).toEqual({ success: true })
+    expect(tables.tournament_promo_steps).toHaveLength(8)
+    tables.tournaments[0].status = 'draft'
+    await publish()
+    expect(tables.tournament_promo_steps).toHaveLength(8)
   })
 })
