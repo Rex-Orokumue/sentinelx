@@ -1658,6 +1658,13 @@ export type Database = {
             foreignKeyName: "groups_tournament_id_fkey"
             columns: ["tournament_id"]
             isOneToOne: false
+            referencedRelation: "v_cup_running"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "groups_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
             referencedRelation: "v_real_tournaments"
             referencedColumns: ["id"]
           },
@@ -1929,6 +1936,13 @@ export type Database = {
             columns: ["tournament_id"]
             isOneToOne: false
             referencedRelation: "v_cup_fill"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "manual_tournament_payments_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_running"
             referencedColumns: ["tournament_id"]
           },
           {
@@ -2508,6 +2522,7 @@ export type Database = {
           team_b_id: string | null
           tournament_id: string
           updated_at: string
+          walkover_outcome: string | null
           walkover_proposed_at: string | null
           walkover_proposed_reason: string | null
           walkover_proposed_side: string | null
@@ -2542,6 +2557,7 @@ export type Database = {
           team_b_id?: string | null
           tournament_id: string
           updated_at?: string
+          walkover_outcome?: string | null
           walkover_proposed_at?: string | null
           walkover_proposed_reason?: string | null
           walkover_proposed_side?: string | null
@@ -2574,6 +2590,7 @@ export type Database = {
           team_b_id?: string | null
           tournament_id?: string
           updated_at?: string
+          walkover_outcome?: string | null
           walkover_proposed_at?: string | null
           walkover_proposed_reason?: string | null
           walkover_proposed_side?: string | null
@@ -2641,6 +2658,13 @@ export type Database = {
             columns: ["tournament_id"]
             isOneToOne: false
             referencedRelation: "v_cup_fill"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "matches_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_running"
             referencedColumns: ["tournament_id"]
           },
           {
@@ -3626,6 +3650,13 @@ export type Database = {
             foreignKeyName: "season_ranking_points_tournament_id_fkey"
             columns: ["tournament_id"]
             isOneToOne: false
+            referencedRelation: "v_cup_running"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "season_ranking_points_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
             referencedRelation: "v_real_tournaments"
             referencedColumns: ["id"]
           },
@@ -3778,6 +3809,13 @@ export type Database = {
             columns: ["tournament_id"]
             isOneToOne: false
             referencedRelation: "v_cup_fill"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "squads_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_running"
             referencedColumns: ["tournament_id"]
           },
           {
@@ -4059,6 +4097,13 @@ export type Database = {
             foreignKeyName: "tournament_entrants_tournament_id_fkey"
             columns: ["tournament_id"]
             isOneToOne: false
+            referencedRelation: "v_cup_running"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_entrants_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
             referencedRelation: "v_real_tournaments"
             referencedColumns: ["id"]
           },
@@ -4133,6 +4178,13 @@ export type Database = {
             foreignKeyName: "tournament_fee_waivers_tournament_id_fkey"
             columns: ["tournament_id"]
             isOneToOne: false
+            referencedRelation: "v_cup_running"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_fee_waivers_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
             referencedRelation: "v_real_tournaments"
             referencedColumns: ["id"]
           },
@@ -4197,6 +4249,13 @@ export type Database = {
             columns: ["tournament_id"]
             isOneToOne: false
             referencedRelation: "v_cup_fill"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_invitations_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_running"
             referencedColumns: ["tournament_id"]
           },
           {
@@ -4361,6 +4420,13 @@ export type Database = {
             foreignKeyName: "tournament_promo_steps_tournament_id_fkey"
             columns: ["tournament_id"]
             isOneToOne: false
+            referencedRelation: "v_cup_running"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_promo_steps_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
             referencedRelation: "v_real_tournaments"
             referencedColumns: ["id"]
           },
@@ -4516,6 +4582,13 @@ export type Database = {
             foreignKeyName: "tournament_registrations_tournament_id_fkey"
             columns: ["tournament_id"]
             isOneToOne: false
+            referencedRelation: "v_cup_running"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_registrations_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
             referencedRelation: "v_real_tournaments"
             referencedColumns: ["id"]
           },
@@ -4579,6 +4652,13 @@ export type Database = {
             columns: ["tournament_id"]
             isOneToOne: false
             referencedRelation: "v_cup_fill"
+            referencedColumns: ["tournament_id"]
+          },
+          {
+            foreignKeyName: "tournament_stages_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "v_cup_running"
             referencedColumns: ["tournament_id"]
           },
           {
@@ -5122,6 +5202,27 @@ export type Database = {
           returning_entrants: number | null
           returning_pct: number | null
           slug: string | null
+          title: string | null
+          tournament_id: string | null
+          tournament_start: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_cup_running: {
+        Row: {
+          asked: number | null
+          confirmed_pct: number | null
+          fixtures: number | null
+          hours_to_resolve: number | null
+          noshow_pct: number | null
+          offers: number | null
+          overrun_days: number | null
+          played_in_time_pct: number | null
+          proposals_confirmed: number | null
+          proposals_overridden: number | null
+          refilled: number | null
+          released: number | null
           title: string | null
           tournament_id: string | null
           tournament_start: string | null

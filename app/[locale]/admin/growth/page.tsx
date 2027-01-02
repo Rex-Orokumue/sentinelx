@@ -186,6 +186,32 @@ export default async function AdminGrowthPage() {
         )}
       </Section>
 
+      <Section title="How cups ran">
+        {s.running.length === 0 ? (
+          <Empty>No cup has closed registration yet.</Empty>
+        ) : (
+          <ul className="space-y-2">
+            {s.running.map((r) => (
+              <li key={r.id} className="rounded-2xl border border-slate-800 bg-slate-900 p-4 text-xs text-slate-400">
+                <p className="mb-1 text-sm font-bold text-white">{r.title}</p>
+                <p>
+                  {r.overrunDays === null ? 'Not finished' : `${r.overrunDays} days over plan`} · {r.fixtures} fixtures ·{' '}
+                  {percent(r.playedInTimePct)} played by the deadline · {percent(r.noShowPct)} no-shows
+                </p>
+                <p>
+                  Proposals: {r.proposalsConfirmed} confirmed, {r.proposalsOverridden} overridden ·{' '}
+                  {r.hoursToResolve === null ? '—' : `${r.hoursToResolve}h`} from deadline to decision
+                </p>
+                <p>
+                  Confirmation: {percent(r.confirmedPct)} of {r.asked} · {r.released} released · {r.refilled} of {r.offers}{' '}
+                  waitlist offers taken
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
       <Section title="Cadence">
         {s.cadence.daysSinceLastCup === null ? (
           <Empty>No cup has started yet.</Empty>

@@ -72,6 +72,24 @@ export type GrowthSnapshot = {
     acceptedSets: number
   } | null
   cadence: { daysSinceLastCup: number | null; overdue: boolean }
+  running: CupRunning[]
+}
+
+export type CupRunning = {
+  id: string
+  title: string
+  overrunDays: number | null
+  fixtures: number
+  playedInTimePct: number | null
+  noShowPct: number | null
+  proposalsConfirmed: number
+  proposalsOverridden: number
+  hoursToResolve: number | null
+  asked: number
+  confirmedPct: number | null
+  released: number
+  refilled: number
+  offers: number
 }
 
 const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 1000) / 10 : null)
@@ -93,7 +111,7 @@ export async function loadGrowth(admin: SupabaseClient<Database>, now = new Date
   const weekStart = mondayOf(today)
   const funnelFrom = addDays(weekStart, -7 * (FUNNEL_WEEKS - 1))
 
-  const [active, funnel, firstEvent, cups, repeat, gap, payout, disputes, cadence, agreements] = await Promise.all([
+  const [active, funnel, firstEvent, cups, repeat, gap, payout, disputes, cadence, agreements, running] = await Promise.all([
     read(admin.from('v_weekly_active_players').select('*').eq('week_start', weekStart)),
     read(admin.from('v_signup_funnel_weekly').select('*').order('week_start', { ascending: false }).limit(12)),
     read(admin.from('analytics_events').select('created_at').order('created_at', { ascending: true }).limit(1)),
@@ -118,6 +136,7 @@ export async function loadGrowth(admin: SupabaseClient<Database>, now = new Date
         .order('week_start', { ascending: false })
         .limit(12),
     ),
+    read(admin.from('v_cup_running').select('*').order('tournament_start', { ascending: false }).limit(CUPS_SHOWN)),
   ])
 
   const weeks = [...(funnel.data ?? [])].sort((a, b) => String(b.week_start).localeCompare(String(a.week_start)))
@@ -216,5 +235,23 @@ export async function loadGrowth(admin: SupabaseClient<Database>, now = new Date
         }
       : null,
     cadence: { daysSinceLastCup, overdue: daysSinceLastCup !== null && daysSinceLastCup > CADENCE_WARNING_DAYS },
+    running: [...(running.data ?? [])]
+      .sort((a, b) => String(b.tournament_start).localeCompare(String(a.tournament_start)))
+      .map((r) => ({
+        id: r.tournament_id ?? '',
+        title: r.title ?? 'Untitled cup',
+        overrunDays: r.overrun_days,
+        fixtures: r.fixtures ?? 0,
+        playedInTimePct: r.played_in_time_pct,
+        noShowPct: r.noshow_pct,
+        proposalsConfirmed: r.proposals_confirmed ?? 0,
+        proposalsOverridden: r.proposals_overridden ?? 0,
+        hoursToResolve: r.hours_to_resolve,
+        asked: r.asked ?? 0,
+        confirmedPct: r.confirmed_pct,
+        released: r.released ?? 0,
+        refilled: r.refilled ?? 0,
+        offers: r.offers ?? 0,
+      })),
   }
 }
