@@ -262,7 +262,7 @@ BEGIN
   IF v_taken >= v_t.max_players THEN RETURN jsonb_build_object('status', 'full'); END IF;
 
   UPDATE tournament_registrations
-     SET status = 'active', payment_status = 'paid', offer_expires_at = NULL
+     SET status = 'active', payment_status = 'paid', offer_expires_at = NULL, confirmed_at = now()
    WHERE id = p_reg;
   RETURN jsonb_build_object('status', 'ok', 'tournament_id', v_t.id);
 END;

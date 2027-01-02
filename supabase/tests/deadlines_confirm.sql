@@ -81,6 +81,7 @@ begin
   if (r->>'registration_id')::uuid <> w5 then raise exception 'expired offer must pass on: %', r; end if;
   r := public.accept_waitlist_offer(w5, p[5]);
   if r->>'status' <> 'ok' then raise exception 'accept: %', r; end if;
+  if (select confirmed_at from public.tournament_registrations where id = w5) is null then raise exception 'accepting must count as confirming'; end if;
   r := public.accept_waitlist_offer(w5, p[5]);
   if r->>'status' <> 'already' then raise exception 'repeat accept: %', r; end if;
 
