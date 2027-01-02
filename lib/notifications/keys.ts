@@ -14,3 +14,6 @@ export const mastersInviteKey = (tournamentId: string, playerId: string) => `sea
 // Fixture scheduling: one notice per proposal set / accepted slot / player.
 export const proposalKey = (setId: string, playerId: string) => `match_proposal:${setId}:${playerId}`
 export const agreedKey = (proposalId: string, playerId: string) => `match_agreed:${proposalId}:${playerId}`
+export const reminder60Key = (matchId: string, playerId: string, agreedAt: string) => `reminder60:${matchId}:${playerId}:${agreedAt}`
+export const reminder15Key = (matchId: string, playerId: string, agreedAt: string) => `reminder15:${matchId}:${playerId}:${agreedAt}`
+export const proposalNudgeKey = (setId: string, playerId: string) => `match_proposal_nudge:${setId}:${playerId}`

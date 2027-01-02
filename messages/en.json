@@ -89,6 +89,10 @@
         "title": "Prize credited",
         "body": "{amount} has been approved for withdrawal."
       },
+      "matchReminderAt": {
+        "title": "Kick-off at {when} WAT",
+        "body": "{tournament} · vs {opponent}"
+      },
       "matchTimeProposed": {
         "title": "Pick a match time",
         "body": "{fromName} suggested times for your {tournament} match — pick one"

@@ -89,6 +89,10 @@
         "title": "Gains crédités",
         "body": "{amount} a été approuvé pour retrait."
       },
+      "matchReminderAt": {
+        "title": "Coup d’envoi à {when} WAT",
+        "body": "{tournament} · contre {opponent}"
+      },
       "matchTimeProposed": {
         "title": "Choisissez l’heure du match",
         "body": "{fromName} a proposé des horaires pour votre match {tournament} — choisissez-en un"

@@ -41,6 +41,7 @@ export type NotificationInput =
   | { type: 'prize_credited'; amount: string }
   | { type: 'match_reminder'; tournament: string; opponent: string }
   | { type: 'new_follower'; followerName: string }
+  | { type: 'match_reminder_at'; tournament: string; opponent: string; when: string }
   | { type: 'match_time_proposed'; fromName: string; tournament: string }
   | { type: 'match_time_agreed'; opponent: string; tournament: string; when: string }
   | {
@@ -83,6 +84,8 @@ const PUSH_TYPE: Record<NotificationInput['type'], PushNotificationType> = {
   wager_settled: 'wager_settled',
   prize_credited: 'prize_credited',
   match_reminder: 'match_reminder',
+  // Same opt-out as the one-hour reminder.
+  match_reminder_at: 'match_reminder',
   match_time_proposed: 'match_time_proposed',
   match_time_agreed: 'match_time_agreed',
   new_follower: 'new_follower',
@@ -214,6 +217,11 @@ export function renderNotification(input: NotificationInput, t: Translate): Rend
       return {
         title: t('matchReminder.title'),
         body: t('matchReminder.body', { tournament: input.tournament, opponent: input.opponent }),
+      }
+    case 'match_reminder_at':
+      return {
+        title: t('matchReminderAt.title', { when: input.when }),
+        body: t('matchReminderAt.body', { tournament: input.tournament, opponent: input.opponent }),
       }
     case 'match_time_proposed':
       return {
