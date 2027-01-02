@@ -196,6 +196,16 @@ Elite Cup reuses the existing Masters invitation/cascade flow (`lib/seasons/invi
 
 ---
 
+## Rebuild Phase 1a — Fixture scheduling (built, not yet in production)
+
+- ✅ The two sides agree a kick-off time in the Match Room (up to three suggestions a set, three sets a side).
+- ✅ Reminders around the agreed time and one nudge for an unanswered suggestion.
+- ✅ Per-cup switch for check-in from 15 minutes before to 30 minutes after the agreed time (off by default).
+- ✅ Consent line for the shared WhatsApp number; report and block from the fixture; staff queue and time override.
+- ✅ Agreement measures on `/admin/growth`.
+- ⬜ Apply the migrations to production and deploy (`docs/ops/specs-1ab-release.md`).
+- ⬜ Mobile app support for agreed times; keep the per-cup switch off until it ships.
+
 ## Follow-ups / tech debt
 
 - ✅ **Middleware 25s timeout fix (production incident):** Vercel's runtime error data showed `/middleware`
