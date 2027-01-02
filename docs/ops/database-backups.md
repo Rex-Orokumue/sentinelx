@@ -9,7 +9,7 @@ Production is on Supabase's free plan, which has no automatic backups. This sets
 3. The encrypted file goes to a Backblaze B2 bucket. It keeps 14 daily copies and 6 monthly ones (the copy of the 1st).
 4. On success it pings a dead-man switch (healthchecks.io). If no ping arrives, you get an email. This also catches GitHub silently disabling the schedule.
 
-The repository is **public**, so Actions minutes are free and unlimited, and logs are world-readable. The script never prints the connection string; secrets are masked; the workflow has `contents: read` only and does not run on pull requests, so forks cannot reach the secrets.
+While the repository is **public**, Actions minutes are free and unlimited and logs are world-readable. If it is made **private** (recommended), see "If the repository is private" below; the job still fits the free allowance. The script never prints the connection string; secrets are masked; the workflow has `contents: read` only and does not run on pull requests, so forks cannot reach the secrets.
 
 ## Why these choices (limits checked 2027-01-02, confirm before relying on them)
 
@@ -21,6 +21,12 @@ The repository is **public**, so Actions minutes are free and unlimited, and log
 | healthchecks.io | Free plan (**to confirm** current limits) | Emails if a daily ping is missing. |
 | cPanel cron | Rejected | Shared hosting is unlikely to have `pg_dump` 17 (**unchecked**), and a backup beside the site fails together with it. |
 | Task on Rex's computer | Fallback only | Only runs when the computer is on. |
+
+## If the repository is private
+
+GitHub Free includes **$12 of Actions compute a month** for private repositories, about 2,000 minutes on a standard Linux runner at $0.006/minute ([billing docs](https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions)). Without a payment method on file, jobs are **blocked** at the limit rather than billed. Estimate from recent runs (PR checks and cPanel builds each take about 3 to 4 minutes): the backup ~3 min x 30 = ~90, PR checks ~4 min x ~40 pushes = ~160, cPanel builds ~4 x ~10 = ~40. Total about 300 of 2,000. If the quota ever runs out the backup is blocked too, and the healthchecks.io email tells you. Check **Settings -> Billing -> Usage** after the first month.
+
+Nothing else in the repo relies on it being public. The cPanel build's one-day artifact retention is about keeping generated keys out of public view; private makes that safer, not different. Logs and secrets handling stay as described.
 
 ## Setup (Rex, one step at a time)
 
