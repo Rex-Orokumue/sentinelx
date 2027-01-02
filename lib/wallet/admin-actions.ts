@@ -31,7 +31,9 @@ export async function resolveWalletWithdrawal(
   if (!wr) return { error: 'Request not found.' }
   if (wr.status !== 'pending') return { error: 'This request has already been resolved.' }
 
-  const { error } = await admin
+  // Only a request that is still pending can change, so of two admins acting at once exactly
+  // one gets a row back. Everything after this (refund, notices) is that admin's alone.
+  const { data: changed, error } = await admin
     .from('withdrawal_requests')
     .update({
       status: action === 'paid' ? 'paid' : 'rejected',
@@ -39,11 +41,17 @@ export async function resolveWalletWithdrawal(
       resolved_at: new Date().toISOString(),
     })
     .eq('id', id)
+    .eq('status', 'pending')
+    .select('id')
   if (error) return { error: 'Could not resolve the request. Please try again.' }
+  if (!changed?.length) return { error: 'This request has already been resolved.' }
+
+  let refundFailed = false
 
   if (action === 'rejected') {
     // The debited amount was reserved at request time — give it back.
-    await creditWallet(admin, wr.player_id, wr.amount, 'withdrawal_reversal', id, note)
+    const refund = await creditWallet(admin, wr.player_id, wr.amount, 'withdrawal_reversal', id, note)
+    refundFailed = !refund.ok
   }
 
   if (action === 'paid') {
@@ -58,6 +66,19 @@ export async function resolveWalletWithdrawal(
       body: note ? `Your withdrawal request was rejected: ${note}` : 'Your withdrawal request was rejected.',
       link: '/dashboard/wallet',
     })
+  }
+
+  if (refundFailed) {
+    // The request cannot be rejected again, so leave a trace that outlives this screen. No
+    // revalidate here: it would drop the row from the queue and the error with it.
+    const { error: noteError } = await admin
+      .from('withdrawal_requests')
+      .update({ admin_note: `${note} — REFUND FAILED, check the wallet` })
+      .eq('id', id)
+    if (noteError) console.error('[wallet] could not mark a failed refund', { id, message: noteError.message })
+    return {
+      error: `The request is rejected, but the ${formatNaira(wr.amount)} refund failed. Check the player’s wallet history, and credit it by hand if the refund is not there.`,
+    }
   }
 
   revalidatePath('/admin/wallet')
