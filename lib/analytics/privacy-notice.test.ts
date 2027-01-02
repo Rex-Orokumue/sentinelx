@@ -35,6 +35,26 @@ beforeAll(async () => {
 }, 60_000)
 
 describe.each([['en', en], ['fr', fr], ['pcm', pcm]] as const)('privacy page (%s)', (_locale, catalogue) => {
+  it('lists the processors production uses, and no inactive ones', async () => {
+    const text = JSON.stringify(catalogue.privacy)
+    for (const name of ['Resend', 'Zolarux']) expect(catalogue.privacy.s4List).toContain(name)
+    expect(text).not.toMatch(/Termii|\bMeta\b/)
+  })
+
+  it('does not call the required WhatsApp number optional, or say Paystack alone keeps bank details', () => {
+    const { s2ProfileList, s2TournamentList, dataUses } = catalogue.privacy
+    const number = s2ProfileList.split('</li>').find((item) => item.includes('WhatsApp'))!
+    expect(number).not.toMatch(/optional|facultatif|opt in|consentez/i)
+    expect(number).toMatch(/opponent|adversaires/i)
+    expect(dataUses.whatsapp.basis).not.toMatch(/opt in|adhérez/i)
+    expect(s2TournamentList).not.toMatch(/not by us|pas par nous|no be us/i)
+  })
+
+  it('says a full event log stops recording instead of deleting early', () => {
+    expect(catalogue.privacy.s2AutoList).not.toMatch(/oldest first|plus anciens|old ones first/i)
+    expect(catalogue.privacy.s2AutoList).toMatch(/500,000|500 000/)
+  })
+
   it('names the hosting provider, Supabase and Paystack, and not Vercel', async () => {
     messages = catalogue as typeof en
     const page = (await Page()) as ReactElement<{ sections: { id: string; body: ReactNode }[] }>
