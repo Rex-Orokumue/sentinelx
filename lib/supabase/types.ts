@@ -2155,6 +2155,55 @@ export type Database = {
           },
         ]
       }
+      match_noshow_reports: {
+        Row: {
+          check_in_snapshot: NonNullable<Json>
+          created_at: string
+          id: string
+          match_id: string
+          reported_side: string
+          reporter_id: string
+          responded_at: string | null
+          response_note: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          check_in_snapshot?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          match_id: string
+          reported_side: string
+          reporter_id: string
+          responded_at?: string | null
+          response_note?: string | null
+        }
+        Update: {
+          check_in_snapshot?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          match_id?: string
+          reported_side?: string
+          reporter_id?: string
+          responded_at?: string | null
+          response_note?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_noshow_reports_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_noshow_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       match_reports: {
         Row: {
           created_at: string
@@ -2445,6 +2494,7 @@ export type Database = {
           id: string
           is_full_day: boolean
           noshow_flagged_at: string | null
+          play_by: string | null
           player_a_id: string | null
           player_b_id: string | null
           replay_url: string | null
@@ -2458,6 +2508,9 @@ export type Database = {
           team_b_id: string | null
           tournament_id: string
           updated_at: string
+          walkover_proposed_at: string | null
+          walkover_proposed_reason: string | null
+          walkover_proposed_side: string | null
           youtube_stream_url: string | null
           match_window_end: string | null
         }
@@ -2475,6 +2528,7 @@ export type Database = {
           id?: string
           is_full_day?: boolean
           noshow_flagged_at?: string | null
+          play_by?: string | null
           player_a_id?: string | null
           player_b_id?: string | null
           replay_url?: string | null
@@ -2488,6 +2542,9 @@ export type Database = {
           team_b_id?: string | null
           tournament_id: string
           updated_at?: string
+          walkover_proposed_at?: string | null
+          walkover_proposed_reason?: string | null
+          walkover_proposed_side?: string | null
           youtube_stream_url?: string | null
         }
         Update: {
@@ -2503,6 +2560,7 @@ export type Database = {
           id?: string
           is_full_day?: boolean
           noshow_flagged_at?: string | null
+          play_by?: string | null
           player_a_id?: string | null
           player_b_id?: string | null
           replay_url?: string | null
@@ -2516,6 +2574,9 @@ export type Database = {
           team_b_id?: string | null
           tournament_id?: string
           updated_at?: string
+          walkover_proposed_at?: string | null
+          walkover_proposed_reason?: string | null
+          walkover_proposed_side?: string | null
           youtube_stream_url?: string | null
         }
         Relationships: [
@@ -4309,12 +4370,17 @@ export type Database = {
         Row: {
           coin_discount_naira: number
           coins_used: number
+          confirm_note: string | null
+          confirm_requested_at: string | null
+          confirmed_at: string | null
           disqualification_note: string | null
           disqualified_at: string | null
           entrant_id: string | null
           fee_waived: boolean
           id: string
           joining_squad_id: string | null
+          offer_expires_at: string | null
+          offered_at: string | null
           paid_attempt_id: string | null
           payment_source: string | null
           payment_status: string
@@ -4324,6 +4390,7 @@ export type Database = {
           reg_whatsapp: string | null
           registered_at: string
           registration_details: NonNullable<Json>
+          release_reason: string | null
           replaces_registration_id: string | null
           side: string | null
           status: string
@@ -4333,12 +4400,17 @@ export type Database = {
         Insert: {
           coin_discount_naira?: number
           coins_used?: number
+          confirm_note?: string | null
+          confirm_requested_at?: string | null
+          confirmed_at?: string | null
           disqualification_note?: string | null
           disqualified_at?: string | null
           entrant_id?: string | null
           fee_waived?: boolean
           id?: string
           joining_squad_id?: string | null
+          offer_expires_at?: string | null
+          offered_at?: string | null
           paid_attempt_id?: string | null
           payment_source?: string | null
           payment_status?: string
@@ -4348,6 +4420,7 @@ export type Database = {
           reg_whatsapp?: string | null
           registered_at?: string
           registration_details?: NonNullable<Json>
+          release_reason?: string | null
           replaces_registration_id?: string | null
           side?: string | null
           status?: string
@@ -4356,12 +4429,17 @@ export type Database = {
         Update: {
           coin_discount_naira?: number
           coins_used?: number
+          confirm_note?: string | null
+          confirm_requested_at?: string | null
+          confirmed_at?: string | null
           disqualification_note?: string | null
           disqualified_at?: string | null
           entrant_id?: string | null
           fee_waived?: boolean
           id?: string
           joining_squad_id?: string | null
+          offer_expires_at?: string | null
+          offered_at?: string | null
           paid_attempt_id?: string | null
           payment_source?: string | null
           payment_status?: string
@@ -4371,6 +4449,7 @@ export type Database = {
           reg_whatsapp?: string | null
           registered_at?: string
           registration_details?: NonNullable<Json>
+          release_reason?: string | null
           replaces_registration_id?: string | null
           side?: string | null
           status?: string
@@ -4586,6 +4665,7 @@ export type Database = {
           registration_end: string | null
           registration_fee: number
           registration_start: string | null
+          requires_confirmation: boolean
           round_gap_days: number
           round_start_date: string | null
           rules: string | null
@@ -4634,6 +4714,7 @@ export type Database = {
           registration_end?: string | null
           registration_fee?: number
           registration_start?: string | null
+          requires_confirmation?: boolean
           round_gap_days?: number
           round_start_date?: string | null
           rules?: string | null
@@ -4681,6 +4762,7 @@ export type Database = {
           registration_end?: string | null
           registration_fee?: number
           registration_start?: string | null
+          requires_confirmation?: boolean
           round_gap_days?: number
           round_start_date?: string | null
           rules?: string | null
@@ -5157,6 +5239,10 @@ export type Database = {
         Args: { p_invitation: string; p_player: string }
         Returns: Json
       }
+      accept_waitlist_offer: {
+        Args: { p_actor: string; p_reg: string }
+        Returns: Json
+      }
       analytics_auth_users: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -5207,6 +5293,10 @@ export type Database = {
           p_whatsapp: string
         }
         Returns: undefined
+      }
+      confirm_registration: {
+        Args: { p_actor: string; p_note?: string; p_reg: string }
+        Returns: Json
       }
       dm_can_message: {
         Args: { p_sender: string; p_thread: string }
@@ -5282,6 +5372,7 @@ export type Database = {
         }
         Returns: string
       }
+      offer_waitlist_spot: { Args: { p_tournament: string }; Returns: Json }
       pay_invitation_from_wallet: {
         Args: { p_invitation: string; p_player: string }
         Returns: Json
@@ -5305,6 +5396,10 @@ export type Database = {
           p_reference: string
           p_tournament: string
         }
+        Returns: Json
+      }
+      release_unconfirmed_registration: {
+        Args: { p_reason?: string; p_reg: string }
         Returns: Json
       }
       respond_match_time: {
