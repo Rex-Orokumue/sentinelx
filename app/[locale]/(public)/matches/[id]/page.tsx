@@ -4,15 +4,18 @@ import { frameUrlFor } from '@/lib/store/cosmetics'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { createAdminClient } from '@/lib/supabase/admin'
 import { VideoEmbed } from '@/components/match/VideoEmbed'
 import { ResultSubmissionForm } from '@/components/match/ResultSubmissionForm'
 import { CheckInPanel } from '@/components/match/CheckInPanel'
 import { AgreeTimeCard, type AgreeTimeCardProps } from '@/components/match/AgreeTimeCard'
 import { MatchStepBar } from '@/components/match/MatchStepBar'
 import { getMatchScheduling } from '@/lib/matches/scheduling-view'
+import { OpponentSafetyControls } from '@/components/match/OpponentSafetyControls'
+import { blockedOpponentIds } from '@/lib/matches/contact-safety'
+import { buildOpponentWhatsAppUrl } from '@/lib/dashboard/fixtures'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { checkInTiming, checkInWindow, effectiveAgreedAt } from '@/lib/matches/check-in'
-import { currentMatchStep } from '@/lib/matches/scheduling'
+import { canShowOpponentNumber, currentMatchStep } from '@/lib/matches/scheduling'
 import { PLATFORM_TIMEZONE } from '@/lib/time/zone'
 import { buildMetadata, hiddenMetadata } from '@/lib/seo/metadata'
 import type { Locale } from '@/i18n/locales'
@@ -91,7 +94,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
 }
 
 const MATCH_SELECT =
-  'id, round, status, score_a, score_b, scheduled_at, is_full_day, youtube_stream_url, replay_url, player_a_id, player_b_id, team_a_id, team_b_id, ' +
+  'id, tournament_id, round, status, score_a, score_b, scheduled_at, is_full_day, youtube_stream_url, replay_url, player_a_id, player_b_id, team_a_id, team_b_id, ' +
   'agreed_at, tournaments(title, slug, is_test, card_image_url, use_agreed_time, round_gap_days, games(name, icon_url, slug, category)), ' +
   'player_a:profiles!matches_player_a_id_fkey(username, display_name, avatar_url, membership_tier, equipped_avatar_border), ' +
   'player_b:profiles!matches_player_b_id_fkey(username, display_name, avatar_url, membership_tier, equipped_avatar_border), ' +
@@ -107,6 +110,7 @@ type MatchRow = {
   scheduled_at: string | null
   is_full_day: boolean
   agreed_at: string | null
+  tournament_id: string
   youtube_stream_url: string | null
   replay_url: string | null
   player_a_id: string | null
@@ -325,8 +329,36 @@ export default async function MatchCentrePage({
           },
         })
       : null
+  // The opponent's number, for the two sides of an agreed fixture only. A
+  // squad's contact is its captain.
+  const iAmSideA = user?.id === m.player_a_id || user?.id === firstSquad(m.team_a)?.captain_id
+  const iAmSideB = user?.id === m.player_b_id || user?.id === firstSquad(m.team_b)?.captain_id
+  const contactId = iAmSideA
+    ? (m.player_b_id ?? firstSquad(m.team_b)?.captain_id)
+    : iAmSideB
+      ? (m.player_a_id ?? firstSquad(m.team_a)?.captain_id)
+      : null
+  let whatsappUrl: string | null = null
+  if (scheduling && m.agreed_at && contactId) {
+    const admin = createAdminClient()
+    const blocked = await blockedOpponentIds(admin, user!.id, [contactId])
+    if (canShowOpponentNumber({ blockedEitherWay: blocked.has(contactId), hideForMinors: false })) {
+      const { data: reg } = await admin
+        .from('tournament_registrations')
+        .select('reg_whatsapp')
+        .eq('tournament_id', m.tournament_id)
+        .eq('player_id', contactId)
+        .maybeSingle()
+      whatsappUrl = buildOpponentWhatsAppUrl({
+        opponentWhatsapp: reg?.reg_whatsapp,
+        opponentName: myOpponentDisplayName,
+        tournamentTitle: m.tournaments?.title ?? 'the tournament',
+        agreedAt: m.agreed_at,
+      })
+    }
+  }
   const cardProps: AgreeTimeCardProps | null = scheduling
-    ? { matchId: m.id, opponentName: myOpponentDisplayName, ...scheduling.card }
+    ? { matchId: m.id, opponentName: myOpponentDisplayName, whatsappUrl, ...scheduling.card }
     : null
 
   const { data: wagerRows } = await supabase
@@ -517,6 +549,9 @@ export default async function MatchCentrePage({
       )}
 
       {cardProps && <AgreeTimeCard {...cardProps} />}
+      {isParticipant && (m.player_b_id || m.team_b_id) && (
+        <OpponentSafetyControls matchId={m.id} opponentName={myOpponentDisplayName} />
+      )}
 
       {/* Participant: presence, before any result exists to submit */}
       {showCheckIn && (

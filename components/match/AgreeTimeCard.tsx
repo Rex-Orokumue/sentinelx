@@ -23,6 +23,8 @@ export interface AgreeTimeCardProps {
   pending: { id: string; label: string }[]
   customMin: string
   customMax: string
+  // Set only once a time is agreed and neither side has blocked the other.
+  whatsappUrl?: string | null
 }
 
 const PRIMARY = 'w-full rounded-xl bg-violet-600 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-violet-500 disabled:opacity-60'
@@ -144,6 +146,7 @@ function Waiting(props: AgreeTimeCardProps) {
 
 export function AgreeTimeCard(props: AgreeTimeCardProps) {
   const t = useTranslations('matchScheduling')
+  const safety = useTranslations('matchSafety')
   const [changing, setChanging] = useState(false)
   const { view, canAct, limitReached, agreedLabel } = props
   const mayPropose = canAct && !limitReached && (view === 'none' || (view === 'agreed' && changing))
@@ -152,6 +155,19 @@ export function AgreeTimeCard(props: AgreeTimeCardProps) {
     <section className="mb-6 rounded-2xl border border-slate-800 bg-slate-900 p-5">
       <h3 className="text-sm font-bold text-white">{t('title')}</h3>
       {agreedLabel && <p className="mt-2 text-lg font-black text-emerald-400">{t('agreed', { when: agreedLabel })}</p>}
+      {agreedLabel && props.whatsappUrl && (
+        <div className="mt-2">
+          <p className="text-[11px] text-slate-500">{safety('consent')}</p>
+          <a
+            href={props.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 inline-flex rounded-lg border border-[#25D366]/30 px-3 py-1.5 text-xs font-bold text-[#25D366] hover:bg-[#25D366]/10"
+          >
+            WhatsApp {props.opponentName}
+          </a>
+        </div>
+      )}
       {view === 'locked' && <p className="mt-1 text-xs text-slate-500">{t('locked')}</p>}
       {view === 'received' && <Received {...props} />}
       {view === 'waiting' && <Waiting {...props} />}

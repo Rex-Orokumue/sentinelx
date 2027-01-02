@@ -991,5 +991,30 @@
       "own_proposal": "Vous ne pouvez pas accepter votre propre proposition.",
       "failed": "Une erreur s’est produite. Veuillez réessayer."
     }
+  },
+  "matchSafety": {
+    "consent": "Votre adversaire peut voir votre numéro WhatsApp pour ce match.",
+    "report": "Signaler {opponent}",
+    "block": "Bloquer {opponent}",
+    "reason": "Motif",
+    "note": "Que s’est-il passé ? (facultatif)",
+    "sendReport": "Envoyer le signalement",
+    "reportSent": "Signalement envoyé. Un administrateur va l’examiner.",
+    "blockExplain": "Vous ne verrez plus vos numéros WhatsApp respectifs et ne pourrez plus vous écrire. Le match doit quand même être joué.",
+    "confirmBlock": "Bloquer",
+    "blocked": "Bloqué.",
+    "reasons": {
+      "harassment": "Harcèlement",
+      "spam": "Spam",
+      "inappropriate": "Comportement inapproprié",
+      "other": "Autre"
+    },
+    "errors": {
+      "login_required": "Veuillez d’abord vous connecter.",
+      "not_participant": "Vous ne jouez pas ce match.",
+      "bad_reason": "Choisissez un motif.",
+      "already_reported": "Vous avez déjà un signalement ouvert pour ce match.",
+      "failed": "Une erreur s’est produite. Veuillez réessayer."
+    }
   }
 }

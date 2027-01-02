@@ -1,4 +1,5 @@
 'use client'
+import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useFormState } from 'react-dom'
 import { useState } from 'react'
@@ -286,6 +287,7 @@ function WaitlistForm({
         defaultValue={prefill.whatsapp}
         placeholder="+234…"
       />
+      <NumberConsent />
       {registrationFields.map((f) => (
         <Field
           key={f.fieldKey}
@@ -427,6 +429,7 @@ function RegisterForm({
           defaultValue={prefill.whatsapp}
           placeholder="+234…"
         />
+        <NumberConsent />
         {registrationFields.map((f) => (
           <Field
             key={f.fieldKey}
@@ -489,4 +492,10 @@ function RegisterForm({
       </p>
     </>
   )
+}
+
+// Opponents are shown this number so they can arrange the match.
+function NumberConsent() {
+  const t = useTranslations('matchSafety')
+  return <p className="text-[11px] text-slate-500">{t('consent')}</p>
 }

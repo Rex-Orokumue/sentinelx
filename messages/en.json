@@ -991,5 +991,30 @@
       "own_proposal": "You can't accept your own suggestion.",
       "failed": "Something went wrong. Please try again."
     }
+  },
+  "matchSafety": {
+    "consent": "Your opponent can see your WhatsApp number for this match.",
+    "report": "Report {opponent}",
+    "block": "Block {opponent}",
+    "reason": "Reason",
+    "note": "What happened? (optional)",
+    "sendReport": "Send report",
+    "reportSent": "Report sent. An admin will look at it.",
+    "blockExplain": "You will not see each other’s WhatsApp number and you can no longer message each other. The match still has to be played.",
+    "confirmBlock": "Block",
+    "blocked": "Blocked.",
+    "reasons": {
+      "harassment": "Harassment",
+      "spam": "Spam",
+      "inappropriate": "Inappropriate behaviour",
+      "other": "Other"
+    },
+    "errors": {
+      "login_required": "Please log in first.",
+      "not_participant": "You're not playing in this match.",
+      "bad_reason": "Pick a reason.",
+      "already_reported": "You already have an open report for this match.",
+      "failed": "Something went wrong. Please try again."
+    }
   }
 }

@@ -6,6 +6,7 @@ vi.mock('react-dom', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-dom')>()),
   useFormState: () => [undefined, () => {}],
 }))
+vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }))
 vi.mock('@/lib/tournaments/actions', () => ({ registerForTournament: vi.fn() }))
 vi.mock('@/lib/tournaments/waitlist-actions', () => ({ joinWaitlist: vi.fn() }))
 vi.mock('./RegistrationGate', () => ({ RegistrationGate: () => null }))

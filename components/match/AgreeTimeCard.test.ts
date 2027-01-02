@@ -79,6 +79,13 @@ describe('AgreeTimeCard', () => {
     expect(html).not.toContain('name="slot"')
   })
 
+  it('offers WhatsApp with the consent line once a time is agreed', () => {
+    const html = render({ view: 'agreed', agreedLabel: 'Fri 20:00', whatsappUrl: 'https://wa.me/234?text=x' })
+    expect(html).toContain('href="https://wa.me/234?text=x"')
+    expect(html).toContain('Your opponent can see your WhatsApp number for this match.')
+    expect(render({ view: 'agreed', agreedLabel: 'Fri 20:00' })).not.toContain('wa.me')
+  })
+
   it('fixes the time once check-in has opened', () => {
     const html = render({ view: 'locked', agreedLabel: 'Fri 20:00' })
     expect(html).not.toContain('Change time')

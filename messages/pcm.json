@@ -991,5 +991,30 @@
       "own_proposal": "You no fit accept your own suggestion.",
       "failed": "Something spoil. Try again."
     }
+  },
+  "matchSafety": {
+    "consent": "Your opponent fit see your WhatsApp number for this match.",
+    "report": "Report {opponent}",
+    "block": "Block {opponent}",
+    "reason": "Reason",
+    "note": "Wetin happen? (if you want)",
+    "sendReport": "Send report",
+    "reportSent": "Report don go. Admin go look am.",
+    "blockExplain": "Una no go see each other WhatsApp number again and you no fit message each other. Una still need play the match.",
+    "confirmBlock": "Block",
+    "blocked": "E don block.",
+    "reasons": {
+      "harassment": "Harassment",
+      "spam": "Spam",
+      "inappropriate": "Bad behaviour",
+      "other": "Another thing"
+    },
+    "errors": {
+      "login_required": "Abeg log in first.",
+      "not_participant": "You no dey play this match.",
+      "bad_reason": "Pick reason.",
+      "already_reported": "You get open report for this match already.",
+      "failed": "Something spoil. Try again."
+    }
   }
 }

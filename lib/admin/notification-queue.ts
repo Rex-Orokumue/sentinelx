@@ -5,6 +5,7 @@ import {
   exchangeListingNotification,
   resultNotification,
   withdrawalNotification,
+  matchReportNotification,
   noSubmissionNotification,
   sortByCreatedAtDesc,
   type AdminNotificationItem,
@@ -146,16 +147,45 @@ async function fetchResultItems(supabase: SupabaseClient): Promise<AdminNotifica
   ]
 }
 
+async function fetchReportItems(supabase: SupabaseClient): Promise<AdminNotificationItem[]> {
+  type Name = { username: string | null } | { username: string | null }[] | null
+  const usernameOf = (n: Name) => (Array.isArray(n) ? n[0] : n)?.username ?? 'Player'
+  const { data } = await supabase
+    .from('match_reports')
+    .select(
+      'match_id, reason_code, created_at, ' +
+        'reporter:profiles!match_reports_reporter_id_fkey(username), reported:profiles!match_reports_reported_id_fkey(username)',
+    )
+    .is('resolved_at', null)
+  const rows = (data ?? []) as unknown as {
+    match_id: string
+    reason_code: string
+    created_at: string
+    reporter: Name
+    reported: Name
+  }[]
+  return rows.map((r) =>
+    matchReportNotification({
+      matchId: r.match_id,
+      reporterName: usernameOf(r.reporter),
+      reportedName: usernameOf(r.reported),
+      reasonCode: r.reason_code,
+      createdAt: r.created_at,
+    }),
+  )
+}
+
 export async function getAdminNotificationQueue(
   staffRole: 'admin' | 'moderator',
 ): Promise<AdminNotificationItem[]> {
   const supabase = createClient()
 
-  const [exchangeItems, resultItems, withdrawalItems] = await Promise.all([
+  const [exchangeItems, resultItems, withdrawalItems, reportItems] = await Promise.all([
     fetchExchangeItems(supabase),
     fetchResultItems(supabase),
     staffRole === 'admin' ? fetchWithdrawalItems(supabase) : Promise.resolve([]),
+    fetchReportItems(supabase),
   ])
 
-  return sortByCreatedAtDesc([...exchangeItems, ...resultItems, ...withdrawalItems])
+  return sortByCreatedAtDesc([...exchangeItems, ...resultItems, ...withdrawalItems, ...reportItems])
 }
