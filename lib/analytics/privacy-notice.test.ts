@@ -42,7 +42,7 @@ describe.each([['en', en], ['fr', fr], ['pcm', pcm]] as const)('privacy page (%s
     const text = renderToStaticMarkup(createElement(Fragment, null, body))
 
     expect(text).not.toContain('Vercel')
-    for (const name of ['Listed Hosting', 'Supabase', 'Paystack']) expect(text).toContain(name)
+    for (const name of ['Listed Hosting', 'Supabase', 'Paystack', 'YouTube', (catalogue === fr ? 'Connexion Google' : 'Google sign-in')]) expect(text).toContain(name)
   })
 
   it('explains the visit-counting cookie', async () => {
