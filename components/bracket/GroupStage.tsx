@@ -52,7 +52,7 @@ export function GroupStage({
   return (
     <section className="mb-10">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-base font-bold text-white">Group Stage</h2>
+        <h2 className="text-base font-bold text-white">{sides ? 'League Table' : 'Group Stage'}</h2>
         <div className="flex gap-1 rounded-lg border border-slate-800 bg-slate-900 p-1">
           <TabButton active={tab === 'table'} onClick={() => setTab('table')}>Table</TabButton>
           <TabButton active={tab === 'fixtures'} onClick={() => setTab('fixtures')}>Fixtures</TabButton>

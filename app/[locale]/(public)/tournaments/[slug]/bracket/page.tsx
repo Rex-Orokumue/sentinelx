@@ -44,7 +44,10 @@ export async function generateMetadata({
   if (!t) return { title: 'Bracket — Sentinel X' }
   return buildMetadata({
     title: `Bracket — ${t.title} | Sentinel X`,
-    description: `Group standings and knockout bracket for ${t.title} on Sentinel X.`,
+    description:
+      t.format === 'intergroup'
+        ? `League table and fixtures for ${t.title} on Sentinel X.`
+        : `Group standings and knockout bracket for ${t.title} on Sentinel X.`,
     locale: params.locale,
     path: `/tournaments/${t.slug}/bracket`,
     image: DEFAULT_OG_IMAGE,
