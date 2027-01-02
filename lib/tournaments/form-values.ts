@@ -125,7 +125,7 @@ export function valuesFromRow(t: TournamentRow): TournamentFormValues {
     sponsorName: t.sponsor_name ?? '',
     sponsorAmount: t.sponsor_amount ? String(t.sponsor_amount) : '',
     isTest: t.is_test,
-    useAgreedTime: t.use_agreed_time,
-    requiresConfirmation: t.requires_confirmation,
+    useAgreedTime: t.use_agreed_time ?? false,
+    requiresConfirmation: t.requires_confirmation ?? false,
   }
 }

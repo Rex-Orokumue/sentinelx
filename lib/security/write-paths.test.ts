@@ -22,13 +22,13 @@ const SERVER_ONLY_WRITE_TABLES = [
   // supabase/migrations/20261228090000_measure_and_tidy.sql
   'analytics_events',
   'cron_heartbeats',
-  // supabase/migrations/20270102072000_fixture_scheduling.sql
+  // supabase/migrations/20270102190000_fixture_scheduling.sql
   'match_time_proposals',
   'match_agreed_time_log',
   'match_reports',
-  // supabase/migrations/20270102110000_deadlines_confirm_to_play.sql
+  // supabase/migrations/20270102190200_deadlines_confirm_to_play.sql
   'match_noshow_reports',
-  // supabase/migrations/20270102100000_admin_speed_and_promo_kit.sql
+  // supabase/migrations/20270102190400_admin_speed_and_promo_kit.sql
   'tournament_templates',
   'tournament_promo_steps',
   'platform_settings',

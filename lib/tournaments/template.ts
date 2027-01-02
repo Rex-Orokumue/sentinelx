@@ -8,12 +8,12 @@ export const TEMPLATE_FIELDS = [
   'gameId', 'description', 'bannerUrl', 'cardImageUrl', 'registrationFee', 'acceptsCoins', 'prizePool', 'prizeSecond',
   'prizeThird', 'maxPlayers', 'rules', 'dataSupportText', 'dataSupportWhatsapp', 'tournamentType', 'seasonId', 'format',
   'competitionFormat', 'entryUnit', 'squadSize', 'modeId', 'formatId', 'defaultMapId', 'matchRuleId', 'matchTypeId',
-  'manualKnockoutPairing', 'sponsorName', 'sponsorAmount',
+  'manualKnockoutPairing', 'sponsorName', 'sponsorAmount', 'useAgreedTime', 'requiresConfirmation',
 ] as const
 
 // Decided per cup, never carried by a template.
 export const TEMPLATE_EXCLUDED = [
-  'title', 'slug', 'registrationStart', 'registrationEnd', 'tournamentStart', 'tournamentEnd', 'isTest',
+  'title', 'slug', 'registrationStart', 'registrationEnd', 'tournamentStart', 'tournamentEnd', 'isTest', 'sideAName', 'sideBName',
 ] as const
 
 export type TemplateValues = Pick<TournamentFormValues, (typeof TEMPLATE_FIELDS)[number]>

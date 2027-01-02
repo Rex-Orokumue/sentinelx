@@ -214,7 +214,7 @@ Follow-ups:
 - ✅ Per-cup switch for check-in from 15 minutes before to 30 minutes after the agreed time (off by default).
 - ✅ Consent line for the shared WhatsApp number; report and block from the fixture; staff queue and time override.
 - ✅ Agreement measures on `/admin/growth`.
-- ⬜ Apply the migrations to production and deploy (`docs/ops/specs-1ab-release.md`).
+- ⬜ Apply the migrations to production and deploy (`docs/ops/release-2027-01-specs-1abc.md`).
 - ⬜ Mobile app support for agreed times; keep the per-cup switch off until it ships.
 
 ## Rebuild Phase 1b — Deadlines, walkovers and confirm-to-play (built, not yet in production)
@@ -224,7 +224,7 @@ Follow-ups:
 - ✅ Optional "confirm you're playing" per cup, with release and wallet refund (off for existing cups).
 - ✅ Timed waitlist offers for free solo cups.
 - ✅ "How cups ran" on `/admin/growth`.
-- ⬜ Apply the migrations, deploy and schedule the `confirm-to-play` cron (`docs/ops/specs-1ab-release.md`).
+- ⬜ Apply the migrations, deploy and schedule the `confirm-to-play` cron (`docs/ops/release-2027-01-specs-1abc.md`).
 - ⬜ Waitlist while registration is open for paid cups (needs a money-handling decision).
 - ⬜ Mobile app screens for no-show reports, confirmation and offers.
 
@@ -238,7 +238,7 @@ Follow-ups:
 | 1c.2 | Promo checklist and announcement kit | ✅ built |
 | 1c.3 | 24-hour payout timer, alerts and make-good | ✅ built |
 | 1c.4 | Cup finance, calendar and growth measures | ✅ built |
-| 1c.5 | Production release (`docs/ops/spec-1c-release.md`) | ⬜ |
+| 1c.5 | Production release (`docs/ops/release-2027-01-specs-1abc.md`) | ⬜ |
 
 ---
 

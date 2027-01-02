@@ -19,7 +19,7 @@ Each sends an HTTP request with the `CRON_SECRET` bearer. If the app is down, th
 | `execute-account-deletions` | `30 2 * * *` | `app/api/cron/execute-account-deletions/route.ts` |
 | `confirm-to-play` | `15 * * * *` | `app/api/cron/confirm-to-play/route.ts` (**new, schedule it at deploy**; asks, reminds and releases entrants of cups with confirmation on) |
 | `fixture-reminders` | `*/10 * * * *` | `app/api/cron/fixture-reminders/route.ts` |
-| `payout-watch` | `*/30 * * * *` | `app/api/cron/payout-watch/route.ts` (**new, Spec 1c: not scheduled in production yet**, see [spec-1c-release.md](spec-1c-release.md)) |
+| `payout-watch` | `*/30 * * * *` | `app/api/cron/payout-watch/route.ts` (**new, Spec 1c: not scheduled in production yet**, see [release-2027-01-specs-1abc.md](release-2027-01-specs-1abc.md)) |
 | `refund-abandoned-coin-discounts` | `0 * * * *` | `app/api/cron/refund-abandoned-coin-discounts/route.ts` |
 | `resolve-noshow-matches` | `0 * * * *` | `app/api/cron/resolve-noshow-matches/route.ts` |
 | `snapshot-ranks` | `5 23 * * *` | `app/api/cron/snapshot-ranks/route.ts` |

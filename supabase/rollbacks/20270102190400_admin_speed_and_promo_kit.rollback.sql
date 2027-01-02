@@ -1,4 +1,4 @@
--- Undoes supabase/migrations/20270102100000_admin_speed_and_promo_kit.sql.
+-- Undoes supabase/migrations/20270102190400_admin_speed_and_promo_kit.sql.
 -- DESTROYS templates, promo ticks, platform settings and sponsor amounts.
 -- Roll the app back first: code that reads these columns fails once they are gone.
 -- Make-good coin rows already credited stay, so 'payout_make_good' stays in the source

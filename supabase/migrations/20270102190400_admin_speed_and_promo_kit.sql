@@ -1,6 +1,6 @@
 -- Spec 1c: cup templates, promo checklist, platform settings, sponsor amounts and the late-payout make-good.
 -- Additive, except that sx_coin_transactions accepts one more source.
--- Rollback: supabase/rollbacks/20270102100000_admin_speed_and_promo_kit.rollback.sql
+-- Rollback: supabase/rollbacks/20270102190400_admin_speed_and_promo_kit.rollback.sql
 
 ALTER TABLE public.tournaments
   ADD COLUMN sponsor_name text,

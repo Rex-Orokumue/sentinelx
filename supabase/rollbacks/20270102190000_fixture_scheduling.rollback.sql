@@ -1,4 +1,4 @@
--- Undoes supabase/migrations/20270102072000_fixture_scheduling.sql.
+-- Undoes supabase/migrations/20270102190000_fixture_scheduling.sql.
 -- Roll the web app back FIRST: it reads matches.agreed_at and tournaments.use_agreed_time.
 -- Deletes all proposals, opponent reports and the staff time log.
 BEGIN;
