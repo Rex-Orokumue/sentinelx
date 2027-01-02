@@ -12,6 +12,7 @@ export const GROWTH_TARGETS = {
 } as const
 
 const FUNNEL_WEEKS = 4
+const SERIES_WEEKS = 12
 const CUPS_SHOWN = 8
 const CADENCE_WARNING_DAYS = 7
 
@@ -25,9 +26,15 @@ export type GrowthCup = {
   returningPct: number | null
 }
 
+export type DataIssue = { id: string; title: string; problem: string }
+export type WeekPoint = { weekStart: string; signups: number; entered: number; settled: boolean }
+
 export type GrowthSnapshot = {
   weekStart: string
   eventsSince: string | null
+  totals: { registered: number; confirmed: number; profileCompleted: number; enteredAny: number; active7d: number } | null
+  series: WeekPoint[]
+  dataIssues: DataIssue[]
   thisWeek: {
     playingActive: number
     enteredActive: number
@@ -36,7 +43,12 @@ export type GrowthSnapshot = {
     enteredWithin7dPct: number | null
   }
   funnel: {
-    from: string
+    // The settled sign-up weeks the funnel and the "entered within 7 days" card both read. Null when none exist yet.
+    from: string | null
+    to: string | null
+    weeks: number
+    // Newer sign-up weeks whose 7 days are not over. Shown apart and left out of every rate.
+    stillOpen: { confirmed: number; entered: number }
     signupStarts: number
     confirmed: number
     profileCompleted: number
@@ -62,6 +74,35 @@ export type GrowthSnapshot = {
   cadence: { daysSinceLastCup: number | null; overdue: boolean }
 }
 
+type TournamentRow = { id: string; title: string | null; status: string | null; tournament_start: string | null }
+
+const STALE_AFTER_DAYS = 7
+const FAR_FUTURE_DAYS = 60
+const EARLIEST_SANE_YEAR = 2024
+
+/** Records that would make the growth figures misleading. Reports only; a person fixes them in the tournament editor. */
+export function tournamentDataIssues(rows: TournamentRow[], now: Date): DataIssue[] {
+  const issues: DataIssue[] = []
+  const add = (t: TournamentRow, problem: string) => issues.push({ id: t.id, title: t.title ?? 'Untitled cup', problem })
+  for (const t of rows) {
+    const status = t.status ?? ''
+    if (status === 'draft' || status === 'cancelled') continue
+    if (!t.tournament_start) {
+      add(t, 'Has no start date, so it never appears in the Cups list.')
+      continue
+    }
+    const start = new Date(t.tournament_start)
+    const days = (start.getTime() - now.getTime()) / 86_400_000
+    if (start.getUTCFullYear() < EARLIEST_SANE_YEAR) add(t, `Start date ${t.tournament_start.slice(0, 10)} is before ${EARLIEST_SANE_YEAR}. Check the year.`)
+    else if (status === 'completed' && days > 0) add(t, `Marked completed but starts on ${t.tournament_start.slice(0, 10)}, in the future. Check the year.`)
+    else if (days > FAR_FUTURE_DAYS) add(t, `Starts on ${t.tournament_start.slice(0, 10)}, more than ${FAR_FUTURE_DAYS} days away. Check the year.`)
+    else if ((status === 'registration_open' || status === 'upcoming') && days < -STALE_AFTER_DAYS) {
+      add(t, `Still "${status}" although it started on ${t.tournament_start.slice(0, 10)}. Update its status.`)
+    }
+  }
+  return issues
+}
+
 const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 1000) / 10 : null)
 const sum = <T>(rows: T[], value: (row: T) => number | null) => rows.reduce((total, row) => total + (value(row) ?? 0), 0)
 // Dates are yyyy-mm-dd strings, which sort and compare correctly as text.
@@ -79,9 +120,8 @@ async function read<R extends { error: { message: string } | null }>(query: Prom
 export async function loadGrowth(admin: SupabaseClient<Database>, now = new Date()): Promise<GrowthSnapshot> {
   const today = lagosDay(now)
   const weekStart = mondayOf(today)
-  const funnelFrom = addDays(weekStart, -7 * (FUNNEL_WEEKS - 1))
 
-  const [active, funnel, firstEvent, cups, repeat, gap, payout, disputes, cadence] = await Promise.all([
+  const [active, funnel, firstEvent, cups, repeat, gap, payout, disputes, cadence, totalsRow, tournaments] = await Promise.all([
     read(admin.from('v_weekly_active_players').select('*').eq('week_start', weekStart)),
     read(admin.from('v_signup_funnel_weekly').select('*').order('week_start', { ascending: false }).limit(12)),
     read(admin.from('analytics_events').select('created_at').order('created_at', { ascending: true }).limit(1)),
@@ -98,20 +138,31 @@ export async function loadGrowth(admin: SupabaseClient<Database>, now = new Date
         .gte('disputed_at', new Date(`${weekStart}T00:00:00+01:00`).toISOString()),
     ),
     read(admin.from('v_cup_cadence').select('*').order('tournament_start', { ascending: false }).limit(CUPS_SHOWN)),
+    // Totals come from a newer view; if the migration is not applied yet the rest of the page must still load.
+    Promise.resolve(admin.from('v_user_totals').select('*').limit(1)).then((r) => (r.error ? { data: null } : r)),
+    read(admin.from('tournaments').select('id, title, status, tournament_start').eq('is_test', false)),
   ])
 
   const weeks = [...(funnel.data ?? [])].sort((a, b) => String(b.week_start).localeCompare(String(a.week_start)))
   const week = (start: string) => weeks.find((w) => w.week_start === start)
   // A week's 7-day entry window closes 14 days after it starts.
-  const settled = weeks.filter((w) => String(w.week_start) <= addDays(today, -14)).slice(0, FUNNEL_WEEKS)
-  const recent = weeks.filter((w) => String(w.week_start) >= funnelFrom)
+  const settledCutoff = addDays(today, -14)
+  const settled = weeks.filter((w) => String(w.week_start) <= settledCutoff).slice(0, FUNNEL_WEEKS)
+  const latestSettled = settled.length ? String(settled[0].week_start) : null
+  const open = weeks.filter((w) => latestSettled !== null && String(w.week_start) > latestSettled)
 
   const first = firstEvent.data?.[0]?.created_at
   const eventsSince = first ? lagosDay(new Date(first)) : null
-  const signupStarts = sum(recent, (w) => w.signup_starts)
-  const confirmed = sum(recent, (w) => w.confirmed)
-  const profileCompleted = sum(recent, (w) => w.profile_completed)
-  const enteredWithin7d = sum(recent, (w) => w.entered_within_7d)
+  const signupStarts = sum(settled, (w) => w.signup_starts)
+  const confirmed = sum(settled, (w) => w.confirmed)
+  const profileCompleted = sum(settled, (w) => w.profile_completed)
+  const enteredWithin7d = sum(settled, (w) => w.entered_within_7d)
+  const funnelFrom = settled.length ? String(settled[settled.length - 1].week_start) : null
+  const t = totalsRow.data?.[0]
+  const series: WeekPoint[] = weeks
+    .slice(0, SERIES_WEEKS)
+    .map((w) => ({ weekStart: String(w.week_start), signups: w.confirmed ?? 0, entered: w.entered_within_7d ?? 0, settled: String(w.week_start) <= settledCutoff }))
+    .reverse()
 
   const cupRows: GrowthCup[] = [...(cups.data ?? [])]
     .sort((a, b) => String(b.tournament_start).localeCompare(String(a.tournament_start)))
@@ -138,21 +189,29 @@ export async function loadGrowth(admin: SupabaseClient<Database>, now = new Date
   return {
     weekStart,
     eventsSince,
+    totals: t
+      ? { registered: t.registered ?? 0, confirmed: t.confirmed ?? 0, profileCompleted: t.profile_completed ?? 0, enteredAny: t.entered_any ?? 0, active7d: t.active_7d ?? 0 }
+      : null,
+    series,
+    dataIssues: tournamentDataIssues((tournaments.data ?? []) as TournamentRow[], now),
     thisWeek: {
       playingActive: active.data?.[0]?.playing_active ?? 0,
       enteredActive: active.data?.[0]?.entered_active ?? 0,
       signups: week(weekStart)?.confirmed ?? 0,
       signupsLastWeek: week(addDays(weekStart, -7))?.confirmed ?? 0,
-      enteredWithin7dPct: pct(sum(settled, (w) => w.entered_within_7d), sum(settled, (w) => w.confirmed)),
+      enteredWithin7dPct: pct(enteredWithin7d, confirmed),
     },
     funnel: {
       from: funnelFrom,
+      to: latestSettled ? addDays(latestSettled, 6) : null,
+      weeks: settled.length,
+      stillOpen: { confirmed: sum(open, (w) => w.confirmed), entered: sum(open, (w) => w.entered_within_7d) },
       signupStarts,
       confirmed,
       profileCompleted,
       enteredWithin7d,
       // Only comparable once events cover the whole window.
-      confirmedPct: eventsSince !== null && eventsSince <= funnelFrom ? pct(confirmed, signupStarts) : null,
+      confirmedPct: eventsSince !== null && funnelFrom !== null && eventsSince <= funnelFrom ? pct(confirmed, signupStarts) : null,
       profileCompletedPct: pct(profileCompleted, confirmed),
       enteredPct: pct(enteredWithin7d, confirmed),
     },

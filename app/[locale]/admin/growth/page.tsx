@@ -3,6 +3,8 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { requireAdmin } from '@/lib/admin/auth'
 import { GROWTH_TARGETS, loadGrowth } from '@/lib/admin/growth'
 import { PLATFORM_TIMEZONE } from '@/lib/time/zone'
+import Link from 'next/link'
+import { FillBars, RetentionBars, WeeklyBars } from '@/components/admin/GrowthCharts'
 
 export const metadata: Metadata = { title: 'Growth · Admin · SentinelX' }
 
@@ -11,6 +13,7 @@ const day = (value: string | null) =>
     ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: PLATFORM_TIMEZONE }).format(new Date(value))
     : '—'
 const percent = (value: number | null) => (value === null ? '—' : `${value}%`)
+const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 1000) / 10 : null)
 
 function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
@@ -47,54 +50,71 @@ export default async function AdminGrowthPage() {
 
   return (
     <section className="space-y-8">
+      <Section title="Totals" note="All accounts to date. Test cups are left out of the entry count.">
+        {s.totals ? (
+          <Grid>
+            <Card label="Registered" value={s.totals.registered} hint="Everyone who created an account, confirmed or not." />
+            <Card label="Confirmed" value={s.totals.confirmed} hint={`${percent(pct(s.totals.confirmed, s.totals.registered))} of registered confirmed their email.`} />
+            <Card label="Profile completed" value={s.totals.profileCompleted} hint={`${percent(pct(s.totals.profileCompleted, s.totals.confirmed))} of confirmed.`} />
+            <Card label="Entered a cup" value={s.totals.enteredAny} hint={`${percent(pct(s.totals.enteredAny, s.totals.confirmed))} of confirmed. Paid or fee-waived.`} />
+            <Card label="Signed in this week" value={s.totals.active7d} hint="Last sign-in within 7 days." />
+          </Grid>
+        ) : (
+          <Empty>Totals are not available yet. Apply the latest database migration.</Empty>
+        )}
+      </Section>
+
       <Section title="This week" note={`Week from ${day(s.weekStart)}. Test cups are left out.`}>
         <Grid>
-          <Card label="Playing active" value={s.thisWeek.playingActive} hint="Checked in or submitted a result. The target metric." />
-          <Card label="Entered active" value={s.thisWeek.enteredActive} hint="Also counts paid entries." />
+          <Card label="Playing active" value={s.thisWeek.playingActive} hint="Players who checked in or submitted a result this week. The target metric." />
+          <Card label="Entered active" value={s.thisWeek.enteredActive} hint="Players who played, plus players who paid an entry this week." />
           <Card
             label="New sign-ups"
             value={s.thisWeek.signups}
-            hint={`Last week ${s.thisWeek.signupsLastWeek}. Target ${GROWTH_TARGETS.weeklySignups.target} a week (was ~${GROWTH_TARGETS.weeklySignups.baseline}).`}
+            hint={`Confirmed accounts created this week. Last week ${s.thisWeek.signupsLastWeek}. Target ${GROWTH_TARGETS.weeklySignups.target} a week (was ~${GROWTH_TARGETS.weeklySignups.baseline}).`}
           />
           <Card
             label="Entered within 7 days"
             value={percent(s.thisWeek.enteredWithin7dPct)}
-            hint={`Last 4 finished sign-up weeks. Target ${GROWTH_TARGETS.enteredWithin7dPct.target}% (was ${GROWTH_TARGETS.enteredWithin7dPct.baseline}%).`}
+            hint={`Of accounts created ${s.funnel.from ? `${day(s.funnel.from)} to ${day(s.funnel.to)}` : 'in the last 4 finished weeks'}, the share that entered a cup within 7 days. Target ${GROWTH_TARGETS.enteredWithin7dPct.target}% (was ${GROWTH_TARGETS.enteredWithin7dPct.baseline}%).`}
           />
         </Grid>
-        <dl className="mt-3 space-y-2 text-xs text-slate-400">
-          <div>
-            <dt className="font-bold text-slate-300">New sign-ups</dt>
-            <dd>
-              Accounts that confirmed their email, counted in the week they were created. Registrations never confirmed are not
-              counted, so this reads lower than a count of everyone who registered.
-            </dd>
-          </div>
-          <div>
-            <dt className="font-bold text-slate-300">Entered within 7 days</dt>
-            <dd>
-              The share of those accounts with a confirmed entry to a cup (including fee-waived ones) within 7 days of creating
-              the account. Test cups do not count. The figure above uses the last 4 sign-up weeks whose 7 days are over; the
-              funnel also includes newer weeks, so it can read lower.
-            </dd>
-          </div>
-        </dl>
       </Section>
 
-      <Section title="Funnel" note={`Sign-up weeks from ${day(s.funnel.from)} to now.`}>
+      <Section
+        title="Sign-ups and entries by week"
+        note="Last 12 weeks, counted by the week the account was created."
+      >
+        {s.series.length === 0 ? <Empty>No sign-ups yet.</Empty> : <WeeklyBars points={s.series} />}
+      </Section>
+
+      <Section
+        title="Funnel"
+        note={
+          s.funnel.from
+            ? `Accounts created ${day(s.funnel.from)} to ${day(s.funnel.to)} (${s.funnel.weeks} finished weeks, the same weeks as the card above).`
+            : 'No sign-up week has finished its 7 days yet.'
+        }
+      >
         {s.funnel.signupStarts + s.funnel.confirmed === 0 ? (
           <Empty>No sign-ups in this window.</Empty>
         ) : (
-          <Grid>
-            <Card
-              label="Started sign-up"
-              value={s.funnel.signupStarts}
-              hint={s.eventsSince ? `from events (since collection began, ${day(s.eventsSince)})` : 'from events (since collection began). None yet.'}
-            />
-            <Card label="Confirmed accounts" value={s.funnel.confirmed} hint={`${percent(s.funnel.confirmedPct)} of starts`} />
-            <Card label="Profile completed" value={s.funnel.profileCompleted} hint={`${percent(s.funnel.profileCompletedPct)} of confirmed`} />
-            <Card label="Entered within 7 days" value={s.funnel.enteredWithin7d} hint={`${percent(s.funnel.enteredPct)} of confirmed`} />
-          </Grid>
+          <>
+            <Grid>
+              <Card
+                label="Started sign-up"
+                value={s.funnel.signupStarts}
+                hint={s.eventsSince ? `Counted from visit events, collected since ${day(s.eventsSince)}.` : 'Counted from visit events. None collected yet.'}
+              />
+              <Card label="Confirmed accounts" value={s.funnel.confirmed} hint={`${percent(s.funnel.confirmedPct)} of starts`} />
+              <Card label="Profile completed" value={s.funnel.profileCompleted} hint={`${percent(s.funnel.profileCompletedPct)} of confirmed`} />
+              <Card label="Entered within 7 days" value={s.funnel.enteredWithin7d} hint={`${percent(s.funnel.enteredPct)} of confirmed`} />
+            </Grid>
+            <p className="mt-3 text-xs text-slate-400">
+              Still open, not counted above: {s.funnel.stillOpen.confirmed} newer confirmed accounts, {s.funnel.stillOpen.entered} of them
+              already entered. Their 7 days are not over.
+            </p>
+          </>
         )}
       </Section>
 
@@ -106,6 +126,9 @@ export default async function AdminGrowthPage() {
           <Empty>No cups have started yet.</Empty>
         ) : (
           <div className="space-y-2">
+            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+              <FillBars cups={[...s.cups].reverse()} />
+            </div>
             {s.cups.map((cup) => (
               <div key={cup.id} className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
                 <p className="break-words font-bold text-white">{cup.title}</p>
@@ -123,6 +146,18 @@ export default async function AdminGrowthPage() {
         {players === 0 ? (
           <Empty>No players yet.</Empty>
         ) : (
+          <>
+          <div className="mb-3 rounded-2xl border border-slate-800 bg-slate-900 p-4">
+            <RetentionBars
+              buckets={[
+                { label: 'Never entered', count: s.retention.never },
+                { label: '1 cup', count: s.retention.one },
+                { label: '2 cups', count: s.retention.two },
+                { label: '3 cups', count: s.retention.three },
+                { label: '4 or more', count: s.retention.fourPlus },
+              ]}
+            />
+          </div>
           <Grid>
             <Card
               label="Came back"
@@ -137,6 +172,7 @@ export default async function AdminGrowthPage() {
             <Card label="No profile, gone 30 days" value={s.profileGap.dormant} hint="Confirmed, never finished the profile." />
             <Card label="No profile, seen lately" value={s.profileGap.recent} hint="Signed in within 30 days." />
           </Grid>
+          </>
         )}
       </Section>
 
@@ -173,6 +209,21 @@ export default async function AdminGrowthPage() {
               since the last cup started{s.cadence.overdue ? '. Time to schedule the next one.' : '.'}
             </p>
           </div>
+        )}
+      </Section>
+
+      <Section title="Data checks" note="Records that can make the figures above misleading. Fix them in the tournament editor; this list only reports.">
+        {s.dataIssues.length === 0 ? (
+          <Empty>Nothing to fix.</Empty>
+        ) : (
+          <ul className="space-y-2">
+            {s.dataIssues.map((issue) => (
+              <li key={`${issue.id}-${issue.problem}`} className="rounded-2xl border border-amber-500/60 bg-amber-500/10 p-4 text-sm text-slate-300">
+                <Link href={`/admin/tournaments/${issue.id}/edit`} className="font-bold text-white underline">{issue.title}</Link>
+                <span className="block text-xs text-slate-400">{issue.problem}</span>
+              </li>
+            ))}
+          </ul>
         )}
       </Section>
 
