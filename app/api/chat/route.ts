@@ -10,6 +10,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { sanitizeHistory } from '@/lib/chat/sanitize-history'
 import { clampHistory } from '@/lib/chat/limits'
 import { admitChatTurn } from '@/lib/chat/admission'
+import { clientIp } from '@/lib/chat/client-ip'
 import { runChatTurn, type GroqLike } from '@/lib/chat/service'
 import { CHAT_LOCALES, type ChatLocale } from '@/lib/chat/types'
 
@@ -52,7 +53,7 @@ export async function POST(req: NextRequest) {
   }
 
   const admin = createAdminClient()
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || null
+  const ip = clientIp(req.headers)
   let admission
   try {
     admission = await admitChatTurn(admin, { userId: user?.id ?? null, ip, deviceId: user ? null : anonId })

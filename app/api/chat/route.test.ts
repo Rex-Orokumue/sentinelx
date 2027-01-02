@@ -66,6 +66,14 @@ describe('POST /api/chat', () => {
     expect(second.headers.get('set-cookie') ?? '').not.toMatch(/sx-chat-anon-id=/)
     expect(admit.mock.calls[0][1].deviceId).toBe(id)
   })
+  it('counts the address our proxy appended, not one the caller sent first', async () => {
+    await (await POST(req({ messages: q }, { 'x-forwarded-for': '1.2.3.4, 41.58.1.2', 'x-real-ip': '5.6.7.8' }))).text()
+    expect(admit.mock.calls[0][1].ip).toBe('41.58.1.2')
+  })
+  it('does not trust x-real-ip when no proxy address is present', async () => {
+    await (await POST(req({ messages: q }, { 'x-real-ip': '5.6.7.8' }))).text()
+    expect(admit.mock.calls[0][1].ip).toBeNull()
+  })
   it('the session user id, not anything in the body, reaches admission and the turn', async () => {
     getUser.mockResolvedValue({ data: { user: { id: 'u1' } } })
     await (await POST(req({ messages: q, userId: 'victim', playerId: 'victim' }))).text()
