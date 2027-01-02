@@ -20,6 +20,11 @@ Apply the SQL in the production SQL editor. **Apply every migration before deplo
 
 Rollbacks are in `supabase/rollbacks/`. Roll the app back first, then run them newest first.
 
+## Blockers: nothing goes to production until these are done
+
+- [ ] A production database backup has been taken and confirmed. No migration and no deploy before this.
+- [ ] `main` has been merged into this branch. Without it, a build from this branch removes the per-tournament SX Coins setting (PR #13) from the live site.
+
 ## Before marking the dry run as a test cup
 
 Look at what it touched. Hiding the cup does not undo SX Score, wins or coins already recorded.
@@ -32,6 +37,42 @@ select t.title,
   (select count(distinct e.player_id) from public.sx_score_events e join public.matches m on m.id = e.match_id where m.tournament_id = t.id) as players_scored
 from public.tournaments t where t.title ilike '%dry run%';
 ```
+
+**Hiding a cup does not undo the SX Score events it created.** Players keep those points. To list who was affected:
+
+```sql
+select t.title, p.username, count(*) as events, sum(e.points_delta) as net_points, p.sx_score as score_now
+from public.sx_score_events e
+join public.matches m on m.id = e.match_id
+join public.tournaments t on t.id = m.tournament_id
+join public.profiles p on p.id = e.player_id
+where t.title ilike '%dry run%'
+group by t.title, p.id, p.username, p.sx_score
+order by net_points desc;
+```
+
+It counts only events tied to one of the cup's matches.
+
+## Services that may receive player data
+
+Tick each one production really uses. The key names are settings on the production server; never write their values here.
+
+| In use? | Service | Receives | Switched on by | On the privacy page |
+|---|---|---|---|---|
+| [ ] | Supabase | Account and site data, files, sign-in | `NEXT_PUBLIC_SUPABASE_URL` | yes |
+| [ ] | Listed Hosting | Web requests, server logs | the host itself | yes |
+| [ ] | Paystack | Payment and bank account details | `PAYSTACK_SECRET_KEY` | yes |
+| [ ] | Google sign-in | Sign-in to this site | enabled in Supabase Auth | yes |
+| [ ] | YouTube | IP address and browser details of viewers | always, on pages with video | yes |
+| [ ] | Firebase / Google | Push tokens and messages; the service worker loads scripts from gstatic.com | `FIREBASE_SERVICE_ACCOUNT_JSON`, `NEXT_PUBLIC_FIREBASE_*` | yes |
+| [ ] | Groq | Support chat messages | `GROQ_API_KEY` | yes |
+| [ ] | Termii | Phone number and notification text | `TERMII_API_KEY` | yes |
+| [ ] | Meta (WhatsApp Cloud API) | Phone number and verification code | `META_WHATSAPP_TOKEN` | **no** |
+| [ ] | Resend | Email address and account deletion emails | `RESEND_API_KEY` | **no** |
+| [ ] | Zolarux | Buyer and seller IDs, listing and price | `ZOLARUX_INITIATE_URL` | **no** |
+| [ ] | Email provider for sign-up and password emails | Email address | Supabase Auth SMTP settings | **check which one** |
+
+WhatsApp share links open only when a player taps them. Add the ticked "no" rows to the privacy page, and remove a listed service only once it is confirmed unused.
 
 ## Compare with the planning numbers
 
