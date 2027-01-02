@@ -59,6 +59,18 @@ export type GrowthSnapshot = {
   } | null
   hasPayoutRequests: boolean
   disputesThisWeek: number
+  agreement: {
+    weekStart: string
+    fixtures: number
+    agreed: number
+    agreedPct: number | null
+    medianHoursToAgree: number | null
+    checkinInWindowPct: number | null
+    noShowAgreedPct: number | null
+    noShowUnagreedPct: number | null
+    suggestionSets: number
+    acceptedSets: number
+  } | null
   cadence: { daysSinceLastCup: number | null; overdue: boolean }
 }
 
@@ -81,7 +93,7 @@ export async function loadGrowth(admin: SupabaseClient<Database>, now = new Date
   const weekStart = mondayOf(today)
   const funnelFrom = addDays(weekStart, -7 * (FUNNEL_WEEKS - 1))
 
-  const [active, funnel, firstEvent, cups, repeat, gap, payout, disputes, cadence] = await Promise.all([
+  const [active, funnel, firstEvent, cups, repeat, gap, payout, disputes, cadence, agreements] = await Promise.all([
     read(admin.from('v_weekly_active_players').select('*').eq('week_start', weekStart)),
     read(admin.from('v_signup_funnel_weekly').select('*').order('week_start', { ascending: false }).limit(12)),
     read(admin.from('analytics_events').select('created_at').order('created_at', { ascending: true }).limit(1)),
@@ -98,6 +110,14 @@ export async function loadGrowth(admin: SupabaseClient<Database>, now = new Date
         .gte('disputed_at', new Date(`${weekStart}T00:00:00+01:00`).toISOString()),
     ),
     read(admin.from('v_cup_cadence').select('*').order('tournament_start', { ascending: false }).limit(CUPS_SHOWN)),
+    read(
+      admin
+        .from('v_fixture_agreement_weekly')
+        .select('*')
+        .lte('week_start', weekStart)
+        .order('week_start', { ascending: false })
+        .limit(12),
+    ),
   ])
 
   const weeks = [...(funnel.data ?? [])].sort((a, b) => String(b.week_start).localeCompare(String(a.week_start)))
@@ -131,6 +151,8 @@ export async function loadGrowth(admin: SupabaseClient<Database>, now = new Date
 
   const payoutRows = [...(payout.data ?? [])].sort((a, b) => String(b.week_start).localeCompare(String(a.week_start)))
   const latestPayout = payoutRows.find((r) => r.pct_within_24h !== null)
+
+  const agreementRow = [...(agreements.data ?? [])].sort((a, b) => String(b.week_start).localeCompare(String(a.week_start)))[0]
 
   const sinceStart = (cadence.data ?? []).map((r) => r.days_since_start).filter((d): d is number => d !== null)
   const daysSinceLastCup = sinceStart.length ? Math.min(...sinceStart) : null
@@ -179,6 +201,20 @@ export async function loadGrowth(admin: SupabaseClient<Database>, now = new Date
       : null,
     hasPayoutRequests: payoutRows.length > 0,
     disputesThisWeek: disputes.count ?? 0,
+    agreement: agreementRow
+      ? {
+          weekStart: agreementRow.week_start ?? '',
+          fixtures: agreementRow.fixtures ?? 0,
+          agreed: agreementRow.agreed ?? 0,
+          agreedPct: agreementRow.agreed_pct,
+          medianHoursToAgree: agreementRow.median_hours_to_agree,
+          checkinInWindowPct: agreementRow.checkin_in_window_pct,
+          noShowAgreedPct: agreementRow.noshow_agreed_pct,
+          noShowUnagreedPct: agreementRow.noshow_unagreed_pct,
+          suggestionSets: agreementRow.suggestion_sets ?? 0,
+          acceptedSets: agreementRow.accepted_sets ?? 0,
+        }
+      : null,
     cadence: { daysSinceLastCup, overdue: daysSinceLastCup !== null && daysSinceLastCup > CADENCE_WARNING_DAYS },
   }
 }

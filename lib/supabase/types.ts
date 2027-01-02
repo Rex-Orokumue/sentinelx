@@ -5047,6 +5047,22 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      v_fixture_agreement_weekly: {
+        Row: {
+          accepted_sets: number | null
+          agreed: number | null
+          agreed_pct: number | null
+          checkin_in_window_pct: number | null
+          fixtures: number | null
+          median_hours_to_agree: number | null
+          noshow_agreed_pct: number | null
+          noshow_unagreed_pct: number | null
+          suggestion_sets: number | null
+          week_start: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       v_payout_sla: {
         Row: {
           median_hours: number | null

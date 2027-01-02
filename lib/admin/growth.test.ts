@@ -51,6 +51,10 @@ const seeded = () => ({
     { id: 'm2', disputed_at: '2026-12-29T10:00:00Z', tournaments: { is_test: true } },
     { id: 'm3', disputed_at: '2026-12-20T10:00:00Z', tournaments: { is_test: false } },
   ],
+  v_fixture_agreement_weekly: [
+    { week_start: '2026-12-21', fixtures: 16, agreed: 12, agreed_pct: 75, median_hours_to_agree: 5.5, checkin_in_window_pct: 66.7, noshow_agreed_pct: 8, noshow_unagreed_pct: 25, suggestion_sets: 20, accepted_sets: 12 },
+    { week_start: '2027-01-04', fixtures: 4, agreed: 0, agreed_pct: 0, median_hours_to_agree: null, checkin_in_window_pct: null, noshow_agreed_pct: null, noshow_unagreed_pct: null, suggestion_sets: 0, accepted_sets: 0 },
+  ],
   v_cup_cadence: [
     { tournament_id: 't3', title: 'Cup 3', tournament_start: '2026-12-03T10:00:00Z', days_since_previous: null, days_since_start: 27 },
     { tournament_id: 't20', title: 'Cup 20', tournament_start: '2026-12-20T10:00:00Z', days_since_previous: 10, days_since_start: 10 },
@@ -96,6 +100,14 @@ describe('loadGrowth', () => {
     const s = await load()
     expect(s.payout).toMatchObject({ weekStart: '2026-12-14', medianHours: 5, p90Hours: 30, within24hPct: 75 })
     expect(s.disputesThisWeek).toBe(1)
+  })
+
+  it('reports agreement for the latest week up to this one that has fixtures', async () => {
+    expect((await load()).agreement).toEqual({
+      weekStart: '2026-12-21', fixtures: 16, agreed: 12, agreedPct: 75, medianHoursToAgree: 5.5,
+      checkinInWindowPct: 66.7, noShowAgreedPct: 8, noShowUnagreedPct: 25, suggestionSets: 20, acceptedSets: 12,
+    })
+    expect((await load({})).agreement).toBeNull()
   })
 
   it('warns when no cup has started in more than 7 days', async () => {

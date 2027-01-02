@@ -161,6 +161,31 @@ export default async function AdminGrowthPage() {
         <p className="mt-2 text-xs text-slate-500">Test cups can’t be excluded from payout figures: withdrawals aren’t tied to a cup.</p>
       </Section>
 
+      <Section title="Match times">
+        {s.agreement ? (
+          <Grid>
+            <Card
+              label="Fixtures with an agreed time"
+              value={percent(s.agreement.agreedPct)}
+              hint={`${s.agreement.agreed} of ${s.agreement.fixtures}, week of ${day(s.agreement.weekStart)}.`}
+            />
+            <Card
+              label="Median hours to agree"
+              value={s.agreement.medianHoursToAgree === null ? '—' : `${s.agreement.medianHoursToAgree}h`}
+              hint={`${s.agreement.acceptedSets} of ${s.agreement.suggestionSets} suggestions accepted.`}
+            />
+            <Card label="Check-ins on time" value={percent(s.agreement.checkinInWindowPct)} hint="Sides, in agreed fixtures." />
+            <Card
+              label="No-shows when agreed"
+              value={percent(s.agreement.noShowAgreedPct)}
+              hint={`Without an agreed time: ${percent(s.agreement.noShowUnagreedPct)}.`}
+            />
+          </Grid>
+        ) : (
+          <Empty>No fixtures to measure yet.</Empty>
+        )}
+      </Section>
+
       <Section title="Cadence">
         {s.cadence.daysSinceLastCup === null ? (
           <Empty>No cup has started yet.</Empty>
