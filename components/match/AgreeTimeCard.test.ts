@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { createElement } from 'react'
+import { createElement, type ComponentProps, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { NextIntlClientProvider } from 'next-intl'
 
@@ -33,15 +33,17 @@ const props: AgreeTimeCardProps = {
   customMax: '2027-03-05T23:59',
 }
 
-const render = (over: Partial<AgreeTimeCardProps> = {}) =>
+// The provider's props type requires `children`, which lint wants passed as an argument.
+const inEnglish = (child: ReactElement) =>
   renderToStaticMarkup(
-    createElement(NextIntlClientProvider, {
-      locale: 'en',
-      messages: en,
-      timeZone: 'Africa/Lagos',
-      children: createElement(AgreeTimeCard, { ...props, ...over }),
-    }),
+    createElement(
+      NextIntlClientProvider,
+      { locale: 'en', messages: en, timeZone: 'Africa/Lagos' } as unknown as ComponentProps<typeof NextIntlClientProvider>,
+      child,
+    ),
   )
+
+const render = (over: Partial<AgreeTimeCardProps> = {}) => inEnglish(createElement(AgreeTimeCard, { ...props, ...over }))
 
 describe('AgreeTimeCard', () => {
   const pending = [{ id: 'pr1', label: 'Fri 20:00' }]
@@ -106,14 +108,7 @@ describe('AgreeTimeCard', () => {
 
 describe('MatchStepBar', () => {
   it('marks the current step', () => {
-    const html = renderToStaticMarkup(
-      createElement(NextIntlClientProvider, {
-        locale: 'en',
-        messages: en,
-        timeZone: 'Africa/Lagos',
-        children: createElement(MatchStepBar, { current: 'checkIn' }),
-      }),
-    )
+    const html = inEnglish(createElement(MatchStepBar, { current: 'checkIn' }))
     expect(html).toContain('Agree time')
     expect(html).toContain('Submit result')
     expect(html.match(/aria-current="step"/g)).toHaveLength(1)
