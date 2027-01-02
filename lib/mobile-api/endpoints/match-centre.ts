@@ -6,6 +6,8 @@ import { buildMatchCentre } from '@/lib/matches/centre-service'
 
 const matchCentreResponse = z.object({
   matchId: z.string(), status: z.string(), scheduledAt: z.string().nullable(), isFullDay: z.boolean(),
+  // The agreed kick-off, when the two sides have set one.
+  agreedAt: z.string().nullable().optional(),
   isParticipant: z.boolean(), canCheckIn: z.boolean(), checkedInPlayerIds: z.array(z.string()),
   checkInVerdict: z.enum(['both', 'one', 'none']), soleAttendeeId: z.string().nullable(),
   wager: z.object({

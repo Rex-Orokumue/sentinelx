@@ -26,6 +26,17 @@ export function checkInTiming(agreedAt: string, now: Date): 'too_early' | 'open'
   return now.getTime() > new Date(closesAt).getTime() ? 'closed' : 'open'
 }
 
+// The agreed time the window rule applies to: null while the cup has the rule
+// switched off (tournaments.use_agreed_time), so a cup can wait for the mobile
+// app to learn the new errors.
+export function effectiveAgreedAt(match: {
+  agreed_at?: string | null
+  tournament?: { use_agreed_time: boolean } | { use_agreed_time: boolean }[] | null
+}): string | null {
+  const t = Array.isArray(match.tournament) ? match.tournament[0] ?? null : match.tournament ?? null
+  return t?.use_agreed_time ? match.agreed_at ?? null : null
+}
+
 // Checking in is only meaningful once the match day has arrived and while the
 // match is still open — there is nothing to be present for before that, and
 // nothing to prove once a result is in. An agreed time, when there is one,

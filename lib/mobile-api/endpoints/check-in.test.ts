@@ -29,3 +29,22 @@ describe('checkInEndpoint', () => {
     expect((await res.json()).error.code).toBe('not_match_day')
   })
 })
+
+describe('checkInEndpoint windowed errors', () => {
+  it('says when check-in opens', async () => {
+    authenticate.mockResolvedValue({ userId: 'u1', admin: 'admin', userClient: 'sb' })
+    performCheckIn.mockResolvedValue({ ok: false, errorCode: 'check_in_too_early', opensAt: '2027-03-05T18:45:00.000Z' })
+    const res = await checkInEndpoint.handler(postReq(), { params: { id: 'm1' } })
+    expect(res.status).toBe(400)
+    const { error } = await res.json()
+    expect(error.code).toBe('check_in_too_early')
+    expect(error.message).toBe('Check-in opens at 19:45 WAT.')
+  })
+
+  it('maps a closed window to 409', async () => {
+    authenticate.mockResolvedValue({ userId: 'u1', admin: 'admin', userClient: 'sb' })
+    performCheckIn.mockResolvedValue({ ok: false, errorCode: 'check_in_window_closed' })
+    const res = await checkInEndpoint.handler(postReq(), { params: { id: 'm1' } })
+    expect(res.status).toBe(409)
+  })
+})
