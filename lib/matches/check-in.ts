@@ -7,18 +7,45 @@ export interface CheckInState {
   playerBCheckedIn: boolean
 }
 
+// With an agreed kick-off, check-in is only evidence of turning up if it happens
+// near that time. Both bounds are inclusive.
+export const CHECK_IN_OPENS_BEFORE_MIN = 15
+export const CHECK_IN_CLOSES_AFTER_MIN = 30
+
+export function checkInWindow(agreedAt: string): { opensAt: string; closesAt: string } {
+  const t = new Date(agreedAt).getTime()
+  return {
+    opensAt: new Date(t - CHECK_IN_OPENS_BEFORE_MIN * 60_000).toISOString(),
+    closesAt: new Date(t + CHECK_IN_CLOSES_AFTER_MIN * 60_000).toISOString(),
+  }
+}
+
+export function checkInTiming(agreedAt: string, now: Date): 'too_early' | 'open' | 'closed' {
+  const { opensAt, closesAt } = checkInWindow(agreedAt)
+  if (now.getTime() < new Date(opensAt).getTime()) return 'too_early'
+  return now.getTime() > new Date(closesAt).getTime() ? 'closed' : 'open'
+}
+
 // Checking in is only meaningful once the match day has arrived and while the
 // match is still open — there is nothing to be present for before that, and
-// nothing to prove once a result is in.
+// nothing to prove once a result is in. An agreed time, when there is one,
+// replaces the match-day rule: a kick-off just after midnight opens the
+// evening before.
 export function canCheckIn(args: {
   isParticipant: boolean
   dayReached: boolean
   status: string
   alreadyCheckedIn: boolean
+  agreedAt?: string | null
+  now?: Date
 }): boolean {
   if (!args.isParticipant) return false
   if (args.alreadyCheckedIn) return false
-  if (!args.dayReached) return false
+  if (args.agreedAt) {
+    if (checkInTiming(args.agreedAt, args.now ?? new Date()) !== 'open') return false
+  } else if (!args.dayReached) {
+    return false
+  }
   return args.status === 'scheduled' || args.status === 'live'
 }
 

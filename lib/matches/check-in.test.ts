@@ -1,5 +1,14 @@
 import { describe, it, expect } from 'vitest'
-import { canCheckIn, checkInSummary, checkInVerdict, soleAttendee } from './check-in'
+import {
+  canCheckIn,
+  checkInSummary,
+  checkInVerdict,
+  soleAttendee,
+  checkInWindow,
+  checkInTiming,
+  CHECK_IN_OPENS_BEFORE_MIN,
+  CHECK_IN_CLOSES_AFTER_MIN,
+} from './check-in'
 
 describe('checkInSummary', () => {
   const side = (name: string, flags: boolean[]) => ({
@@ -70,5 +79,48 @@ describe('soleAttendee', () => {
   it('names nobody when both or neither turned up', () => {
     expect(soleAttendee({ playerACheckedIn: true, playerBCheckedIn: true }, 'a', 'b')).toBeNull()
     expect(soleAttendee({ playerACheckedIn: false, playerBCheckedIn: false }, 'a', 'b')).toBeNull()
+  })
+})
+
+describe('canCheckIn with an agreed time', () => {
+  const agreedAt = '2027-03-05T19:00:00.000Z'
+  const at = (iso: string) => ({ ...base, agreedAt, now: new Date(iso) })
+
+  it('opens 15 minutes before and closes 30 minutes after, inclusive', () => {
+    expect(canCheckIn(at('2027-03-05T18:44:59.999Z'))).toBe(false)
+    expect(canCheckIn(at('2027-03-05T18:45:00.000Z'))).toBe(true)
+    expect(canCheckIn(at('2027-03-05T19:30:00.000Z'))).toBe(true)
+    expect(canCheckIn(at('2027-03-05T19:30:00.001Z'))).toBe(false)
+  })
+
+  it('is governed by the window, not the match day', () => {
+    expect(canCheckIn({ ...at('2027-03-05T18:50:00.000Z'), dayReached: false })).toBe(true)
+  })
+
+  it('still refuses non-participants, repeats and resolved matches', () => {
+    const open = at('2027-03-05T19:00:00.000Z')
+    expect(canCheckIn({ ...open, isParticipant: false })).toBe(false)
+    expect(canCheckIn({ ...open, alreadyCheckedIn: true })).toBe(false)
+    expect(canCheckIn({ ...open, status: 'completed' })).toBe(false)
+  })
+
+  it('behaves as before when agreedAt is null', () => {
+    expect(canCheckIn({ ...base, agreedAt: null })).toBe(true)
+    expect(canCheckIn({ ...base, dayReached: false, agreedAt: null })).toBe(false)
+  })
+})
+
+describe('check-in window', () => {
+  const agreedAt = '2027-03-05T19:00:00.000Z'
+  it('reports the bounds and which side of them we are on', () => {
+    expect(CHECK_IN_OPENS_BEFORE_MIN).toBe(15)
+    expect(CHECK_IN_CLOSES_AFTER_MIN).toBe(30)
+    expect(checkInWindow(agreedAt)).toEqual({
+      opensAt: '2027-03-05T18:45:00.000Z',
+      closesAt: '2027-03-05T19:30:00.000Z',
+    })
+    expect(checkInTiming(agreedAt, new Date('2027-03-05T18:00:00.000Z'))).toBe('too_early')
+    expect(checkInTiming(agreedAt, new Date('2027-03-05T19:00:00.000Z'))).toBe('open')
+    expect(checkInTiming(agreedAt, new Date('2027-03-05T20:00:00.000Z'))).toBe('closed')
   })
 })
