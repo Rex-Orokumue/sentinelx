@@ -5,8 +5,6 @@ import { NextIntlClientProvider, hasLocale } from 'next-intl'
 import { getMessages } from 'next-intl/server'
 import localFont from 'next/font/local'
 import { Barlow_Condensed, Inter } from 'next/font/google'
-import { Analytics } from '@vercel/analytics/next'
-import { SpeedInsights } from '@vercel/speed-insights/next'
 import { SiteHeader } from '@/components/shared/SiteHeader'
 import { PendingDeletionBanner } from '@/components/shared/PendingDeletionBanner'
 import { SiteFooter } from '@/components/shared/SiteFooter'
@@ -139,8 +137,6 @@ export default async function LocaleLayout({
             bubbleSkinUrl={navSession.bubbleSkinUrl}
           />
 
-          <Analytics />
-          <SpeedInsights />
           <JsonLd data={buildOrganizationJsonLd()} />
           <JsonLd data={buildWebsiteJsonLd()} />
         </NextIntlClientProvider>

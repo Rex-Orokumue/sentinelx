@@ -19,7 +19,7 @@ function moneyStr(n: number | null): string {
 }
 
 export default async function EditTournamentPage({ params }: { params: { id: string } }) {
-  await requireStaff()
+  const { isAdmin } = await requireStaff()
   const supabase = createClient()
   const [{ data: t }, { data: games }, { data: seasons }, catalogue] = await Promise.all([
     supabase.from('tournaments').select('*').eq('id', params.id).maybeSingle(),
@@ -94,6 +94,7 @@ export default async function EditTournamentPage({ params }: { params: { id: str
     defaultMapId: t.default_map_id ?? '',
     matchRuleId: t.match_rule_id ?? '',
     matchTypeId: t.match_type_id ?? '',
+    isTest: t.is_test,
   }
 
   return (
@@ -140,6 +141,7 @@ export default async function EditTournamentPage({ params }: { params: { id: str
         catalogue={enrichedCatalogue}
         initial={initial}
         slugLocked={t.status !== 'draft'}
+        isAdmin={isAdmin}
         submitLabel="Save changes"
       />
     </section>

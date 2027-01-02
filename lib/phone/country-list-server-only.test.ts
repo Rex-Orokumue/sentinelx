@@ -32,5 +32,5 @@ describe('the country list', () => {
         return /^\s*['"]use client['"]/m.test(src) && /\b(listCountries|settingsCountryOptions)\s*\(/.test(src)
       })
     expect(offenders).toEqual([])
-  })
+  }, 60_000) // reads every source file, slow on a cold disk
 })

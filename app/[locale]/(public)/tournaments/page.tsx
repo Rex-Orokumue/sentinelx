@@ -61,7 +61,7 @@ export default async function TournamentsPage({ searchParams }: { searchParams: 
     : 'games(name, icon_url, slug, category)'
   const cols = `${SELECT_COLS}, ${gamesSelect}`
 
-  let listQuery = supabase.from('tournaments').select(cols, { count: 'exact' })
+  let listQuery = supabase.from('tournaments').select(cols, { count: 'exact' }).eq('is_test', false)
   if (gameFilter) listQuery = listQuery.eq('games.slug', gameFilter)
   if (q) listQuery = listQuery.ilike('title', `%${q}%`)
   if (tab === 'live') listQuery = listQuery.eq('status', 'active')
@@ -82,14 +82,15 @@ export default async function TournamentsPage({ searchParams }: { searchParams: 
     { count: competingCount },
   ] = await Promise.all([
     listQuery,
-    supabase.from('tournaments').select('id', { count: 'exact', head: true }).eq('status', 'active'),
-    supabase.from('tournaments').select('prize_pool').in('status', ['active', 'registration_open']),
+    supabase.from('tournaments').select('id', { count: 'exact', head: true }).eq('status', 'active').eq('is_test', false),
+    supabase.from('tournaments').select('prize_pool').in('status', ['active', 'registration_open']).eq('is_test', false),
     supabase.from('games').select('id', { count: 'exact', head: true }).eq('active', true),
     supabase
       .from('tournament_registrations')
       .select('id, tournaments!inner(status)', { count: 'exact', head: true })
       .eq('payment_status', 'paid')
-      .in('tournaments.status', ['active', 'registration_open']),
+      .in('tournaments.status', ['active', 'registration_open'])
+      .eq('tournaments.is_test', false),
   ])
 
   const tournaments = (rows ?? []) as unknown as TournamentCardData[]

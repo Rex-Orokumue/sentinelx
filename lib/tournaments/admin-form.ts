@@ -40,6 +40,7 @@ export function parseForm(formData: FormData) {
     defaultMapId: formData.get('defaultMapId') ?? '',
     matchRuleId: formData.get('matchRuleId') ?? '',
     matchTypeId: formData.get('matchTypeId') ?? '',
+    isTest: formData.get('isTest') ?? 'false',
     acceptsCoins: formData.get('acceptsCoins') ?? 'false',
     prizeSecond: formData.get('prizeSecond') ?? '',
     prizeThird: formData.get('prizeThird') ?? '',

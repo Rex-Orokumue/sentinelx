@@ -6,6 +6,7 @@ import { registerForTournament, type RegisterState } from '@/lib/tournaments/act
 import { joinWaitlist, type JoinWaitlistState } from '@/lib/tournaments/waitlist-actions'
 import type { RegView } from '@/lib/tournaments/view'
 import { formatNaira } from '@/lib/format'
+import { trackEvent } from '@/lib/analytics/track'
 import { Field } from '@/components/dashboard/FormField'
 import { COINS_HALF_ENTRY, COINS_PER_ENTRY, NAIRA_PER_COIN } from '@/lib/coins/value'
 import { RegistrationGate } from './RegistrationGate'
@@ -68,6 +69,7 @@ export function RegistrationPanel({
       <div className={box}>
         <Link
           href={loginHref}
+          onClick={() => trackEvent('join_click', { cup_slug: slug })}
           className="block w-full rounded-xl bg-violet-600 px-7 py-3.5 text-center text-sm font-bold text-white transition-colors hover:bg-violet-500"
         >
           {fee === 0 ? 'Register — Free' : `Register — ${formatNaira(fee)}`}
@@ -472,6 +474,7 @@ function RegisterForm({
         )}
         <RegistrationGate
           mode="register"
+          onOpen={isCompletingPayment ? undefined : () => trackEvent('join_click', { cup_slug: slug })}
           gameName={gameName}
           tournamentTitle={tournamentTitle}
           rules={rules}

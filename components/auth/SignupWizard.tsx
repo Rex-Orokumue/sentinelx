@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { GoogleSignInButton } from './GoogleSignInButton'
+import { TrackOnMount } from '@/components/analytics/TrackOnMount'
+import { trackEvent } from '@/lib/analytics/track'
 
 function Dots({ step }: { step: 1 | 2 | 3 }) {
   return (
@@ -56,7 +58,9 @@ export function SignupWizard({ refCode }: { refCode: string | null }) {
   const availability = useUsernameAvailability(username)
 
   useEffect(() => {
-    if (state?.noticeCode === 'check_email') setStep(3)
+    if (state?.noticeCode !== 'check_email') return
+    setStep(3)
+    trackEvent('signup_step', { step: 3 })
   }, [state])
 
   if (step === 3) {
@@ -97,6 +101,7 @@ export function SignupWizard({ refCode }: { refCode: string | null }) {
 
   return (
     <form action={formAction}>
+      <TrackOnMount event="signup_start" />
       <Dots step={step} />
       {/* Single source of truth for the submitted username */}
       <input type="hidden" name="username" value={username} />
@@ -144,7 +149,10 @@ export function SignupWizard({ refCode }: { refCode: string | null }) {
           className="mt-4 w-full"
           variant="outline"
           disabled={availability !== 'available' && availability !== 'unknown'}
-          onClick={() => setStep(2)}
+          onClick={() => {
+            setStep(2)
+            trackEvent('signup_step', { step: 2 })
+          }}
         >
           {t('signup.continueWithEmail')}
         </Button>

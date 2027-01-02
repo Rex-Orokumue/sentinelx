@@ -9,7 +9,10 @@ export const contentType = 'image/png'
 
 export default async function Image({ params }: { params: { id: string } }) {
   const supabase = createClient()
-  const input = await loadMatchCardInput(supabase, params.id)
+  const { data: match } = await supabase.from('matches').select('tournaments(is_test)').eq('id', params.id).maybeSingle()
+  // A test cup's match gets the same placeholder as a match that does not exist.
+  const tournament = Array.isArray(match?.tournaments) ? match?.tournaments[0] : match?.tournaments
+  const input = tournament?.is_test ? null : await loadMatchCardInput(supabase, params.id)
   if (!input) {
     // Same shape as before for a match that no longer exists — the route
     // itself 404s via the page's own notFound(), this only covers the rare

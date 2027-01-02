@@ -46,6 +46,7 @@ export interface TournamentFormValues {
   defaultMapId: string
   matchRuleId: string
   matchTypeId: string
+  isTest?: boolean
 }
 
 type Action = (prev: TournamentFormState, fd: FormData) => Promise<TournamentFormState>
@@ -58,6 +59,7 @@ export function TournamentForm({
   initial,
   slugLocked,
   submitLabel,
+  isAdmin = false,
 }: {
   action: Action
   games: { id: string; name: string; slug: string; supportedFormats: string[] }[]
@@ -66,6 +68,7 @@ export function TournamentForm({
   initial: TournamentFormValues
   slugLocked: boolean
   submitLabel: string
+  isAdmin?: boolean
 }) {
   const [state, formAction] = useFormState<TournamentFormState, FormData>(action, undefined)
   const [tournamentType, setTournamentType] = useState(initial.tournamentType || 'open')
@@ -116,6 +119,18 @@ export function TournamentForm({
   return (
     <form action={formAction} className="space-y-4">
       {initial.id && <input type="hidden" name="id" value={initial.id} />}
+
+      {isAdmin && (
+        <label className="flex items-start gap-2 text-sm text-slate-300">
+          <input type="checkbox" name="isTest" value="true" defaultChecked={initial.isTest} className="mt-0.5 accent-violet-600" />
+          <span>
+            Test cup
+            <span className="mt-0.5 block text-xs text-slate-500">
+              Hidden from public lists, totals and search engines. Anyone with the link can still open it.
+            </span>
+          </span>
+        </label>
+      )}
 
       <Field label="Title" name="title" defaultValue={initial.title} required />
 

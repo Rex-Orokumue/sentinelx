@@ -19,6 +19,9 @@ const SERVER_ONLY_WRITE_TABLES = [
   'match_results',
   'friendly_matches',
   'friendly_match_results',
+  // supabase/migrations/20261228090000_measure_and_tidy.sql
+  'analytics_events',
+  'cron_heartbeats',
 ]
 // Hidden from anon/authenticated by the same migration.
 const PRIVATE_PROFILE_COLUMNS = ['phone', 'whatsapp_number', 'notification_prefs', 'referred_by', 'deletion_requested_at', 'consent_whatsapp_updates']

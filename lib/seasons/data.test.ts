@@ -25,11 +25,14 @@ function fakeAdmin(opts: {
     from(table: string) {
       if (table === 'tournaments') {
         return {
+          // .eq('is_test').eq('season_id').eq('game_id').in('tournament_type')
           select: () => ({
             eq: () => ({
-              eq: (_col: string, gameId: string) => ({
-                in: async () => ({
-                  data: opts.seasonTournaments.filter((t) => t.game_id === undefined || t.game_id === gameId),
+              eq: () => ({
+                eq: (_col: string, gameId: string) => ({
+                  in: async () => ({
+                    data: opts.seasonTournaments.filter((t) => t.game_id === undefined || t.game_id === gameId),
+                  }),
                 }),
               }),
             }),

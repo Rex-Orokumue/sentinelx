@@ -180,6 +180,22 @@ Elite Cup reuses the existing Masters invitation/cascade flow (`lib/seasons/invi
 
 ---
 
+## Rebuild Phase 0 — Measure and tidy
+
+| # | Task | Status |
+|---|------|--------|
+| 0.1 | Event log, endpoint and browser events | ✅ built |
+| 0.2 | Growth dashboard (`/admin/growth`) and database views | ✅ built |
+| 0.3 | Test cups hidden from public pages, totals and the mobile API | ✅ built |
+| 0.4 | Cron heartbeats, health endpoints and ops docs | ✅ built |
+| 0.5 | Privacy notice; Vercel analytics removed | ✅ built |
+| 0.6 | Apply migrations in production and deploy (`docs/ops/production-handoff.md`) | ⬜ |
+| 0.7 | Uptime monitor, backup check and restore test (`docs/ops/uptime-and-backups.md`) | ⬜ |
+| 0.8 | Compare the dashboard with the planning numbers | ⬜ |
+| 0.9 | Legal review of the privacy wording | ⬜ |
+
+---
+
 ## Follow-ups / tech debt
 
 - ✅ **Middleware 25s timeout fix (production incident):** Vercel's runtime error data showed `/middleware`

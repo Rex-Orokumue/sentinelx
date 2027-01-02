@@ -70,7 +70,7 @@ export default async function GamesPage({
 
   const [{ data: rawGames }, { count: tournamentCount }, { count: playerCount }] = await Promise.all([
     supabase.from('games').select('id, name, slug, icon_url, active, category, created_at').order('created_at'),
-    supabase.from('tournaments').select('*', { count: 'exact', head: true }).neq('status', 'draft'),
+    supabase.from('tournaments').select('*', { count: 'exact', head: true }).neq('status', 'draft').eq('is_test', false),
     supabase.from('profiles').select('id', { count: 'exact', head: true }),
   ])
 
@@ -88,12 +88,13 @@ export default async function GamesPage({
     games.map(async (g) => {
       const raw = g as unknown as { id: string; category: string }
       const [{ count: tCount }, { count: pCount }] = await Promise.all([
-        supabase.from('tournaments').select('id', { count: 'exact', head: true }).eq('game_id', raw.id).neq('status', 'draft'),
+        supabase.from('tournaments').select('id', { count: 'exact', head: true }).eq('game_id', raw.id).neq('status', 'draft').eq('is_test', false),
         supabase
           .from('tournament_registrations')
           .select('id, tournaments!inner(game_id)', { count: 'exact', head: true })
           .eq('payment_status', 'paid')
-          .eq('tournaments.game_id', raw.id),
+          .eq('tournaments.game_id', raw.id)
+          .eq('tournaments.is_test', false),
       ])
       return { ...g, id: raw.id, category: raw.category, tournamentCount: tCount ?? 0, playerCount: pCount ?? 0 }
     }),

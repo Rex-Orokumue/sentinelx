@@ -2,7 +2,7 @@
 
 exports[`player profile page — characterization (pins current behavior; must not change during extraction) > anonymous visitor > adminQueries 1`] = `
 [
-  "tournaments:select|eq(season_id)|eq(game_id)|in(tournament_type)",
+  "tournaments:select|eq(is_test)|eq(season_id)|eq(game_id)|in(tournament_type)",
   "matches:select|in(tournament_id)",
   "tournament_registrations:select|in(tournament_id)|eq(status)",
   "season_ranking_points:select|eq(season_id)|in(tournament_id)",
@@ -17,10 +17,10 @@ exports[`player profile page — characterization (pins current behavior; must n
   "rpc:player_rank",
   "player_follows:select|eq(following_id)",
   "player_follows:select|eq(follower_id)",
-  "matches:select|eq(status)|or",
-  "matches:select|eq(round)|eq(status)|or",
-  "matches:select|eq(status)|or",
-  "tournament_registrations:select|eq(player_id)|eq(payment_status)",
+  "matches:select|eq(status)|eq(tournament.is_test)|or",
+  "matches:select|eq(round)|eq(status)|eq(tournament.is_test)|or",
+  "matches:select|eq(status)|eq(tournament.is_test)|or",
+  "tournament_registrations:select|eq(player_id)|eq(payment_status)|eq(tournaments.is_test)",
   "profiles:select|gte(total_matches)",
   "achievements:select",
   "player_achievements:select|eq(player_id)",
@@ -550,12 +550,12 @@ exports[`player profile page — characterization (pins current behavior; must n
 exports[`player profile page — characterization (pins current behavior; must not change during extraction) > owner sees the owner-only coin balance and season standing > adminQueries 1`] = `
 [
   "sx_coins:select|eq(player_id)",
-  "tournaments:select|eq(season_id)|eq(game_id)|in(tournament_type)",
+  "tournaments:select|eq(is_test)|eq(season_id)|eq(game_id)|in(tournament_type)",
   "matches:select|in(tournament_id)",
   "tournament_registrations:select|in(tournament_id)|eq(status)",
   "season_ranking_points:select|eq(season_id)|in(tournament_id)",
   "profiles:select|in(id)",
-  "tournaments:select|eq(season_id)|eq(game_id)|eq(tournament_type)|gte(tournament_start)|lt(tournament_start)",
+  "tournaments:select|eq(is_test)|eq(season_id)|eq(game_id)|eq(tournament_type)|gte(tournament_start)|lt(tournament_start)",
 ]
 `;
 
@@ -566,10 +566,10 @@ exports[`player profile page — characterization (pins current behavior; must n
   "rpc:player_rank",
   "player_follows:select|eq(following_id)",
   "player_follows:select|eq(follower_id)",
-  "matches:select|eq(status)|or",
-  "matches:select|eq(round)|eq(status)|or",
-  "matches:select|eq(status)|or",
-  "tournament_registrations:select|eq(player_id)|eq(payment_status)",
+  "matches:select|eq(status)|eq(tournament.is_test)|or",
+  "matches:select|eq(round)|eq(status)|eq(tournament.is_test)|or",
+  "matches:select|eq(status)|eq(tournament.is_test)|or",
+  "tournament_registrations:select|eq(player_id)|eq(payment_status)|eq(tournaments.is_test)",
   "profiles:select|gte(total_matches)",
   "achievements:select",
   "player_achievements:select|eq(player_id)",
@@ -2061,10 +2061,10 @@ exports[`player profile page — characterization (pins current behavior; must n
   "rpc:player_rank",
   "player_follows:select|eq(following_id)",
   "player_follows:select|eq(follower_id)",
-  "matches:select|eq(status)|or",
-  "matches:select|eq(round)|eq(status)|or",
-  "matches:select|eq(status)|or",
-  "tournament_registrations:select|eq(player_id)|eq(payment_status)",
+  "matches:select|eq(status)|eq(tournament.is_test)|or",
+  "matches:select|eq(round)|eq(status)|eq(tournament.is_test)|or",
+  "matches:select|eq(status)|eq(tournament.is_test)|or",
+  "tournament_registrations:select|eq(player_id)|eq(payment_status)|eq(tournaments.is_test)",
   "profiles:select|gte(total_matches)",
   "achievements:select",
   "player_achievements:select|eq(player_id)",

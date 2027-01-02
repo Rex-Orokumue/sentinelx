@@ -8,7 +8,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { VideoEmbed } from '@/components/match/VideoEmbed'
 import { ResultSubmissionForm } from '@/components/match/ResultSubmissionForm'
 import { CheckInPanel } from '@/components/match/CheckInPanel'
-import { buildMetadata } from '@/lib/seo/metadata'
+import { buildMetadata, hiddenMetadata } from '@/lib/seo/metadata'
 import type { Locale } from '@/i18n/locales'
 import { SITE_URL } from '@/lib/seo/site'
 import { JsonLd } from '@/components/seo/JsonLd'
@@ -81,7 +81,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
 
 const MATCH_SELECT =
   'id, round, status, score_a, score_b, scheduled_at, is_full_day, youtube_stream_url, replay_url, player_a_id, player_b_id, team_a_id, team_b_id, ' +
-  'tournaments(title, slug, card_image_url, games(name, icon_url, slug, category)), ' +
+  'tournaments(title, slug, is_test, card_image_url, games(name, icon_url, slug, category)), ' +
   'player_a:profiles!matches_player_a_id_fkey(username, display_name, avatar_url, membership_tier, equipped_avatar_border), ' +
   'player_b:profiles!matches_player_b_id_fkey(username, display_name, avatar_url, membership_tier, equipped_avatar_border), ' +
   'team_a:squads!matches_team_a_id_fkey(id, name), ' +
@@ -105,6 +105,7 @@ type MatchRow = {
     | {
         title: string
         slug: string
+        is_test: boolean
         card_image_url: string | null
         games: MatchGameRef | MatchGameRef[]
       }
@@ -131,6 +132,7 @@ async function getMatch(id: string): Promise<MatchRow | null> {
 export async function generateMetadata({ params }: { params: { id: string; locale: Locale } }): Promise<Metadata> {
   const m = await getMatch(params.id)
   if (!m) return { title: 'Match — Sentinel X' }
+  if (m.tournaments?.is_test) return hiddenMetadata('Match — Sentinel X')
   const title = `${sideAName(m)} vs ${sideBDisplayName(m)} — Sentinel X`
   const description = m.tournaments ? `${m.tournaments.title} on Sentinel X.` : 'Mobile esports match on Sentinel X.'
   return buildMetadata({ title, description, path: `/matches/${m.id}`, locale: params.locale })
@@ -332,19 +334,21 @@ export default async function MatchCentrePage({
 
   return (
     <div className="mx-auto max-w-3xl px-4 pb-20">
-      <JsonLd
-        data={buildMatchJsonLd({
-          id: m.id,
-          playerAName: sideAName(m),
-          playerBName: sideBDisplayName(m),
-          status: m.status,
-          scoreA: m.score_a,
-          scoreB: m.score_b,
-          tournamentTitle: m.tournaments?.title ?? null,
-          tournamentSlug: m.tournaments?.slug ?? null,
-        })}
-      />
-      {m.tournaments ? (
+      {!m.tournaments?.is_test && (
+        <JsonLd
+          data={buildMatchJsonLd({
+            id: m.id,
+            playerAName: sideAName(m),
+            playerBName: sideBDisplayName(m),
+            status: m.status,
+            scoreA: m.score_a,
+            scoreB: m.score_b,
+            tournamentTitle: m.tournaments?.title ?? null,
+            tournamentSlug: m.tournaments?.slug ?? null,
+          })}
+        />
+      )}
+      {m.tournaments?.is_test ? null : m.tournaments ? (
         <JsonLd
           data={buildBreadcrumbJsonLd([
             { name: 'Tournaments', path: '/tournaments' },

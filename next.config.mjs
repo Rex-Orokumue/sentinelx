@@ -1,4 +1,6 @@
 import createNextIntlPlugin from 'next-intl/plugin'
+import { PHASE_PRODUCTION_BUILD } from 'next/constants.js'
+import { assertNotProduction } from './lib/ops/production-guard.mjs'
 
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts')
 
@@ -22,4 +24,9 @@ const nextConfig = {
   },
 }
 
-export default withNextIntl(nextConfig);
+// Next has already loaded the .env files by now, so this sees the URL the build
+// would really use.
+export default function config(phase) {
+  if (phase === PHASE_PRODUCTION_BUILD) assertNotProduction('build')
+  return withNextIntl(nextConfig)
+}

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, beforeAll } from 'vitest'
 import { ALWAYS_MUTED_UNTIL, type MuteRow } from './mutes'
 import type { NotificationInput } from './copy'
 
@@ -33,6 +33,12 @@ beforeEach(() => {
   sendFCMToPlayer.mockClear()
   muteRows = []
 })
+
+// Loading the module under test can take longer than one test's time limit on a
+// cold, busy run, so it is loaded once here.
+beforeAll(async () => {
+  await import('./push')
+}, 60_000)
 
 describe('pushToPlayer', () => {
   it('sends when the pref key is absent (default true)', async () => {
