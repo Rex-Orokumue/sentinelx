@@ -1,10 +1,20 @@
 # Spec 0: production steps, in order
 
-Apply the SQL in the production SQL editor. **Apply every migration before deploying the new code:** it reads `tournaments.is_test`, and public lists come up empty without the column.
+Apply the SQL in the production SQL editor. **Apply every migration before running the "Build for cPanel" workflow.** The new code reads `tournaments.is_test`, and the sitemap is generated during the build, so a build made too early ships a sitemap with no cups or matches.
 
-1. `supabase/migrations/20261228100000_lock_expire_unconfirmed_signups.sql` (independent; apply first, before the branch is pushed)
+**`20261228090000_measure_and_tidy.sql` cannot be re-run.** Apply it once. Run the whole file as one batch, so a failure leaves nothing behind.
+
+First, confirm the SX Coins column that `main` already relies on is there (read-only; expect one row, default `true`):
+
+```sql
+select column_name, data_type, column_default
+from information_schema.columns
+where table_schema = 'public' and table_name = 'tournaments' and column_name = 'accepts_coins';
+```
+
+1. `supabase/migrations/20261228100000_lock_expire_unconfirmed_signups.sql` (independent; already applied)
 2. `supabase/migrations/20261228090000_measure_and_tidy.sql`
-3. Mark the dry run as a test cup (after step 2):
+3. Mark the dry run as a test cup (after step 2, and **only once the new code is deployed**, or old links to its result posts break):
 
    ```sql
    update public.tournaments set is_test = true
@@ -12,18 +22,22 @@ Apply the SQL in the production SQL editor. **Apply every migration before deplo
    returning title, status, is_test;
    ```
 
-   It must return exactly one row with the expected title. If two titles match, it errors and changes nothing. This hides the cup; it does not undo any results, stats or coins the dry run recorded on players.
+   It must return exactly one row with the expected title. If two titles match, it errors and changes nothing. This hides the cup; it does not undo any results, stats or coins the dry run recorded on players. The sitemap drops it at the next build.
 4. `supabase/migrations/20261228110000_cap_analytics_events.sql`
 5. `supabase/migrations/20261228120000_register_cron_heartbeats.sql`
 6. `supabase/migrations/20261228130000_is_test_admin_only.sql`
-7. Deploy, then run [post-deploy-checks.md](post-deploy-checks.md).
+7. `supabase/migrations/20270102090000_analytics_events_age_only_prune.sql` (after step 4; do not run step 4 again afterwards)
+8. Run the build workflow, deploy, then run [post-deploy-checks.md](post-deploy-checks.md).
 
-Rollbacks are in `supabase/rollbacks/`. Roll the app back first, then run them newest first.
+Rollbacks are in `supabase/rollbacks/`. Roll the app back first, then run them newest first. The signup lockdown (step 1) has none.
+
+SQL run in the editor is not recorded in Supabase's migration history, so do not use `supabase db push` on production without marking these as applied first.
 
 ## Blockers: nothing goes to production until these are done
 
 - [ ] A production database backup has been taken and confirmed. No migration and no deploy before this.
-- [ ] `main` has been merged into this branch. Without it, a build from this branch removes the per-tournament SX Coins setting (PR #13) from the live site.
+- [x] `main` is merged into this branch, including the per-tournament SX Coins setting (PR #13).
+- [ ] A lawyer has reviewed the privacy page wording.
 
 ## Before marking the dry run as a test cup
 
@@ -53,26 +67,27 @@ order by net_points desc;
 
 It counts only events tied to one of the cup's matches.
 
-## Services that may receive player data
+## Services that receive player data
 
-Tick each one production really uses. The key names are settings on the production server; never write their values here.
+From the production environment-variable list (names only, checked by the owner on 2027-01-02). The key names are settings on the production server; never write their values here.
 
-| In use? | Service | Receives | Switched on by | On the privacy page |
+| Service | Receives | Switched on by | In production | On the privacy page |
 |---|---|---|---|---|
-| [ ] | Supabase | Account and site data, files, sign-in | `NEXT_PUBLIC_SUPABASE_URL` | yes |
-| [ ] | Listed Hosting | Web requests, server logs | the host itself | yes |
-| [ ] | Paystack | Payment and bank account details | `PAYSTACK_SECRET_KEY` | yes |
-| [ ] | Google sign-in | Sign-in to this site | enabled in Supabase Auth | yes |
-| [ ] | YouTube | IP address and browser details of viewers | always, on pages with video | yes |
-| [ ] | Firebase / Google | Push tokens and messages; the service worker loads scripts from gstatic.com | `FIREBASE_SERVICE_ACCOUNT_JSON`, `NEXT_PUBLIC_FIREBASE_*` | yes |
-| [ ] | Groq | Support chat messages | `GROQ_API_KEY` | yes |
-| [ ] | Termii | Phone number and notification text | `TERMII_API_KEY` | yes |
-| [ ] | Meta (WhatsApp Cloud API) | Phone number and verification code | `META_WHATSAPP_TOKEN` | **no** |
-| [ ] | Resend | Email address and account deletion emails | `RESEND_API_KEY` | **no** |
-| [ ] | Zolarux | Buyer and seller IDs, listing and price | `ZOLARUX_INITIATE_URL` | **no** |
-| [ ] | Email provider for sign-up and password emails | Email address | Supabase Auth SMTP settings | **check which one** |
+| Supabase | Account and site data, files, sign-in | `NEXT_PUBLIC_SUPABASE_URL` | set | yes |
+| Listed Hosting | Web requests, server logs | the host itself | set | yes |
+| Paystack | Payment and bank account details | `PAYSTACK_SECRET_KEY` | set | yes |
+| Firebase | Push tokens and messages; the service worker loads scripts from gstatic.com | `FIREBASE_SERVICE_ACCOUNT_JSON`, `NEXT_PUBLIC_FIREBASE_*` | set | yes |
+| Google sign-in | Sign-in to this site | enabled in Supabase Auth | switched on | yes |
+| Groq | Support chat messages | `GROQ_API_KEY` | set | yes (support chat section) |
+| Resend | Email address and message | `RESEND_API_KEY` | set | yes |
+| Zolarux | Buyer and seller IDs, listing and price | `ZOLARUX_INITIATE_URL` | set | yes |
+| YouTube | IP address and browser details of viewers | always, on pages with video | used | yes |
+| Termii | Phone number and notification text | `TERMII_API_KEY` | **not set** | no |
+| Meta (WhatsApp Cloud API) | Phone number and verification code | `META_WHATSAPP_TOKEN` | **not set** | no |
 
-WhatsApp share links open only when a player taps them. Add the ticked "no" rows to the privacy page, and remove a listed service only once it is confirmed unused.
+**Termii and Meta are not configured in production.** If either is switched on, update the privacy page first: add it to the processors list and change the sentences that say WhatsApp notifications and verification codes are not switched on.
+
+The WhatsApp community link and share links are only web addresses that open when a player taps them. Still to check: which mail provider Supabase Auth uses for sign-up and password emails (Supabase dashboard, Auth SMTP settings). If it is not Resend, add it.
 
 ## Compare with the planning numbers
 

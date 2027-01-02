@@ -139,8 +139,8 @@ describe('a test cup is absent from every public surface', () => {
 
   it('an old link to a test cup result post is not found, not a crash', async () => {
     const { fetchPostDetail } = await import('@/lib/community/feed-query')
-    expect(await fetchPostDetail(db, 'post-m-zz-test-done', null)).toBeNull()
-    expect((await fetchPostDetail(db, 'post-m-real-done', null))?.post.content).toContain('REAL')
+    expect(await fetchPostDetail(db as never, 'post-m-zz-test-done', null)).toBeNull()
+    expect((await fetchPostDetail(db as never, 'post-m-real-done', null))?.post.content).toContain('REAL')
   })
 
   it('season boards and season cup list', async () => {
