@@ -8,6 +8,8 @@ export type AndroidChannelId = (typeof ANDROID_CHANNEL_IDS)[number]
 // Record<PushNotificationType, …> makes the compiler enforce that a new push type gets a channel.
 export const CHANNEL_FOR_TYPE: Record<PushNotificationType, AndroidChannelId> = {
   match_reminder: 'matches_v1',
+  match_time_proposed: 'matches_v1',
+  match_time_agreed: 'matches_v1',
   match_assigned: 'matches_v1',
   bracket_released: 'matches_v1',
   result_confirmed: 'matches_v1',

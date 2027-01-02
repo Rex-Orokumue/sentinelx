@@ -89,6 +89,14 @@
         "title": "Dem credit your prize",
         "body": "Dem don approve {amount} for withdrawal."
       },
+      "matchTimeProposed": {
+        "title": "Pick match time",
+        "body": "{fromName} don suggest time for your {tournament} match — pick one"
+      },
+      "matchTimeAgreed": {
+        "title": "Match time don set",
+        "body": "{tournament} · vs {opponent} · {when} WAT"
+      },
       "matchReminder": {
         "title": "Match remain 1 hour",
         "body": "{tournament} · vs {opponent}"
