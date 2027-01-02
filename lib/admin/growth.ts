@@ -138,7 +138,8 @@ export async function loadGrowth(admin: SupabaseClient<Database>, now = new Date
         .gte('disputed_at', new Date(`${weekStart}T00:00:00+01:00`).toISOString()),
     ),
     read(admin.from('v_cup_cadence').select('*').order('tournament_start', { ascending: false }).limit(CUPS_SHOWN)),
-    read(admin.from('v_user_totals').select('*').limit(1)),
+    // Totals come from a newer view; if the migration is not applied yet the rest of the page must still load.
+    Promise.resolve(admin.from('v_user_totals').select('*').limit(1)).then((r) => (r.error ? { data: null } : r)),
     read(admin.from('tournaments').select('id, title, status, tournament_start').eq('is_test', false)),
   ])
 

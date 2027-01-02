@@ -95,6 +95,12 @@ describe('loadGrowth', () => {
     expect(series.map((p) => p.settled)).toEqual([true, true, true, false, false])
   })
 
+  it('still loads the page when the totals view does not exist yet', async () => {
+    const real = fakeSupabase(seeded()).client
+    const client = { from: (t: string) => (t === 'v_user_totals' ? { select: () => ({ limit: () => Promise.resolve({ data: null, error: { message: 'relation does not exist' } }) }) } : real.from(t)) }
+    expect((await loadGrowth(client as never, NOW)).totals).toBeNull()
+  })
+
   it('lists the latest cups first and averages their entries', async () => {
     const s = await load()
     expect(s.cups.map((c) => c.title)).toEqual(['Cup 20', 'Cup 10', 'Cup 3'])
