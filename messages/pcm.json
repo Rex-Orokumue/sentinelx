@@ -1012,6 +1012,19 @@
       "failed": "Something spoil. Try again."
     }
   },
+  "noShow": {
+    "playBy": "Play am before {when} WAT",
+    "report": "Report say e no show",
+    "confirmText": "Report only if you don check in and your opponent no come. Admin go check am.",
+    "confirm": "Yes, my opponent no show",
+    "reported": "Report don go. Admin go check am.",
+    "reportedTitle": "Your opponent don report you",
+    "reportedBody": "Reply for here, or contact am and admin.",
+    "reply": "Your reply",
+    "sendReply": "Send reply",
+    "replySent": "Your reply don go.",
+    "error": "E no work. Refresh the page try again."
+  },
   "matchSafety": {
     "consent": "Your opponent fit see your WhatsApp number for this match.",
     "report": "Report {opponent}",

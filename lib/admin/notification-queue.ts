@@ -6,6 +6,7 @@ import {
   resultNotification,
   withdrawalNotification,
   matchReportNotification,
+  noShowReportNotification,
   noSubmissionNotification,
   sortByCreatedAtDesc,
   type AdminNotificationItem,
@@ -175,17 +176,43 @@ async function fetchReportItems(supabase: SupabaseClient): Promise<AdminNotifica
   )
 }
 
+// Reports on matches that are still open. They leave the queue once the match is
+// resolved, so there is nothing to tick off.
+async function fetchNoShowItems(supabase: SupabaseClient): Promise<AdminNotificationItem[]> {
+  const { data } = await supabase
+    .from('match_noshow_reports')
+    .select(
+      'match_id, created_at, responded_at, reporter:profiles!match_noshow_reports_reporter_id_fkey(username), match:matches!inner(status)',
+    )
+    .in('match.status', ['scheduled', 'live'])
+  const rows = (data ?? []) as unknown as {
+    match_id: string
+    created_at: string
+    responded_at: string | null
+    reporter: { username: string | null } | { username: string | null }[] | null
+  }[]
+  return rows.map((r) =>
+    noShowReportNotification({
+      matchId: r.match_id,
+      reporterName: (Array.isArray(r.reporter) ? r.reporter[0] : r.reporter)?.username ?? 'Player',
+      answered: !!r.responded_at,
+      createdAt: r.created_at,
+    }),
+  )
+}
+
 export async function getAdminNotificationQueue(
   staffRole: 'admin' | 'moderator',
 ): Promise<AdminNotificationItem[]> {
   const supabase = createClient()
 
-  const [exchangeItems, resultItems, withdrawalItems, reportItems] = await Promise.all([
+  const [exchangeItems, resultItems, withdrawalItems, reportItems, noShowItems] = await Promise.all([
     fetchExchangeItems(supabase),
     fetchResultItems(supabase),
     staffRole === 'admin' ? fetchWithdrawalItems(supabase) : Promise.resolve([]),
     fetchReportItems(supabase),
+    fetchNoShowItems(supabase),
   ])
 
-  return sortByCreatedAtDesc([...exchangeItems, ...resultItems, ...withdrawalItems, ...reportItems])
+  return sortByCreatedAtDesc([...exchangeItems, ...resultItems, ...withdrawalItems, ...reportItems, ...noShowItems])
 }

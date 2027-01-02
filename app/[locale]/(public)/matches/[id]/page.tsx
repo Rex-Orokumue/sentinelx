@@ -10,6 +10,8 @@ import { CheckInPanel } from '@/components/match/CheckInPanel'
 import { AgreeTimeCard, type AgreeTimeCardProps } from '@/components/match/AgreeTimeCard'
 import { MatchStepBar } from '@/components/match/MatchStepBar'
 import { getMatchScheduling } from '@/lib/matches/scheduling-view'
+import { ReportNoShowButton } from '@/components/match/ReportNoShowButton'
+import { loadNoShowState } from '@/lib/matches/report-noshow-service'
 import { OpponentSafetyControls } from '@/components/match/OpponentSafetyControls'
 import { blockedOpponentIds } from '@/lib/matches/contact-safety'
 import { buildOpponentWhatsAppUrl } from '@/lib/dashboard/fixtures'
@@ -273,6 +275,11 @@ export default async function MatchCentrePage({
     m.status !== 'bye' &&
     !resultConfirmed &&
     !myResult
+  // Deadline, report button and reply box, for the two sides of an open match.
+  const noShow =
+    isParticipant && (m.status === 'scheduled' || m.status === 'live')
+      ? await loadNoShowState(admin, user!.id, m.id)
+      : null
   // Check-in evidence: who turned up. Public read, so the panel can show a
   // participant whether their opponent has appeared.
   const { data: checkInRows } = await supabase
@@ -553,6 +560,16 @@ export default async function MatchCentrePage({
       {cardProps && <AgreeTimeCard {...cardProps} />}
       {isParticipant && (m.player_b_id || m.team_b_id) && (
         <OpponentSafetyControls matchId={m.id} opponentName={myOpponentDisplayName} />
+      )}
+
+      {noShow && (
+        <ReportNoShowButton
+          matchId={m.id}
+          canReport={noShow.canReport}
+          alreadyReported={noShow.alreadyReported}
+          reportedMe={noShow.reportedMe}
+          deadline={noShow.canAct || m.play_by ? noShow.deadline : null}
+        />
       )}
 
       {/* Participant: presence, before any result exists to submit */}

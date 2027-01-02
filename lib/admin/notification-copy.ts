@@ -7,6 +7,7 @@ export type AdminNotificationType =
   | 'result_no_submission'
   | 'withdrawal_pending'
   | 'match_report_open'
+  | 'noshow_report_open'
 
 export interface AdminNotificationItem {
   type: AdminNotificationType
@@ -23,6 +24,7 @@ const TYPE_LINK: Record<AdminNotificationType, string> = {
   result_no_submission: '/admin/results',
   withdrawal_pending: '/admin/wallet',
   match_report_open: '/admin/matches',
+  noshow_report_open: '/admin/matches',
 }
 
 export function exchangeListingNotification(row: {
@@ -106,6 +108,21 @@ export function matchReportNotification(row: {
     title: 'Player report',
     body: `${row.reporterName} reported ${row.reportedName} — ${row.reasonCode}`,
     link: `${TYPE_LINK.match_report_open}/${row.matchId}/review`,
+    createdAt: row.createdAt,
+  }
+}
+
+export function noShowReportNotification(row: {
+  matchId: string
+  reporterName: string
+  answered: boolean
+  createdAt: string
+}): AdminNotificationItem {
+  return {
+    type: 'noshow_report_open',
+    title: 'No-show reported',
+    body: `${row.reporterName} says their opponent did not show${row.answered ? ' (reply received)' : ''}`,
+    link: `${TYPE_LINK.noshow_report_open}/${row.matchId}/review`,
     createdAt: row.createdAt,
   }
 }

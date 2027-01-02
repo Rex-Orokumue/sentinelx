@@ -1012,6 +1012,19 @@
       "failed": "Une erreur s’est produite. Veuillez réessayer."
     }
   },
+  "noShow": {
+    "playBy": "À jouer avant {when} WAT",
+    "report": "Signaler une absence",
+    "confirmText": "Signalez seulement si vous vous êtes présenté et que votre adversaire n’est pas venu. Un administrateur vérifiera.",
+    "confirm": "Oui, mon adversaire n’est pas venu",
+    "reported": "Signalement envoyé. Un administrateur va vérifier.",
+    "reportedTitle": "Votre adversaire vous a signalé",
+    "reportedBody": "Répondez ici, ou contactez-le ainsi qu’un administrateur.",
+    "reply": "Votre réponse",
+    "sendReply": "Envoyer la réponse",
+    "replySent": "Votre réponse a été envoyée.",
+    "error": "Cela n’a pas fonctionné. Actualisez la page et réessayez."
+  },
   "matchSafety": {
     "consent": "Votre adversaire peut voir votre numéro WhatsApp pour ce match.",
     "report": "Signaler {opponent}",
