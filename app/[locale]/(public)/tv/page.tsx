@@ -21,9 +21,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   const { data: liveMatch } = await supabase
     .from('matches')
     .select(
-      'player_a:profiles!matches_player_a_id_fkey(username, display_name), player_b:profiles!matches_player_b_id_fkey(username, display_name), team_a:squads!matches_team_a_id_fkey(name), team_b:squads!matches_team_b_id_fkey(name)',
+      'player_a:profiles!matches_player_a_id_fkey(username, display_name), player_b:profiles!matches_player_b_id_fkey(username, display_name), team_a:squads!matches_team_a_id_fkey(name), team_b:squads!matches_team_b_id_fkey(name), tournament:tournaments!inner(is_test)',
     )
     .eq('status', 'live')
+    .eq('tournament.is_test', false)
     .not('youtube_stream_url', 'is', null)
     .order('updated_at', { ascending: false })
     .limit(1)

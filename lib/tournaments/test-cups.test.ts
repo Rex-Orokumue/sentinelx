@@ -128,6 +128,21 @@ describe('a test cup is absent from every public surface', () => {
     expect(clean(serializeTree(await Page()))).toContain('m-real-done')
   }, 30_000)
 
+  it('TV search and share description, when the only live match is a test one', async () => {
+    const data = fixtures()
+    data.matches = data.matches.filter((m) => m.tournament.is_test)
+    db = fakeSupabase(data).client
+    const { generateMetadata } = await import('@/app/[locale]/(public)/tv/page')
+    const meta = clean(await generateMetadata({ params: Promise.resolve({ locale: 'en' }) }))
+    expect(meta).not.toContain('is live now')
+  }, 30_000)
+
+  it('an old link to a test cup result post is not found, not a crash', async () => {
+    const { fetchPostDetail } = await import('@/lib/community/feed-query')
+    expect(await fetchPostDetail(db, 'post-m-zz-test-done', null)).toBeNull()
+    expect((await fetchPostDetail(db, 'post-m-real-done', null))?.post.content).toContain('REAL')
+  })
+
   it('season boards and season cup list', async () => {
     const { getSeasonSections } = await import('@/lib/seasons/service')
     const [section] = await getSeasonSections(db as never, db as never, 's1')

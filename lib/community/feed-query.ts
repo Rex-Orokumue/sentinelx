@@ -309,6 +309,8 @@ export async function fetchPostDetail(
   const { data: postRow } = await supabase.from('community_posts').select(POST_SELECT).eq('id', postId).eq('is_deleted', false).maybeSingle()
   if (!postRow) return null
   const [post] = await hydratePosts(supabase, [postRow as unknown as RawPost], viewerId)
+  // Hydration drops posts that must not be shown, such as test cup results.
+  if (!post) return null
 
   const { data: commentRows } = await supabase
     .from('post_comments')
