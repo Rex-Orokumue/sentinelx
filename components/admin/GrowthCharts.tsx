@@ -34,11 +34,14 @@ export function WeeklyBars({ points }: { points: WeekPoint[] }) {
         <span className="text-violet-400">■</span> Confirmed sign-ups · <span className="text-emerald-400">■</span> of them, entered a cup within 7 days
         (faded = that week&apos;s 7 days are not over yet).
       </p>
-      <table className="sr-only">
-        <caption>Weekly sign-ups and entries</caption>
-        <thead><tr><th>Week from</th><th>Confirmed sign-ups</th><th>Entered within 7 days</th></tr></thead>
-        <tbody>{points.map((p) => <tr key={p.weekStart}><td>{p.weekStart}</td><td>{p.signups}</td><td>{p.entered}</td></tr>)}</tbody>
-      </table>
+      {/* sr-only goes on a wrapper, not the table: a table ignores overflow, so its wide rows would still stretch the page on a phone. */}
+      <div className="sr-only">
+        <table>
+          <caption>Weekly sign-ups and entries</caption>
+          <thead><tr><th>Week from</th><th>Confirmed sign-ups</th><th>Entered within 7 days</th></tr></thead>
+          <tbody>{points.map((p) => <tr key={p.weekStart}><td>{p.weekStart}</td><td>{p.signups}</td><td>{p.entered}</td></tr>)}</tbody>
+        </table>
+      </div>
     </div>
   )
 }
