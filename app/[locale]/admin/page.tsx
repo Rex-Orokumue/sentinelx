@@ -16,7 +16,10 @@ export default async function AdminHomePage() {
   const supabase = createClient()
 
   const [today, notifications, activeTournaments, openRegs] = await Promise.all([
-    getTodayQueue(ctx.isAdmin ? 'admin' : 'moderator'),
+    getTodayQueue(ctx.isAdmin ? 'admin' : 'moderator').catch((error) => {
+      console.error('[today] could not load', error)
+      return null
+    }),
     getAdminNotificationQueue(ctx.isAdmin ? 'admin' : 'moderator'),
     supabase.from('tournaments').select('*', { count: 'exact', head: true }).eq('status', 'active'),
     supabase
@@ -36,14 +39,18 @@ export default async function AdminHomePage() {
         <div className="mb-4 flex items-baseline justify-between">
           <h2 className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Today</h2>
           <Link href="/admin/today" className="text-xs text-violet-400 hover:text-violet-300">
-            {today.items.length > 5 ? `All ${today.items.length} →` : 'Open →'}
+            {today && today.items.length > 5 ? `All ${today.items.length} →` : 'Open →'}
           </Link>
         </div>
-        <TodayList
-          items={today.items.slice(0, 5)}
-          nextClosing={today.nextClosing}
-          renderAction={(item) => <MarkStepDone item={item} />}
-        />
+        {today ? (
+          <TodayList
+            items={today.items.slice(0, 5)}
+            nextClosing={today.nextClosing}
+            renderAction={(item) => <MarkStepDone item={item} />}
+          />
+        ) : (
+          <p className="rounded-2xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300">Could not load the queue. Refresh to try again.</p>
+        )}
       </div>
 
       <h2 className="mb-4 text-[11px] font-bold uppercase tracking-widest text-slate-500">

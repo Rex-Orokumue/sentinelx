@@ -6,7 +6,7 @@ import { PromoChecklist } from './PromoChecklist'
 
 describe('PromoKit', () => {
   it('shows both texts, their WhatsApp links and the poster', () => {
-    const html = renderToStaticMarkup(createElement(PromoKit, { text: { en: 'Join now', pcm: 'Enter now' }, posterHref: '/admin/tournaments/c1/poster' }))
+    const html = renderToStaticMarkup(createElement(PromoKit, { text: { en: 'Join now', pcm: 'Enter now' }, url: 'https://x.test/t/a', posterHref: '/admin/tournaments/c1/poster' }))
     expect(html).toContain('Join now')
     expect(html).toContain('https://wa.me/?text=Enter%20now')
     expect(html).toContain('href="/admin/tournaments/c1/poster"')

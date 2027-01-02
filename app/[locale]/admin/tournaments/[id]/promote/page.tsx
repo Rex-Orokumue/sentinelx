@@ -29,7 +29,7 @@ export default async function PromotePage({ params }: { params: { id: string } }
         </p>
       ) : (
         <>
-          <PromoKit text={kit.text} posterHref={`/admin/tournaments/${kit.id}/poster`} />
+          <PromoKit text={kit.text} url={kit.url} posterHref={`/admin/tournaments/${kit.id}/poster`} />
           <div>
             <h3 className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-500">Checklist</h3>
             {kit.steps.length > 0 ? (

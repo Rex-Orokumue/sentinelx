@@ -28,6 +28,10 @@ It adds `tournaments.sponsor_name` and `sponsor_amount`, the tables `tournament_
 
 **Rollback:** deploy the previous app first, then run the rollback file. It **destroys** templates, checklist ticks, settings and sponsor amounts. Coins already credited stay, and so does the `payout_make_good` value in the constraint.
 
+## Tell staff before the deploy
+
+Cup dates typed into the form are now read as Nigerian time (WAT). Before this release they were saved as UTC and shown one hour late. Anyone who has been typing times an hour early to make up for that must stop. Dates already saved do not move.
+
 ## Deploy and set up
 
 1. Apply the migration.
@@ -54,7 +58,7 @@ It adds `tournaments.sponsor_name` and `sponsor_amount`, the tables `tournament_
 - [ ] `/admin/today` loads, as an admin and as a moderator. A moderator sees no withdrawal items and no Finance or Settings links.
 - [ ] A moderator opening `/admin/finance`, a cup's `/finance` page or `/admin/settings` is turned away.
 - [ ] A cup's edit page: the times shown match what players see. Save it once and confirm they do not move.
-- [ ] Open registration on a cup: its Promote page shows 8 checklist steps, both announcement texts and a poster that downloads.
+- [ ] Open registration on a cup: its Promote page shows 8 checklist steps (fewer if some of its dates are empty), both announcement texts and a poster that downloads.
 - [ ] Open the WhatsApp share link on a phone: the text and link arrive intact.
 - [ ] `/admin/finance` numbers for one finished cup match its registrations.
 - [ ] `/admin/growth` loads and shows the Promotion section.
@@ -65,5 +69,8 @@ It adds `tournaments.sponsor_name` and `sponsor_amount`, the tables `tournament_
 ## Known gaps to decide on (found during the build, not changed)
 
 - `resolveWalletWithdrawal` updates the request without checking it is still pending, so two simultaneous rejections could refund twice. This predates Spec 1c.
-- The help page says withdrawals take "1–5 business days"; `BalanceHeroCard` and `WithdrawalStatusPanel` say "within 24 hours". Neither matches the new wording exactly.
+- The help page and the Terms say withdrawals take "1–5 business days"; `BalanceHeroCard` and `WithdrawalStatusPanel` say "within 24 hours". Neither matches the new wording exactly.
 - `sponsor_name` and `sponsor_amount` are publicly readable, like the rest of the `tournaments` row.
+- Moderators can read `platform_settings` directly. It holds the backup payer's id and one row per payout alert (withdrawal id and time sent, no amounts or names). The spec says "staff-read" in one place and "admin-only" in another; say if it should be admin-only.
+- If the database fails at the moment a late withdrawal is marked paid, the make-good is logged as failed and not retried.
+- The generated database types include tables from the inter-group league work already on staging, which this branch has no migration for.

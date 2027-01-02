@@ -20,6 +20,8 @@ export function fakeSupabase(
     rpc?: Record<string, (args: never) => unknown>
     // table -> column list that must be jointly unique; a violating insert resolves with error.code '23505'.
     unique?: Record<string, string[]>
+    // tables whose queries resolve with an error, as a real outage would.
+    errors?: string[]
   } = {},
 ) {
   const queries: string[] = []
@@ -138,6 +140,9 @@ export function fakeSupabase(
           affected = rows
         }
         const out = mutation ? affected : rows
+        if (opts.errors?.includes(table)) {
+          return Promise.resolve({ data: null, count: null, error: { code: 'XX000', message: `${table} unavailable` } }).then(resolve, reject)
+        }
         const data = head ? null : single ? out[0] ?? null : out
         return Promise.resolve({ data, count: wantCount ? out.length : null, error: mutationError }).then(resolve, reject)
       },

@@ -12,7 +12,7 @@ vi.mock('@/lib/matches/verify-actions', () => ({ recomputeGroupStats: vi.fn() })
 vi.mock('@/lib/notifications/inbox', () => ({ broadcastInApp: vi.fn() }))
 vi.mock('@/lib/notifications/push', () => ({ broadcastPush: vi.fn() }))
 
-import { createTournament, openRegistration } from './admin-actions'
+import { createTournament, openRegistration, updateTournament } from './admin-actions'
 
 const tables: Record<string, Record<string, unknown>[]> = {}
 function form(extra: Record<string, string>) {
@@ -58,5 +58,25 @@ describe('openRegistration', () => {
     tables.tournaments[0].status = 'draft'
     await publish()
     expect(tables.tournament_promo_steps).toHaveLength(8)
+  })
+})
+
+describe('updateTournament', () => {
+  it('moves the unfinished promo steps with the new dates and leaves ticked ones', async () => {
+    tables.tournaments = [{ id: 'c1', status: 'registration_open', slug: 'dls-cup' }]
+    tables.tournament_promo_steps = [
+      { tournament_id: 'c1', step_key: 'last_call', due_at: '2027-01-07T14:00:00.000Z', done_at: null },
+      { tournament_id: 'c1', step_key: 'announce_community', due_at: '2027-01-04T08:00:00.000Z', done_at: '2027-01-04T09:00:00.000Z' },
+    ]
+    expect(await updateTournament(undefined, form({ id: 'c1', registrationStart: '2027-01-05T09:00', registrationEnd: '2027-01-14T21:00' }))).toEqual({ success: true })
+    const due = (key: string) => tables.tournament_promo_steps.find((s) => s.step_key === key)!.due_at
+    expect(due('last_call')).toBe('2027-01-14T14:00:00.000Z')
+    expect(due('announce_community')).toBe('2027-01-04T08:00:00.000Z')
+  })
+  it('does not give a cup without a checklist one', async () => {
+    tables.tournaments = [{ id: 'c1', status: 'draft', slug: 'dls-cup' }]
+    tables.tournament_promo_steps = []
+    await updateTournament(undefined, form({ id: 'c1', registrationStart: '2027-01-05T09:00' }))
+    expect(tables.tournament_promo_steps).toEqual([])
   })
 })

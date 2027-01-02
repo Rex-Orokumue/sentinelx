@@ -8,12 +8,19 @@ export const metadata: Metadata = { title: 'Today · Admin · SentinelX' }
 
 export default async function AdminTodayPage() {
   const ctx = await requireStaff()
-  const { items, nextClosing } = await getTodayQueue(ctx.isAdmin ? 'admin' : 'moderator')
+  const today = await getTodayQueue(ctx.isAdmin ? 'admin' : 'moderator').catch((error) => {
+    console.error('[today] could not load', error)
+    return null
+  })
 
   return (
     <section className="max-w-2xl">
       <h2 className="mb-4 text-base font-bold text-white">Today</h2>
-      <TodayList items={items} nextClosing={nextClosing} renderAction={(item) => <MarkStepDone item={item} />} />
+      {today ? (
+        <TodayList items={today.items} nextClosing={today.nextClosing} renderAction={(item) => <MarkStepDone item={item} />} />
+      ) : (
+        <p className="rounded-2xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300">Could not load the queue. Refresh to try again.</p>
+      )}
     </section>
   )
 }

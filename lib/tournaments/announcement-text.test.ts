@@ -24,6 +24,8 @@ describe('announcementText', () => {
     expect(announcementText('en', { ...cup, registrationFee: 0 })).toContain('Entry: Free')
     expect(announcementText('en', { ...cup, spotsLeft: 1 })).toContain('1 spot left')
     expect(announcementText('en', { ...cup, spotsLeft: 0 })).toContain('Full')
+    expect(announcementText('en', { ...cup, spotsLeft: 0 })).not.toMatch(/waitlist/i)
+    expect(announcementText('pcm', { ...cup, spotsLeft: 0 })).not.toMatch(/waitlist/i)
     const open = announcementText('en', { ...cup, spotsLeft: null, closesAt: null, prizePool: 0 })
     expect(open).not.toMatch(/spot|closes|Prize/i)
   })

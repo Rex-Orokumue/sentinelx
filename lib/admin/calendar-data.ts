@@ -2,6 +2,7 @@ import type { createAdminClient } from '@/lib/supabase/admin'
 import { dayKeyWAT } from '@/lib/format'
 import { addDays } from '@/lib/tournaments/template-dates'
 import { weekStartsFrom, weeksWithoutAnnouncement } from './cadence'
+import { ROUND_LABELS } from '@/lib/tournaments/bracket'
 
 type Admin = ReturnType<typeof createAdminClient>
 
@@ -26,13 +27,39 @@ export async function getCalendar(admin: Admin, now: Date, weeks = 8): Promise<C
   const gaps = new Set(weeksWithoutAnnouncement(cups, starts))
   const live = cups.filter((c) => c.status !== 'draft' && c.status !== 'cancelled')
 
+  // One entry per round of each cup: its first fixture. Only fixtures inside the shown weeks.
+  const rounds = new Map<string, Map<string, string>>()
+  if (live.length && starts.length) {
+    const { data: matches, error: matchError } = await admin
+      .from('matches')
+      .select('tournament_id, round, scheduled_at')
+      .in('tournament_id', live.map((c) => c.id))
+      // A day early so the first Lagos day is covered; days outside the grid are dropped below.
+      .gte('scheduled_at', `${addDays(starts[0], -1)}T00:00:00Z`)
+      .lt('scheduled_at', `${addDays(starts[starts.length - 1], 7)}T00:00:00Z`)
+    if (matchError) throw new Error(`calendar: ${matchError.message}`)
+    for (const m of matches ?? []) {
+      if (!m.tournament_id || !m.scheduled_at) continue
+      const cupRounds = rounds.get(m.tournament_id) ?? new Map<string, string>()
+      const first = cupRounds.get(m.round)
+      if (!first || Date.parse(m.scheduled_at) < Date.parse(first)) cupRounds.set(m.round, m.scheduled_at)
+      rounds.set(m.tournament_id, cupRounds)
+    }
+  }
+
   return starts.map((start) => {
     const end = addDays(start, 7)
     const byGame = new Map<string, CalendarEvent[]>()
     for (const c of live) {
       const game = (Array.isArray(c.game) ? c.game[0] : c.game)?.name ?? 'Other'
-      for (const [column, label] of MOMENTS) {
-        const at = c[column]
+      const moments: [string, string | null][] = [
+        ...MOMENTS.map(([column, label]): [string, string | null] => [label, c[column]]),
+        ...Array.from(rounds.get(c.id) ?? [], ([round, at]): [string, string] => [
+          `Round: ${(ROUND_LABELS[round] ?? round.replace(/_/g, ' ')).toLowerCase()}`,
+          at,
+        ]),
+      ]
+      for (const [label, at] of moments) {
         const day = dayKeyWAT(at)
         if (!at || !day || day < start || day >= end) continue
         const events = byGame.get(game) ?? []

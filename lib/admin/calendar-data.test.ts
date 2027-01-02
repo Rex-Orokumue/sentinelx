@@ -20,6 +20,15 @@ describe('getCalendar', () => {
     ] }])
     expect(weeks[1].games[0].events.map((e) => e.label)).toEqual(['Starts', 'Final'])
   })
+  it('shows each round once, at its first fixture', async () => {
+    const match = (round: string, scheduled_at: string, tournament_id = 'c1') => ({ tournament_id, round, scheduled_at })
+    const weeks = await getCalendar(fakeSupabase({
+      tournaments: [cup()],
+      matches: [match('semi_final', '2027-01-14T17:00:00Z'), match('semi_final', '2027-01-13T17:00:00Z'), match('final', '2027-01-15T17:00:00Z', 'draft-cup')],
+    }).client as never, now, 3)
+    const rounds = weeks[1].games[0].events.filter((e) => e.label.startsWith('Round'))
+    expect(rounds).toEqual([{ id: 'c1', title: 'DLS Cup', label: 'Round: semi-finals', at: '2027-01-13T17:00:00Z' }])
+  })
   it('leaves out draft, cancelled and test cups', async () => {
     const weeks = await load([cup({ status: 'draft' }), cup({ status: 'cancelled' }), cup({ is_test: true })])
     expect(weeks.every((w) => w.gap && w.games.length === 0)).toBe(true)

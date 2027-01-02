@@ -25,11 +25,15 @@ export async function runPayoutWatch(admin: Admin, now: Date): Promise<{ alerted
   const due = (pending ?? []).filter((w) => payoutState(w.requested_at, now).state !== 'ok')
   if (due.length === 0) return { alerted: 0 }
 
-  const [{ data: roles }, { data: setting }] = await Promise.all([
+  const [{ data: roles, error: roleError }, { data: setting, error: settingError }] = await Promise.all([
     admin.from('user_roles').select('user_id').eq('role', 'admin'),
     admin.from('platform_settings').select('value').eq('key', BACKUP_PAYER_KEY).maybeSingle(),
   ])
+  // Throw before claiming anything: a claimed alert is never sent again.
+  const readError = roleError ?? settingError
+  if (readError) throw new Error(`payout-watch: ${readError.message}`)
   const admins = Array.from(new Set((roles ?? []).map((r) => r.user_id)))
+  if (admins.length === 0) throw new Error('payout-watch: no admin to alert')
 
   let alerted = 0
   for (const w of due) {

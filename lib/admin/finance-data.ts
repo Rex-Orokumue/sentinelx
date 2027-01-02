@@ -21,7 +21,7 @@ interface CupRow {
 async function withFinance(admin: Admin, t: CupRow) {
   const { data, error } = await admin
     .from('tournament_registrations')
-    .select('payment_status, payment_source, fee_waived, coin_discount_naira')
+    .select('payment_status, payment_source, paystack_reference, replaces_registration_id, fee_waived, coin_discount_naira')
     .eq('tournament_id', t.id)
   // A failed read must not show as a cup that earned nothing.
   if (error) throw new Error(`finance: ${error.message}`)

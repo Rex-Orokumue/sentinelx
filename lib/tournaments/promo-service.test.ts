@@ -33,13 +33,24 @@ describe('createPromoSteps', () => {
 
 describe('getPromoKit', () => {
   it('words the announcement with live spots left, the prize and the tagged link', async () => {
-    const kit = (await getPromoKit(admin, 'c1'))!
-    expect(kit.text.en).toContain('3 spots left')
-    expect(kit.text.en).toContain('₦6,000')
-    expect(kit.text.pcm).toContain('3 space remain')
-    expect(kit.text.en).toContain('/tournaments/dls-cup?src=wa&medium=announce')
+    const kit = (await getPromoKit(admin, 'c1', now))!
+    expect(kit.text!.en).toContain('3 spots left')
+    expect(kit.text!.en).toContain('₦6,000')
+    expect(kit.text!.pcm).toContain('3 space remain')
+    expect(kit.text!.en).toContain('/tournaments/dls-cup?src=wa&medium=announce')
     tables.tournament_registrations.push({ tournament_id: 'c1', payment_status: 'paid' })
-    expect((await getPromoKit(admin, 'c1'))!.text.en).toContain('2 spots left')
+    expect((await getPromoKit(admin, 'c1', now))!.text!.en).toContain('2 spots left')
+  })
+  it('offers no sign-up announcement once sign-up is not possible', async () => {
+    expect((await getPromoKit(admin, 'c1', now))!.text).not.toBeNull()
+    for (const change of [{ status: 'active' }, { status: 'cancelled' }, { invitation_only: true }, { registration_end: '2027-01-04T08:59:00Z' }]) {
+      const original = { ...tables.tournaments[0] }
+      Object.assign(tables.tournaments[0], change)
+      const kit = (await getPromoKit(admin, 'c1', now))!
+      expect(kit.text, JSON.stringify(change)).toBeNull()
+      expect(kit.url).toContain('/tournaments/dls-cup')
+      tables.tournaments[0] = original
+    }
   })
   it('is null for an unknown cup', async () => {
     expect(await getPromoKit(admin, 'nope')).toBeNull()

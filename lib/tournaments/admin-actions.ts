@@ -6,7 +6,7 @@ import { requireStaff, requireAdmin } from '@/lib/admin/auth'
 import { type TournamentInput } from './admin-schema'
 import { parseForm } from './admin-form'
 import { slugify } from './slug'
-import { createPromoSteps } from './promo-service'
+import { createPromoSteps, reschedulePromoSteps } from './promo-service'
 import { missingForPublish } from './readiness'
 import { manualCreditWallet } from '@/lib/admin/wallet-actions'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -117,7 +117,7 @@ export async function updateTournament(
   const supabase = createClient()
   const { data: current } = await supabase
     .from('tournaments')
-    .select('status, slug')
+    .select('status, slug, registration_start, registration_end, tournament_start, tournament_end')
     .eq('id', id)
     .maybeSingle()
   if (!current) return { error: 'Tournament not found.' }
@@ -130,13 +130,33 @@ export async function updateTournament(
     slug = base
   }
 
+  // Compared before the write: did any of the dates change?
+  const saved = toRow(parsed.data)
+  const moved = (['registration_start', 'registration_end', 'tournament_start', 'tournament_end'] as const).some(
+    (k) => Date.parse(saved[k] ?? '') !== Date.parse(current[k] ?? '') && (saved[k] || current[k]),
+  )
+
   const { error } = await supabase
     .from('tournaments')
-    .update({ ...toRow(parsed.data), ...testFlag(parsed.data, isAdmin), slug })
+    .update({ ...saved, ...testFlag(parsed.data, isAdmin), slug })
     .eq('id', id)
   if (error) {
     if (isUniqueViolation(error)) return { error: 'That URL slug is already taken.' }
     return { error: 'Could not save changes. Please try again.' }
+  }
+
+  if (moved) {
+    await reschedulePromoSteps(
+      createAdminClient(),
+      id,
+      {
+        registrationStart: saved.registration_start,
+        registrationEnd: saved.registration_end,
+        tournamentStart: saved.tournament_start,
+        tournamentEnd: saved.tournament_end,
+      },
+      new Date(),
+    )
   }
 
   revalidatePath('/admin/tournaments')

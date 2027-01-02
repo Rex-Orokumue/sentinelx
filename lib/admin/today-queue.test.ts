@@ -25,6 +25,12 @@ const base = {
 }
 
 describe('getTodayQueue', () => {
+  it.each(['tournaments', 'withdrawal_requests', 'matches', 'marketplace_listings', 'tournament_promo_steps', 'tournament_registrations'])(
+    'fails instead of showing an all-clear when %s cannot be read', async (table) => {
+      state.client = fakeSupabase(base, { errors: [table] }).client
+      await expect(getTodayQueue('admin', now)).rejects.toThrow('unavailable')
+    })
+
   it('ranks the overdue withdrawal first and links each kind', async () => {
     const { items } = await queue(base)
     expect(items.map((i) => [i.kind, i.href, i.severity])).toEqual([

@@ -25,18 +25,24 @@ const RESULT_KINDS: Partial<Record<AdminNotificationItem['type'], TodayKind>> = 
   result_no_submission: 'result_no_submission',
 }
 
+// A failed read must not look like "nothing to do".
+function rows<T>(result: { data: T[] | null; error: { message: string } | null }): T[] {
+  if (result.error) throw new Error(`today: ${result.error.message}`)
+  return result.data ?? []
+}
+
 export async function getTodayQueue(role: StaffRole, now: Date = new Date()): Promise<TodayQueue> {
   const supabase = createClient()
-  const [results, listings, withdrawals, { data: cupRows }] = await Promise.all([
-    fetchResultItems(supabase),
-    fetchExchangeItems(supabase),
-    role === 'admin' ? fetchWithdrawalItems(supabase) : Promise.resolve([]),
+  const [results, listings, withdrawals, cupResult] = await Promise.all([
+    fetchResultItems(supabase, true),
+    fetchExchangeItems(supabase, true),
+    role === 'admin' ? fetchWithdrawalItems(supabase, true) : Promise.resolve([]),
     supabase
       .from('tournaments')
       .select('id, title, status, max_players, registration_start, registration_end, created_at, is_test')
       .eq('is_test', false),
   ])
-  const cups = cupRows ?? []
+  const cups = rows(cupResult)
 
   const fromNotification = (n: AdminNotificationItem, kind: TodayKind, dueAt: string | null = null) =>
     buildItem({ kind, title: n.title, subtitle: n.body, createdAt: n.createdAt, dueAt, href: n.link }, now)
@@ -59,15 +65,17 @@ export async function getTodayQueue(role: StaffRole, now: Date = new Date()): Pr
     )
   }
 
-  const [{ data: steps }, { data: entries }] = await Promise.all([
+  const [stepResult, entryResult] = await Promise.all([
     supabase.from('tournament_promo_steps').select('tournament_id, step_key, due_at').is('done_at', null).lt('due_at', now.toISOString()),
     open.length
       ? supabase.from('tournament_registrations').select('tournament_id').in('tournament_id', open.map((c) => c.id)).eq('payment_status', 'paid')
-      : Promise.resolve({ data: [] as { tournament_id: string }[] }),
+      : Promise.resolve({ data: [] as { tournament_id: string }[], error: null }),
   ])
+  const steps = rows(stepResult)
+  const entries = rows(entryResult)
 
   const cupById = new Map(cups.map((c) => [c.id, c]))
-  for (const s of steps ?? []) {
+  for (const s of steps) {
     const cup = cupById.get(s.tournament_id)
     if (!cup || cup.status === 'draft' || cup.status === 'cancelled') continue
     if (cup.status !== 'registration_open' && SIGNUP_STEPS.includes(s.step_key)) continue
@@ -89,7 +97,7 @@ export async function getTodayQueue(role: StaffRole, now: Date = new Date()): Pr
   }
 
   for (const c of open) {
-    const entrants = (entries ?? []).filter((e) => e.tournament_id === c.id).length
+    const entrants = entries.filter((e) => e.tournament_id === c.id).length
     if (!isUnderfilled({ ...c, entrants }, now)) continue
     items.push(
       buildItem(

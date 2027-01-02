@@ -10,6 +10,9 @@ export interface FinanceCup {
 export interface FinanceRegistration {
   payment_status: string
   payment_source: string | null
+  paystack_reference?: string | null
+  /** Set on a substitute: they took a paid player's place and paid nothing. */
+  replaces_registration_id?: string | null
   fee_waived: boolean
   coin_discount_naira: number | null
 }
@@ -32,11 +35,11 @@ export function cupFinance(cup: FinanceCup, registrations: FinanceRegistration[]
       if (!r.fee_waived) refundedAmount += fee - discount
     } else if (r.payment_status === 'paid' && r.fee_waived) {
       waivedEntries += 1
-    } else if (r.payment_status === 'paid') {
+    } else if (r.payment_status === 'paid' && !r.replaces_registration_id) {
       paidEntries += 1
       coinDiscounts += discount
       feeIncome += fee - discount
-      const source = r.payment_source ?? 'other'
+      const source = r.payment_source ?? (r.paystack_reference ? 'paystack' : 'other')
       bySource[source] = (bySource[source] ?? 0) + (fee - discount)
     }
   }

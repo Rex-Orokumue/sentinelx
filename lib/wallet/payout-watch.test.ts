@@ -26,6 +26,17 @@ const recipients = () => notifyInApp.mock.calls.map((c) => c[0].playerId).sort()
 beforeEach(() => vi.clearAllMocks())
 
 describe('runPayoutWatch', () => {
+  it('claims nothing when the admins cannot be read or there are none, so the alert is retried', async () => {
+    const tables = { withdrawal_requests: [withdrawal('w1', 13)], user_roles: [{ user_id: 'admin-1', role: 'admin' }], platform_settings: [] as Record<string, unknown>[] }
+    for (const errors of [['user_roles'], ['platform_settings']]) {
+      await expect(runPayoutWatch(fakeSupabase(tables, { errors }).client as never, now)).rejects.toThrow('unavailable')
+    }
+    tables.user_roles = []
+    await expect(runPayoutWatch(fakeSupabase(tables).client as never, now)).rejects.toThrow('no admin')
+    expect(tables.platform_settings).toEqual([])
+    expect(notifyInApp).not.toHaveBeenCalled()
+  })
+
   it('ignores requests under 12 hours and resolved ones', async () => {
     const { run } = setup([withdrawal('w1', 11.9), withdrawal('w2', 30, 'paid')])
     expect(await run()).toEqual({ alerted: 0 })
