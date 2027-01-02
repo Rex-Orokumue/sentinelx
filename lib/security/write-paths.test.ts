@@ -22,6 +22,8 @@ const SERVER_ONLY_WRITE_TABLES = [
   // supabase/migrations/20261228090000_measure_and_tidy.sql
   'analytics_events',
   'cron_heartbeats',
+  // supabase/migrations/20270102200000_lock_check_ins_and_admin_flags.sql
+  'match_check_ins',
   // supabase/migrations/20270102190000_fixture_scheduling.sql
   'match_time_proposals',
   'match_agreed_time_log',
