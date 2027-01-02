@@ -20,7 +20,7 @@ function fakeSupabase(opts: {
   profile?: { username: string | null }
   tournament?: Record<string, unknown> | null
   paidCount?: number
-  existing?: { id: string; payment_status: string; coins_used?: number; coin_discount_naira?: number } | null
+  existing?: { id: string; payment_status: string; coins_used?: number; coin_discount_naira?: number; status?: string } | null
   squad?: Record<string, unknown> | null
   squadMemberCount?: number
 }) {
@@ -50,6 +50,7 @@ function fakeAdmin(opts: {
   waiver?: { id: string } | null
   redeemedRows?: number
   insertError?: boolean
+  held?: number
 } = {}) {
   const insert = vi.fn(() => ({ select: () => ({ single: async () => opts.insertError ? { error: { message: 'boom' }, data: null } : { data: { id: 'reg1' }, error: null } }) }))
   const update = vi.fn(() => ({ eq: () => ({ is: () => ({ select: async () => ({ data: opts.redeemedRows === 0 ? [] : [{ id: opts.waiver?.id ?? 'w1' }] }) }) }) }))
@@ -57,7 +58,10 @@ function fakeAdmin(opts: {
   return {
     from: (table: string) => {
       if (table === 'tournament_fee_waivers') return { select: () => ({ eq: () => ({ eq: () => ({ is: () => ({ maybeSingle: async () => ({ data: opts.waiver ?? null }) }) }) }) }), update }
-      if (table === 'tournament_registrations') return { insert, update: plainUpdate }
+      if (table === 'tournament_registrations') {
+        const held = { eq: () => held, gt: () => held, then: (r: (v: unknown) => void) => r({ count: opts.held ?? 0 }) }
+        return { insert, update: plainUpdate, select: () => held }
+      }
       throw new Error(`unexpected admin table ${table}`)
     },
   } as never
@@ -178,7 +182,7 @@ describe('performRegisterForTournament — registration name', () => {
       from: (table: string) =>
         table === 'tournament_fee_waivers'
           ? { select: () => ({ eq: () => ({ eq: () => ({ is: () => ({ maybeSingle: async () => ({ data: null }) }) }) }) }) }
-          : { insert },
+          : { insert, select: () => { const held = { eq: () => held, gt: () => held, then: (r: (v: unknown) => void) => r({ count: 0 }) }; return held } },
     } as never
     const supabase = fakeSupabase({ profile: { username: 'ada' }, tournament: { ...defaultTournament, registration_fee: 0 } })
 
@@ -208,5 +212,26 @@ describe('performRegisterForTournament — coins switched off or already spent',
     expect(result).toMatchObject({ ok: true, status: 'pending' })
     expect(spendCoins).not.toHaveBeenCalled()
     expect(initializeTransaction).toHaveBeenCalledWith(expect.objectContaining({ amountKobo: 25000 }))
+  })
+})
+
+describe('released, removed and waitlisted entries', () => {
+  const run = (existing: { id: string; payment_status: string; status: string }) =>
+    performRegisterForTournament(fakeSupabase({ existing }), fakeAdmin(), 'u1', 't1', baseInput)
+
+  it('cannot pay their way back in after release or removal', async () => {
+    const refused = { ok: false, errorCode: 'registration_closed' }
+    expect(await run({ id: 'r1', payment_status: 'refunded', status: 'removed' })).toEqual(refused)
+    expect(await run({ id: 'r1', payment_status: 'pending', status: 'disqualified' })).toEqual(refused)
+  })
+
+  it('cannot register over a waitlist entry', async () => {
+    expect(await run({ id: 'r1', payment_status: 'pending', status: 'waitlisted' })).toEqual({ ok: false, errorCode: 'tournament_full' })
+  })
+
+  it('counts a spot held for the waitlist as taken', async () => {
+    const tournament = { ...defaultTournament, registration_fee: 0, max_players: 2 }
+    const result = await performRegisterForTournament(fakeSupabase({ tournament, paidCount: 1 }), fakeAdmin({ held: 1 }), 'u1', 't1', baseInput)
+    expect(result).toEqual({ ok: false, errorCode: 'tournament_full' })
   })
 })

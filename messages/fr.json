@@ -1032,6 +1032,14 @@
     "done": "Confirmé. À bientôt sur le terrain.",
     "error": "Cela n’a pas fonctionné. Actualisez la page et réessayez."
   },
+  "waitlistSpot": {
+    "position": "Vous êtes nº{position} sur la liste d’attente de {tournament}.",
+    "title": "Une place est pour vous : {tournament}",
+    "body": "Acceptez avant {when} WAT, sinon elle passe au joueur suivant.",
+    "accept": "Prendre la place",
+    "accepted": "Vous participez.",
+    "error": "Cela n’a pas fonctionné. L’offre a peut-être expiré."
+  },
   "matchSafety": {
     "consent": "Votre adversaire peut voir votre numéro WhatsApp pour ce match.",
     "report": "Signaler {opponent}",

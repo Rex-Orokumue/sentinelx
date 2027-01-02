@@ -66,7 +66,7 @@ describe('confirm-to-play cron', () => {
 
   it('only looks at solo cups that ask for confirmation and start within 72 hours', async () => {
     db.tournaments = [cup({ requires_confirmation: false }), cup({ entry_unit: 'squad' }), cup({ tournament_start: at(100) }), cup({ tournament_start: at(-1) }), cup({ status: 'active' })]
-    expect(await run()).toEqual({ asked: 0, reminded: 0, released: 0, needsAdmin: 0 })
+    expect(await run()).toEqual({ asked: 0, reminded: 0, released: 0, needsAdmin: 0, offered: 0 })
     expect(notifyBoth).not.toHaveBeenCalled()
   })
 

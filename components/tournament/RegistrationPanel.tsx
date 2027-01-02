@@ -195,10 +195,9 @@ export function RegistrationPanel({
           ? "This tournament is by invitation only. Check your dashboard if you've been invited."
           : 'Registration is closed.'
 
-  // Waitlist only makes sense once the event is underway/closed (view === 'closed'
-  // maps to tournament status registration_closed/active) — a merely-full
-  // registration_open tournament isn't offered a waitlist here.
-  const canOfferWaitlist = view === 'closed'
+  // 'closed' is registration_closed/active. A full free solo cup also takes a
+  // waitlist while open, because a freed spot is offered automatically.
+  const canOfferWaitlist = view === 'closed' || (view === 'full' && fee === 0 && entryUnit === 'solo')
 
   return (
     <div className={box}>
@@ -215,7 +214,9 @@ export function RegistrationPanel({
         (loggedIn ? (
           <div className="mt-4 border-t border-slate-800 pt-4">
             <p className="mb-3 text-center text-xs text-slate-500">
-              A registered player drops out sometimes — join the waitlist to be considered as a substitute.
+              {view === 'full'
+                ? 'Join the waitlist. If a spot opens, we hold it for you for 12 hours.'
+                : 'A registered player drops out sometimes — join the waitlist to be considered as a substitute.'}
             </p>
             {hasUsername ? (
               <WaitlistForm

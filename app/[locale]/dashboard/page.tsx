@@ -3,6 +3,8 @@ import { frameUrlFor } from '@/lib/store/cosmetics'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { SpotCard } from '@/components/tournament/SpotCard'
+import { loadMyWaitlist } from '@/lib/tournaments/waitlist-offer-service'
 import { ConfirmPlayCard } from '@/components/tournament/ConfirmPlayCard'
 import { loadPendingConfirmations } from '@/lib/tournaments/confirm-view'
 import { bucketFixtures, type DashboardMatchInput } from '@/lib/dashboard/fixtures'
@@ -43,6 +45,8 @@ export default async function DashboardPage() {
   await recordDailyLogin(createAdminClient(), user.id)
 
   const confirmations = await loadPendingConfirmations(createAdminClient(), user.id)
+  // Only a held spot is worth the top of the dashboard.
+  const offers = (await loadMyWaitlist(createAdminClient(), user.id)).filter((w) => w.offerExpiresAt)
 
   // Squad matches carry no player ids, so "my matches" needs my squads too.
   const squadIds = await getMySquadIds(supabase, user.id)
@@ -280,6 +284,9 @@ export default async function DashboardPage() {
     <DashboardShell>
       {confirmations.map((c) => (
         <ConfirmPlayCard key={c.registrationId} registrationId={c.registrationId} title={c.title} answerBy={c.answerBy} />
+      ))}
+      {offers.map((w) => (
+        <SpotCard key={w.registrationId} {...w} />
       ))}
       <HeroIdentityPanel
         avatarUrl={profile?.avatar_url ?? null}

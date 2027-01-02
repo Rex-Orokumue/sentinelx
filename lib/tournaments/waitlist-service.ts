@@ -26,9 +26,24 @@ export async function performJoinWaitlist(
   const { data: callerProfile } = await supabase.from('profiles').select('username').eq('id', userId).maybeSingle()
   if (!callerProfile?.username) return { ok: false, errorCode: 'needs_username' }
 
-  const { data: tournament } = await supabase.from('tournaments').select('id, slug, status, rules').eq('id', tournamentId).maybeSingle()
+  const { data: tournament } = await supabase.from('tournaments').select('id, slug, status, rules, registration_fee, entry_unit, max_players').eq('id', tournamentId).maybeSingle()
   if (!tournament) return { ok: false, errorCode: 'tournament_not_found' }
-  if (tournament.status !== 'registration_closed' && tournament.status !== 'active') return { ok: false, errorCode: 'waitlist_not_open' }
+  if (tournament.status !== 'registration_closed' && tournament.status !== 'active') {
+    // While registration is open, only a full free solo cup takes a waitlist:
+    // a freed spot is offered automatically.
+    const eligible =
+      tournament.status === 'registration_open' &&
+      tournament.registration_fee === 0 &&
+      tournament.entry_unit === 'solo' &&
+      tournament.max_players != null
+    if (!eligible) return { ok: false, errorCode: 'waitlist_not_open' }
+    const { count } = await admin
+      .from('tournament_registrations')
+      .select('id', { count: 'exact', head: true })
+      .eq('tournament_id', tournamentId)
+      .eq('payment_status', 'paid')
+    if ((count ?? 0) < (tournament.max_players as number)) return { ok: false, errorCode: 'waitlist_not_open' }
+  }
   if (tournament.rules && !input.agreedToRules) return { ok: false, errorCode: 'rules_agreement_required' }
 
   const { data: existing } = await supabase.from('tournament_registrations').select('id, status').eq('tournament_id', tournamentId).eq('player_id', userId).maybeSingle()

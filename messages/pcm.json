@@ -1032,6 +1032,14 @@
     "done": "You don confirm. We go see for pitch.",
     "error": "E no work. Refresh the page try again."
   },
+  "waitlistSpot": {
+    "position": "You be #{position} for waitlist of {tournament}.",
+    "title": "One spot don open for you for {tournament}",
+    "body": "Accept am before {when} WAT or e go pass to the next player.",
+    "accept": "Take the spot",
+    "accepted": "You don enter.",
+    "error": "E no work. Maybe the offer don expire."
+  },
   "matchSafety": {
     "consent": "Your opponent fit see your WhatsApp number for this match.",
     "report": "Report {opponent}",

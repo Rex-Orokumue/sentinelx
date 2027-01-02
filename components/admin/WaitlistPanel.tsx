@@ -5,6 +5,7 @@ import { formatDateTime } from '@/lib/format'
 import type { AdminRegistrationRow } from './RegistrationsTable'
 import { removeFromWaitlist, promoteFromWaitlist, type DisqualifyState } from '@/lib/tournaments/registrations-admin-actions'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { offerFirstWaitlisted, type OfferState } from '@/lib/tournaments/waitlist-offer-actions'
 import { pickDisplayValue, type RegistrationField } from '@/lib/tournaments/registration-fields'
 
 function WaitlistRemoveButton({ registrationId, tournamentId }: { registrationId: string; tournamentId: string }) {
@@ -73,6 +74,20 @@ function WaitlistPromoteButton({
   )
 }
 
+function OfferFirstButton({ tournamentId }: { tournamentId: string }) {
+  const [state, action] = useFormState<OfferState, FormData>(offerFirstWaitlisted, undefined)
+  return (
+    <form action={action} className="mb-2">
+      <input type="hidden" name="tournamentId" value={tournamentId} />
+      <SubmitButton pendingLabel="Sending…" className="rounded-lg border border-emerald-500/40 px-3 py-1.5 text-xs font-bold text-emerald-400">
+        Offer to first waitlisted
+      </SubmitButton>
+      {state?.success && <p className="mt-1 text-xs text-emerald-400">Offer sent.</p>}
+      {state?.error && <p className="mt-1 text-xs text-red-400">{state.error}</p>}
+    </form>
+  )
+}
+
 // Waitlisted players get their own section rather than being mixed into the
 // main registrations table — admin needs to find them at a glance (and their
 // WhatsApp number) the moment a slot opens up.
@@ -98,6 +113,7 @@ export function WaitlistPanel({
         Available as substitutes. Use &quot;Add substitute&quot; on a disqualified row to bring one in — their
         username autocompletes there.
       </p>
+      <OfferFirstButton tournamentId={tournamentId} />
       <div className="overflow-x-auto rounded-2xl border border-amber-500/30 bg-amber-500/[0.04]">
         <table className="w-full text-sm">
           <thead>
