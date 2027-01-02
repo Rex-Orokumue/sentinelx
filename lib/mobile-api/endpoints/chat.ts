@@ -5,6 +5,7 @@ import { defineStreamEndpoint } from '../define-stream-endpoint'
 import { Errors } from '../errors'
 import { fieldErrors } from '../prelude'
 import { admitChatTurn } from '@/lib/chat/admission'
+import { clientIp } from '@/lib/chat/client-ip'
 import { runChatTurn, type GroqLike } from '@/lib/chat/service'
 import { clearChatHistory, listChatHistory } from '@/lib/chat/history'
 import { chatBodySchema } from '@/lib/chat/limits'
@@ -25,7 +26,7 @@ export const postChatMessageEndpoint = defineStreamEndpoint({
   description:
     'NDJSON, one event per line: {"t":"status","state":"checking_account"} | {"t":"delta","text":...} | {"t":"actions","items":[destination...]} | {"t":"done","persisted":bool} | {"t":"error","code":"chat_upstream"|"chat_truncated"|"internal"}. Exactly one terminal event (done or error). Failures before the first byte use the normal JSON error envelope: chat_rate_limited (429, Retry-After and fields.retryAfterSeconds), chat_unavailable (503), validation_failed (400), unauthorized (401).',
   handler: async ({ ctx, body, req, signal }) => {
-    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || null
+    const ip = clientIp(req.headers)
     const rawDevice = req.headers.get('x-device-id')
     const deviceId = rawDevice && DEVICE_ID.test(rawDevice) ? rawDevice : null
     const admin = createAdminClient()

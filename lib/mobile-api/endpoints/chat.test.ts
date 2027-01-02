@@ -48,10 +48,10 @@ describe('POST /chat/messages', () => {
     expect(res.status).toBe(503)
     expect((await res.json()).error.code).toBe('chat_unavailable')
   })
-  it('signed-out: userId null, ip from the first x-forwarded-for hop, device id passed only when well-formed', async () => {
+  it('signed-out: userId null, ip from the last x-forwarded-for hop, device id passed only when well-formed', async () => {
     admit.mockResolvedValue({ ok: true })
     await (await call({ 'x-forwarded-for': '41.58.1.2, 10.0.0.1', 'x-device-id': 'device-abc-12345' })).text()
-    expect(admit.mock.calls[0][1]).toEqual({ userId: null, ip: '41.58.1.2', deviceId: 'device-abc-12345' })
+    expect(admit.mock.calls[0][1]).toEqual({ userId: null, ip: '10.0.0.1', deviceId: 'device-abc-12345' })
     await (await call({ 'x-device-id': 'bad id!' })).text()
     expect(admit.mock.calls[1][1].deviceId).toBeNull()
   })
