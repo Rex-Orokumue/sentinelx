@@ -18,6 +18,7 @@ export const CRON_JOBS: readonly CronJob[] = [
   route('cascade-season-invitations', '5 * * * *', 60),
   route('execute-account-deletions', '30 2 * * *', 1440),
   route('fixture-reminders', '*/10 * * * *', 10),
+  route('payout-watch', '*/30 * * * *', 30),
   route('refund-abandoned-coin-discounts', '0 * * * *', 60),
   route('resolve-noshow-matches', '0 * * * *', 60),
   route('snapshot-ranks', '5 23 * * *', 1440),

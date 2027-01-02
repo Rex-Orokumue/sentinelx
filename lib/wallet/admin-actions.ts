@@ -7,6 +7,7 @@ import { notifyInApp } from '@/lib/notifications/inbox'
 import { notifyBoth } from '@/lib/notifications/send'
 import { formatNaira } from '@/lib/format'
 import { creditWallet } from './service'
+import { applyMakeGood } from './make-good'
 
 export type WalletWithdrawalResolveState = { error?: string; success?: boolean } | undefined
 
@@ -25,18 +26,19 @@ export async function resolveWalletWithdrawal(
   const admin = createAdminClient()
   const { data: wr } = await admin
     .from('withdrawal_requests')
-    .select('status, player_id, amount')
+    .select('status, player_id, amount, requested_at')
     .eq('id', id)
     .maybeSingle()
   if (!wr) return { error: 'Request not found.' }
   if (wr.status !== 'pending') return { error: 'This request has already been resolved.' }
 
+  const resolvedAt = new Date().toISOString()
   const { error } = await admin
     .from('withdrawal_requests')
     .update({
       status: action === 'paid' ? 'paid' : 'rejected',
       admin_note: note || null,
-      resolved_at: new Date().toISOString(),
+      resolved_at: resolvedAt,
     })
     .eq('id', id)
   if (error) return { error: 'Could not resolve the request. Please try again.' }
@@ -49,6 +51,12 @@ export async function resolveWalletWithdrawal(
   if (action === 'paid') {
     void notifyBoth(wr.player_id, { type: 'prize_credited', amount: formatNaira(wr.amount) }, 'prize_credited', {
       link: '/dashboard/wallet',
+    })
+    await applyMakeGood(admin, {
+      withdrawalId: id,
+      playerId: wr.player_id,
+      requestedAt: wr.requested_at,
+      resolvedAt,
     })
   } else {
     void notifyInApp({

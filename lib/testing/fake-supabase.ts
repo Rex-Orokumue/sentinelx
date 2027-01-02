@@ -93,6 +93,16 @@ export function fakeSupabase(
         }
         return proxy
       },
+      upsert: (payload: Row, o: { onConflict: string }) => {
+        ops.push('upsert')
+        mutation = 'insert'
+        const target = (tables[table] ??= [])
+        const existing = target.find((e) => e[o.onConflict] === payload[o.onConflict])
+        const row = existing ? Object.assign(existing, payload) : { ...payload }
+        if (!existing) target.push(row)
+        affected.push(row)
+        return proxy
+      },
       update: (patch: Row) => {
         ops.push('update')
         mutation = 'update'

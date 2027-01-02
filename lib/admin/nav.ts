@@ -28,6 +28,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { label: 'Referrals', href: '/admin/referrals', adminOnly: true },
   { label: 'Friendlies', href: '/admin/friendlies', adminOnly: true },
   { label: 'Account recovery', href: '/admin/account-recovery', adminOnly: true },
+  { label: 'Settings', href: '/admin/settings', adminOnly: true },
 ]
 
 // Returns items in original order, dropping adminOnly items for non-admins.
