@@ -24,6 +24,7 @@ function from(table: string) {
   q.gt = (c: string, v: string) => (note(c, v), filters.push((r) => String(r[c]) > v), q)
   q.lte = (c: string, v: string) => (note(c, v), filters.push((r) => String(r[c]) <= v), q)
   q.is = (c: string, v: unknown) => (filters.push((r) => (r[c] ?? null) === v), q)
+  q.limit = () => q
   q.update = (p: Row) => ((patch = p), q)
   q.then = (resolve: (v: unknown) => void) => {
     const hit = (db[table] ?? []).filter((r) => filters.every((f) => f(r)))
@@ -41,7 +42,7 @@ const run = async () =>
   (await POST(new Request('http://x', { method: 'POST', headers: { authorization: 'Bearer s3cret' } }))).json()
 
 const cup = (over: Row = {}): Row => ({
-  id: 't1', title: 'Cup', slug: 'cup', requires_confirmation: true, entry_unit: 'solo', status: 'registration_closed',
+  id: 't1', title: 'Cup', slug: 'cup', requires_confirmation: true, entry_unit: 'solo', status: 'registration_closed', invitation_only: false,
   tournament_start: at(60), ...over,
 })
 const entry = (over: Row = {}): Row => ({

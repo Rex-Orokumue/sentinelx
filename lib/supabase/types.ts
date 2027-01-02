@@ -4442,6 +4442,7 @@ export type Database = {
           disqualification_note: string | null
           disqualified_at: string | null
           entrant_id: string | null
+          fee_paid_naira: number | null
           fee_waived: boolean
           id: string
           joining_squad_id: string | null
@@ -4472,6 +4473,7 @@ export type Database = {
           disqualification_note?: string | null
           disqualified_at?: string | null
           entrant_id?: string | null
+          fee_paid_naira?: number | null
           fee_waived?: boolean
           id?: string
           joining_squad_id?: string | null
@@ -4501,6 +4503,7 @@ export type Database = {
           disqualification_note?: string | null
           disqualified_at?: string | null
           entrant_id?: string | null
+          fee_paid_naira?: number | null
           fee_waived?: boolean
           id?: string
           joining_squad_id?: string | null
@@ -5321,6 +5324,17 @@ export type Database = {
           profile_completed: number | null
           signup_starts: number | null
           week_start: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_user_totals: {
+        Row: {
+          active_7d: number | null
+          confirmed: number | null
+          entered_any: number | null
+          profile_completed: number | null
+          registered: number | null
         }
         ComputedFields: never
         Relationships: []

@@ -15,12 +15,12 @@ Apply each file whole, in the production SQL editor, **before** running the "Bui
 |---|---|---|---|
 | 1 | `20270102072000_fixture_scheduling.sql` | agreed times, opponent reports, `tournaments.use_agreed_time` | `20270102072000_fixture_scheduling.rollback.sql` |
 | 2 | `20270102100000_fixture_agreement_measures.sql` | view for the growth page | `20270102100000_fixture_agreement_measures.rollback.sql` |
-| 3 | `20270102110000_deadlines_confirm_to_play.sql` | play-by deadlines, no-show reports, confirmation, waitlist offers, the `confirm-to-play` heartbeat row | `20270102110000_deadlines_confirm_to_play.rollback.sql` |
+| 3 | `20270102110000_deadlines_confirm_to_play.sql` | play-by deadlines, no-show reports, confirmation, waitlist offers, the recorded entry fee, the `confirm-to-play` heartbeat row | `20270102110000_deadlines_confirm_to_play.rollback.sql` |
 | 4 | `20270102120000_cup_running_measures.sql` | `matches.walkover_outcome`, view for the growth page | `20270102120000_cup_running_measures.rollback.sql` |
 
 Each migration can be applied once only. SQL run in the editor is not recorded in Supabase's migration history, so do not `supabase db push` on production without marking them as applied.
 
-Staging received migration 3 in several pieces while it was being written (`deadlines_confirm_to_play`, `deadlines_set_play_by`, `accept_offer_counts_as_confirmation` and one heartbeat insert). The file is the complete version.
+Staging received migration 3 in several pieces while it was being written (`deadlines_confirm_to_play`, `deadlines_set_play_by`, `accept_offer_counts_as_confirmation`, `deadlines_review_fixes` and one heartbeat insert). The file is the complete version.
 
 ## Deploy
 
@@ -31,7 +31,9 @@ Staging received migration 3 in several pieces while it was being written (`dead
 
 ## Rolling back
 
-Roll the app back first, then run the rollback files **newest first** (4, 3, 2, 1). Unschedule `confirm-to-play`. Refunds already made by a release stay made: no rollback touches the wallet ledger. Rolling back deletes no-show reports, time suggestions and opponent reports.
+Roll the app back first, then run the rollback files **newest first** (4, 3, 2, 1). Unschedule `confirm-to-play`. Refunds already made by a release stay made: no rollback touches the wallet ledger. Before rolling back, deal with released entries (`release_reason` is not null): the old app lets them pay again for a place that stays removed.
+
+**The rollback files have not been run anywhere.** Try them on staging before relying on them. Rolling back deletes no-show reports, time suggestions and opponent reports.
 
 ## What is on after deploy
 
@@ -42,7 +44,8 @@ Roll the app back first, then run the rollback files **newest first** (4, 3, 2, 
 | 24h and 6h deadline warnings (in app and push, no WhatsApp) | Yes, where there is a deadline |
 | Walkover proposals (staff still confirm each one) | Yes |
 | Check-in around the agreed time | **No**: per-cup switch, leave off until the mobile app supports agreed times |
-| Players must confirm before the draw | **No** for existing cups. **The admin form ticks it by default for new paid and invitation-only cups**: untick it until you want it |
+| Players must confirm before the draw | **No** for existing cups. **The admin form ticks it by default for new paid cups**: untick it until you want it. Not available on invitation cups |
+| Registration capacity | **Now enforced.** Before, a new player saw a full cup as open to the register action; check `max_players` on open cups before deploying |
 | Waitlist on a full open cup | Yes, free solo cups only |
 
 ## Check after deploy
@@ -56,7 +59,7 @@ Roll the app back first, then run the rollback files **newest first** (4, 3, 2, 
 
 ## First confirm-to-play run
 
-Turn it on for **one** paid cup. Registration must close at least 24 hours before the draw, and the cup needs a start date. Watch the release hour, then run:
+Turn it on for **one** paid cup with a start date. **Closing registration draws the cup**, and nothing is released after the draw, so keep registration open until the release hour (24 hours before the start) has passed, then close. Watch that hour, then run:
 
 ```sql
 select p.username, r.status, r.payment_status, r.release_reason, w.amount, w.note
@@ -66,7 +69,7 @@ left join wallet_transactions w on w.reference_id = r.id and w.note = 'confirm_r
 where r.tournament_id = '<cup id>' and r.release_reason is not null;
 ```
 
-Every paid, released entry should show exactly one credit equal to what was paid (the fee less any coin discount). Coins used come back separately. An entry with no record of payment is **not** released; it stays "waiting" on the cup's registrations page for you to settle by hand.
+Every paid, released entry should show exactly one credit equal to what was paid (the fee less any coin discount). Coins used come back separately. An entry with no record of the amount is **not** released; it stays "waiting" on the cup's registrations page for you to settle by hand. That includes **every Paystack entry paid before migration 3**, so turn confirmation on only for cups whose registration opens after it.
 
 ## Not built
 

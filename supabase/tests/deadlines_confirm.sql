@@ -29,6 +29,10 @@ begin
   values (r1, paid, p[1], 'paid', 'active', 'zz-' || run, 500, 250, false),
          (r7, paid, p[7], 'paid', 'active', null, 0, 0, false);
 
+  -- the fee is fixed when paid: raising it later changes no refund
+  if (select fee_paid_naira from public.tournament_registrations where id = r1) <> 250 then raise exception 'fee not recorded'; end if;
+  update public.tournaments set registration_fee = 1000 where id = paid;
+
   -- who may confirm
   r := public.confirm_registration(r1, p[3]);
   if r->>'status' <> 'not_owner' then raise exception 'outsider confirm: %', r; end if;
@@ -54,7 +58,20 @@ begin
   select status || '/' || payment_status || '/' || release_reason into t from public.tournament_registrations where id = r1;
   if t <> 'removed/refunded/unconfirmed' then raise exception 'row after release: %', t; end if;
 
+  -- invitation entries and drawn points-race fields are never released
+  insert into public.tournament_registrations (tournament_id, player_id, payment_status, status, paystack_reference)
+  values (paid, p[3], 'paid', 'active', 'zzi-' || run);
+  update public.tournaments set invitation_only = true where id = paid;
+  r := public.release_unconfirmed_registration((select id from public.tournament_registrations where tournament_id = paid and player_id = p[3]));
+  if r->>'status' <> 'invitation_entry' then raise exception 'invitation release: %', r; end if;
+  update public.tournaments set invitation_only = false where id = paid;
+  insert into public.tournament_entrants (tournament_id, kind, player_id, display_name) values (paid, 'solo', p[3], 'zz');
+  r := public.release_unconfirmed_registration((select id from public.tournament_registrations where tournament_id = paid and player_id = p[3]));
+  if r->>'status' <> 'fixtures_exist' then raise exception 'entrant release: %', r; end if;
+  delete from public.tournament_entrants where tournament_id = paid;
+
   -- money with no record is never guessed at
+  update public.tournament_registrations set paystack_reference = 'zzold-' || run where id = r7;
   r := public.release_unconfirmed_registration(r7);
   if r->>'status' <> 'needs_admin' then raise exception 'unrecorded payment: %', r; end if;
 
@@ -96,6 +113,14 @@ begin
   update public.matches set walkover_proposed_side = 'a', walkover_proposed_at = now() where id = m;
   insert into public.match_results (match_id, submitted_by, score_a, score_b) values (m, p[1], 1, 0);
   if (select walkover_proposed_at from public.matches where id = m) is not null then raise exception 'result keeps the proposal'; end if;
+
+  -- moving a match earlier drops an agreed time that no longer fits
+  delete from public.match_results where match_id = m;
+  update public.matches set scheduled_at = now() + interval '10 days', play_by = now() + interval '13 days' where id = m;
+  update public.matches set agreed_at = now() + interval '12 days' where id = m;
+  update public.matches set scheduled_at = now() + interval '1 day' where id = m;
+  if (select agreed_at from public.matches where id = m) is not null then raise exception 'stale agreed time kept'; end if;
+  insert into public.match_results (match_id, submitted_by, score_a, score_b) values (m, p[1], 1, 0);
 
   -- new fixtures get a deadline only when the cup dates its rounds automatically
   update public.tournaments set round_start_date = current_date where id = paid;

@@ -51,6 +51,7 @@ function fakeAdmin(opts: {
   redeemedRows?: number
   insertError?: boolean
   held?: number
+  paid?: number
 } = {}) {
   const insert = vi.fn(() => ({ select: () => ({ single: async () => opts.insertError ? { error: { message: 'boom' }, data: null } : { data: { id: 'reg1' }, error: null } }) }))
   const update = vi.fn(() => ({ eq: () => ({ is: () => ({ select: async () => ({ data: opts.redeemedRows === 0 ? [] : [{ id: opts.waiver?.id ?? 'w1' }] }) }) }) }))
@@ -59,8 +60,12 @@ function fakeAdmin(opts: {
     from: (table: string) => {
       if (table === 'tournament_fee_waivers') return { select: () => ({ eq: () => ({ eq: () => ({ is: () => ({ maybeSingle: async () => ({ data: opts.waiver ?? null }) }) }) }) }), update }
       if (table === 'tournament_registrations') {
-        const held = { eq: () => held, gt: () => held, then: (r: (v: unknown) => void) => r({ count: opts.held ?? 0 }) }
-        return { insert, update: plainUpdate, select: () => held }
+        const count = () => {
+          let holds = false
+          const q = { eq: () => q, gt: () => ((holds = true), q), then: (r: (v: unknown) => void) => r({ count: holds ? (opts.held ?? 0) : (opts.paid ?? 0) }) }
+          return q
+        }
+        return { insert, update: plainUpdate, select: count }
       }
       throw new Error(`unexpected admin table ${table}`)
     },
@@ -89,7 +94,24 @@ describe('performRegisterForTournament', () => {
   })
 
   it('tournament_full when paid count meets capacity', async () => {
-    const result = await performRegisterForTournament(fakeSupabase({ paidCount: 8 }), fakeAdmin(), 'u1', 't1', baseInput)
+    // A new entrant's own client cannot see other players' rows, so it counts 0.
+    const result = await performRegisterForTournament(fakeSupabase({ paidCount: 0 }), fakeAdmin({ paid: 8 }), 'u1', 't1', baseInput)
+    expect(result).toEqual({ ok: false, errorCode: 'tournament_full' })
+  })
+
+  const free = { ...defaultTournament, registration_fee: 0 }
+  const waiting = (offerExpiresAt: string | null) => ({
+    id: 'r9', payment_status: 'pending', status: 'waitlisted', offered_at: offerExpiresAt, offer_expires_at: offerExpiresAt,
+  })
+  const ago = new Date(Date.now() - 3_600_000).toISOString()
+
+  it('a player who missed an offer can register again when there is room', async () => {
+    const result = await performRegisterForTournament(fakeSupabase({ tournament: free, existing: waiting(ago) }), fakeAdmin({ paid: 7 }), 'u1', 't1', baseInput)
+    expect(result).toEqual({ ok: true, status: 'confirmed', tournamentSlug: 'test-cup' })
+  })
+
+  it('a player still waiting for an offer cannot register directly', async () => {
+    const result = await performRegisterForTournament(fakeSupabase({ tournament: free, existing: waiting(null) }), fakeAdmin({ paid: 7 }), 'u1', 't1', baseInput)
     expect(result).toEqual({ ok: false, errorCode: 'tournament_full' })
   })
 
@@ -231,7 +253,7 @@ describe('released, removed and waitlisted entries', () => {
 
   it('counts a spot held for the waitlist as taken', async () => {
     const tournament = { ...defaultTournament, registration_fee: 0, max_players: 2 }
-    const result = await performRegisterForTournament(fakeSupabase({ tournament, paidCount: 1 }), fakeAdmin({ held: 1 }), 'u1', 't1', baseInput)
+    const result = await performRegisterForTournament(fakeSupabase({ tournament }), fakeAdmin({ paid: 1, held: 1 }), 'u1', 't1', baseInput)
     expect(result).toEqual({ ok: false, errorCode: 'tournament_full' })
   })
 })

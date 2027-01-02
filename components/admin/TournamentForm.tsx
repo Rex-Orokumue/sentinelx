@@ -150,13 +150,13 @@ export function TournamentForm({
         </label>
       )}
 
-      {isAdmin && (
+      {isAdmin && !isInvitationOnly && (
         <label className="flex items-start gap-2 text-sm text-slate-300">
           <input
             type="checkbox"
             name="requiresConfirmation"
             value="true"
-            checked={confirmChoice ?? (Number(fee) > 0 || isInvitationOnly)}
+            checked={confirmChoice ?? Number(fee) > 0}
             onChange={(e) => setConfirmChoice(e.target.checked)}
             className="mt-0.5 accent-violet-600"
           />
@@ -164,8 +164,8 @@ export function TournamentForm({
             Players must confirm before the draw
             <span className="mt-0.5 block text-xs text-slate-500">
               Solo cups only, and needs a start date. Entrants are asked 72 hours before the start and released 24 hours
-              before if they have not answered; a paid entry is refunded to their wallet. Keep registration closing at least
-              24 hours before the draw.
+              before if they have not answered; a paid entry is refunded to their wallet. Closing registration draws the cup,
+              so close it less than 24 hours before the start, after releases have run.
             </span>
           </span>
         </label>

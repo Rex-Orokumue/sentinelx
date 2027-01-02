@@ -28,6 +28,12 @@ describe('deriveWalkoverProposal', () => {
 })
 
 describe('describeProposal', () => {
+  it('says what time the two sides had agreed', () => {
+    expect(describeProposal({ side: 'none', reason: 'no_check_ins', nameA: 'Dayo', nameB: 'Ife', agreedAt: '2027-03-05T19:00:00.000Z' })).toBe(
+      'Neither Dayo nor Ife checked in. Agreed time: Fri 20:00 WAT.',
+    )
+  })
+
   it('says what the evidence is', () => {
     expect(describeProposal({ side: 'a', reason: 'sole_check_in', nameA: 'Dayo', nameB: 'Ife' })).toBe('Dayo checked in; Ife did not.')
     expect(describeProposal({ side: 'none', reason: 'no_check_ins', nameA: 'Dayo', nameB: 'Ife' })).toBe('Neither Dayo nor Ife checked in.')

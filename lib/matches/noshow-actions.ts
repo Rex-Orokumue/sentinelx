@@ -44,6 +44,7 @@ interface PendingMatch {
   group_id: string | null
   scheduled_at: string | null
   play_by: string | null
+  agreed_at: string | null
   player_a_id: string | null
   player_b_id: string | null
   player_a: PendingProfile | PendingProfile[] | null
@@ -74,7 +75,7 @@ export async function resolvePendingNoShowMatches(
   let query = admin
     .from('matches')
     .select(
-      'id, tournament_id, round, group_id, scheduled_at, play_by, player_a_id, player_b_id, ' +
+      'id, tournament_id, round, group_id, scheduled_at, play_by, agreed_at, player_a_id, player_b_id, ' +
         'player_a:profiles!matches_player_a_id_fkey(display_name, username, whatsapp_number, country), ' +
         'player_b:profiles!matches_player_b_id_fkey(display_name, username, whatsapp_number, country), ' +
         'tournament:tournaments(title)',
@@ -87,7 +88,7 @@ export async function resolvePendingNoShowMatches(
 
   const pending = ((data as unknown[] | null) ?? []) as PendingMatch[]
   const due = pending.filter((m) => {
-    const deadline = effectiveDeadline({ playBy: m.play_by, scheduledAt: m.scheduled_at })
+    const deadline = effectiveDeadline({ playBy: m.play_by, scheduledAt: m.scheduled_at, agreedAt: m.agreed_at })
     return !!deadline && new Date(deadline).getTime() <= now.getTime()
   })
   // Earlier flags still need their proposal kept up to date.
@@ -135,7 +136,7 @@ export async function resolvePendingNoShowMatches(
     })
     const found = evidence.get(m.id)
     const line = found?.proposal
-      ? describeProposal({ ...found.proposal, nameA: found.nameA, nameB: found.nameB })
+      ? describeProposal({ ...found.proposal, nameA: found.nameA, nameB: found.nameB, agreedAt: found.row.agreed_at })
       : undefined
     for (const staffId of staffIds) {
       await notify({

@@ -24,7 +24,7 @@ export async function confirmWalkoverProposal(_prev: NoShowState, formData: Form
 
   const fd = new FormData()
   fd.set('id', id)
-  fd.set('reason', `Confirmed proposal: ${describeProposal({ ...proposal, nameA, nameB })}`)
+  fd.set('reason', `Confirmed proposal: ${describeProposal({ ...proposal, nameA, nameB, agreedAt: row.agreed_at })}`)
   if (proposal.side === 'none') return markBothNoShow(undefined, fd)
   const winnerId = proposal.side === 'a' ? (row.player_a_id ?? row.team_a_id) : (row.player_b_id ?? row.team_b_id)
   fd.set('winnerId', winnerId ?? '')

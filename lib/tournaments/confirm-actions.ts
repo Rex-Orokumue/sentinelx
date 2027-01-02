@@ -16,6 +16,7 @@ const REFUSALS: Record<string, string> = {
   not_releasable: 'This entry cannot be released: it is not active and paid in an open solo cup.',
   fixtures_exist: 'Fixtures already exist for this cup. Use a substitute instead.',
   needs_admin: 'There is no record of what was paid. Refund it by hand before removing the entry.',
+  invitation_entry: 'Invitation entries cannot be released here. Refund by hand and use disqualify.',
 }
 
 const refresh = () => {

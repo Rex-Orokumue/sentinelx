@@ -1,3 +1,5 @@
+import { PLATFORM_TIMEZONE } from '@/lib/time/zone'
+
 // Pure: what the sweep suggests once a fixture's deadline has passed. A proposal
 // only; an admin confirms it.
 export type ProposalSide = 'a' | 'b' | 'none'
@@ -26,7 +28,15 @@ export function deriveWalkoverProposal(args: {
   return { side: 'none', reason: 'no_check_ins' }
 }
 
-export function describeProposal(args: WalkoverProposal & { nameA: string; nameB: string }): string {
+export function describeProposal(args: WalkoverProposal & { nameA: string; nameB: string; agreedAt?: string | null }): string {
+  if (!args.agreedAt) return describeEvidence(args)
+  const when = new Date(args.agreedAt).toLocaleString('en-GB', {
+    weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: PLATFORM_TIMEZONE,
+  })
+  return `${describeEvidence(args)} Agreed time: ${when.replace(',', '')} WAT.`
+}
+
+function describeEvidence(args: WalkoverProposal & { nameA: string; nameB: string }): string {
   const winner = args.side === 'b' ? args.nameB : args.nameA
   const other = args.side === 'b' ? args.nameA : args.nameB
   switch (args.reason) {

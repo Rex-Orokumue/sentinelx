@@ -7,6 +7,7 @@ import { SpotCard } from '@/components/tournament/SpotCard'
 import { loadMyWaitlist } from '@/lib/tournaments/waitlist-offer-service'
 import { ConfirmPlayCard } from '@/components/tournament/ConfirmPlayCard'
 import { loadPendingConfirmations } from '@/lib/tournaments/confirm-view'
+import { heldSpots, offerLapsed } from '@/lib/tournaments/capacity'
 import { resolveRegistrationView } from '@/lib/tournaments/view'
 import { RegistrationPanel } from '@/components/tournament/RegistrationPanel'
 import { TrackOnMount } from '@/components/analytics/TrackOnMount'
@@ -106,7 +107,7 @@ export default async function TournamentDetailPage({
     const [{ data: reg }, { data: profile }, balance, { data: wallet }, { data: invite }] = await Promise.all([
       supabase
         .from('tournament_registrations')
-        .select('payment_status, status')
+        .select('payment_status, status, offered_at, offer_expires_at')
         .eq('tournament_id', t.id)
         .eq('player_id', user.id)
         .maybeSingle(),
@@ -120,8 +121,9 @@ export default async function TournamentDetailPage({
       supabase.from('tournament_invitations').select('id, status, rank_at_invite, expires_at')
         .eq('tournament_id', t.id).eq('player_id', user.id).maybeSingle(),
     ])
-    existingStatus = reg?.payment_status ?? null
-    registrationStatus = reg?.status ?? null
+    const lapsed = offerLapsed(reg, t.registration_fee)
+    existingStatus = lapsed ? null : (reg?.payment_status ?? null)
+    registrationStatus = lapsed ? null : (reg?.status ?? null)
     prefill = { username: profile?.username ?? '', whatsapp: profile?.whatsapp_number ?? '' }
     coinBalance = balance
     walletBalance = wallet?.balance ?? 0
@@ -134,10 +136,11 @@ export default async function TournamentDetailPage({
 
   const registrationFields = await safeFetchRegistrationFields(supabase, t.game_id)
 
+  const held = await heldSpots(admin, t.id, t.registration_fee)
   const view = resolveRegistrationView({
     status: t.status,
     loggedIn: !!user,
-    paidCount: paidCount ?? 0,
+    paidCount: (paidCount ?? 0) + held,
     maxPlayers: t.max_players,
     existingStatus,
     registrationStatus,

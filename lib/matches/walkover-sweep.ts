@@ -11,6 +11,7 @@ type Row = {
   status: string
   scheduled_at: string | null
   play_by: string | null
+  agreed_at?: string | null
   player_a_id: string | null
   player_b_id: string | null
   team_a_id: string | null
@@ -25,12 +26,18 @@ type Row = {
 }
 
 const COLUMNS =
-  'id, status, scheduled_at, play_by, player_a_id, player_b_id, team_a_id, team_b_id, ' +
+  'id, status, scheduled_at, play_by, agreed_at, player_a_id, player_b_id, team_a_id, team_b_id, ' +
   'walkover_proposed_side, walkover_proposed_reason, ' +
   'player_a:profiles!matches_player_a_id_fkey(display_name, username), ' +
   'player_b:profiles!matches_player_b_id_fkey(display_name, username), ' +
   'team_a:squads!matches_team_a_id_fkey(id, name), team_b:squads!matches_team_b_id_fkey(id, name), ' +
   'match_results(count)'
+
+const deadlineOf = (m: Row) => effectiveDeadline({ playBy: m.play_by, scheduledAt: m.scheduled_at, agreedAt: m.agreed_at })
+const stillOpen = (m: Row) => {
+  const deadline = deadlineOf(m)
+  return !!deadline && new Date(deadline).getTime() > Date.now()
+}
 
 export type Evidence = { proposal: WalkoverProposal | null; nameA: string; nameB: string; row: Row }
 
@@ -54,7 +61,7 @@ async function evidenceFromRows(admin: Admin, rows: Row[]): Promise<Map<string, 
             c.match_id === m.id &&
             (c.player_id === playerId || (members ?? []).some((s) => s.squad_id === teamId && s.player_id === c.player_id)),
         )
-      const proposal = deriveWalkoverProposal({
+      const proposal = stillOpen(m) ? null : deriveWalkoverProposal({
         status: m.status,
         hasSubmission: (m.match_results?.[0]?.count ?? 0) > 0,
         checkedInA: present(m.player_a_id, m.team_a_id),
@@ -85,7 +92,7 @@ export async function proposeWalkovers(admin: Admin, tournamentId?: string): Pro
 
   const now = Date.now()
   const due = ((data ?? []) as unknown as Row[]).filter((m) => {
-    const deadline = effectiveDeadline({ playBy: m.play_by, scheduledAt: m.scheduled_at })
+    const deadline = deadlineOf(m)
     return hasBothSides(m) && !!deadline && new Date(deadline).getTime() <= now
   })
 

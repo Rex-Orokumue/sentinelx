@@ -82,7 +82,9 @@ BEGIN
   RETURN NEW;
 END;
 $$;
-CREATE TRIGGER sync_match_deadline BEFORE UPDATE OF scheduled_at, play_by, status ON public.matches
+-- Named to fire before matches_drop_stale_agreed_time (triggers run in name
+-- order), which must judge the agreed time against the moved deadline.
+CREATE TRIGGER matches_deadline_sync BEFORE UPDATE OF scheduled_at, play_by, status ON public.matches
   FOR EACH ROW EXECUTE FUNCTION public.sync_match_deadline();
 
 CREATE FUNCTION public.clear_walkover_proposal_on_result() RETURNS trigger
@@ -150,11 +152,16 @@ BEGIN
      OR v_t.status NOT IN ('registration_open', 'registration_closed') THEN
     RETURN jsonb_build_object('status', 'not_releasable');
   END IF;
+  -- Invitation payments live in their own flow, which does not know about a release.
+  IF v_t.invitation_only THEN
+    RETURN jsonb_build_object('status', 'invitation_entry');
+  END IF;
   IF p_reason = 'unconfirmed' AND v_reg.confirmed_at IS NOT NULL THEN
     RETURN jsonb_build_object('status', 'confirmed');
   END IF;
-  -- Reassigning fixtures is the substitute flow's job, not this one's.
-  IF EXISTS (SELECT 1 FROM matches WHERE tournament_id = v_reg.tournament_id) THEN
+  -- Reassigning fixtures or a points-race place is the substitute flow's job, not this one's.
+  IF EXISTS (SELECT 1 FROM matches WHERE tournament_id = v_reg.tournament_id)
+     OR EXISTS (SELECT 1 FROM tournament_entrants WHERE tournament_id = v_reg.tournament_id) THEN
     RETURN jsonb_build_object('status', 'fixtures_exist');
   END IF;
 
@@ -169,11 +176,11 @@ BEGIN
       SELECT -amount INTO v_naira FROM wallet_transactions
        WHERE type = 'registration_entry' AND reference_id = p_reg;
     END IF;
+    -- The fee recorded when the entry was paid, never today's fee.
+    IF v_naira IS NULL THEN v_naira := v_reg.fee_paid_naira; END IF;
     IF v_naira IS NULL THEN
-      IF v_net = 0 THEN
+      IF v_net = 0 AND v_reg.paystack_reference IS NULL AND v_reg.paid_attempt_id IS NULL THEN
         v_naira := 0;
-      ELSIF v_reg.paystack_reference IS NOT NULL OR v_reg.paid_attempt_id IS NOT NULL THEN
-        v_naira := v_net;
       ELSE
         RETURN jsonb_build_object('status', 'needs_admin');
       END IF;
@@ -215,7 +222,8 @@ BEGIN
   SELECT * INTO v_t FROM tournaments WHERE id = p_tournament FOR UPDATE;
   IF NOT FOUND OR v_t.registration_fee <> 0 OR v_t.entry_unit <> 'solo' OR v_t.max_players IS NULL
      OR v_t.status NOT IN ('registration_open', 'registration_closed')
-     OR EXISTS (SELECT 1 FROM matches WHERE tournament_id = p_tournament) THEN
+     OR EXISTS (SELECT 1 FROM matches WHERE tournament_id = p_tournament)
+     OR EXISTS (SELECT 1 FROM tournament_entrants WHERE tournament_id = p_tournament) THEN
     RETURN jsonb_build_object('status', 'not_eligible');
   END IF;
   SELECT count(*) INTO v_taken FROM tournament_registrations
@@ -254,7 +262,8 @@ BEGIN
     RETURN jsonb_build_object('status', 'expired');
   END IF;
   IF v_t.registration_fee <> 0 OR v_t.status NOT IN ('registration_open', 'registration_closed')
-     OR EXISTS (SELECT 1 FROM matches WHERE tournament_id = v_t.id) THEN
+     OR EXISTS (SELECT 1 FROM matches WHERE tournament_id = v_t.id)
+     OR EXISTS (SELECT 1 FROM tournament_entrants WHERE tournament_id = v_t.id) THEN
     RETURN jsonb_build_object('status', 'not_eligible');
   END IF;
   SELECT count(*) INTO v_taken FROM tournament_registrations
@@ -267,6 +276,24 @@ BEGIN
   RETURN jsonb_build_object('status', 'ok', 'tournament_id', v_t.id);
 END;
 $$;
+
+-- What came in for a Paystack entry, fixed at the moment it was paid.
+ALTER TABLE public.tournament_registrations ADD COLUMN fee_paid_naira integer;
+CREATE FUNCTION public.record_entry_fee() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF NEW.payment_status <> 'paid' OR NEW.paystack_reference IS NULL OR coalesce(NEW.fee_waived, false) THEN RETURN NEW; END IF;
+  IF TG_OP = 'UPDATE' THEN
+    IF OLD.payment_status = 'paid' THEN RETURN NEW; END IF;
+  END IF;
+  SELECT greatest(t.registration_fee - coalesce(NEW.coin_discount_naira, 0), 0) INTO NEW.fee_paid_naira
+    FROM tournaments t WHERE t.id = NEW.tournament_id;
+  RETURN NEW;
+END;
+$$;
+CREATE TRIGGER record_entry_fee BEFORE INSERT OR UPDATE OF payment_status ON public.tournament_registrations
+  FOR EACH ROW EXECUTE FUNCTION public.record_entry_fee();
+REVOKE ALL ON FUNCTION public.record_entry_fee() FROM PUBLIC, anon, authenticated;
 
 REVOKE ALL ON FUNCTION public.sync_match_deadline() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.clear_walkover_proposal_on_result() FROM PUBLIC, anon, authenticated;

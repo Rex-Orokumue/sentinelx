@@ -10,11 +10,20 @@ export function computePlayBy(scheduledAt: string | null, roundGapDays: number):
   return scheduledAt ? addRoundGapDays(scheduledAt, roundGapDays) : null
 }
 
-type Deadlined = { playBy: string | null; scheduledAt: string | null }
+type Deadlined = { playBy: string | null; scheduledAt: string | null; agreedAt?: string | null }
 
 // play_by when the fixture has one; otherwise the old rule, the end of the WAT
 // match day, so fixtures made before deadlines existed behave as they did.
-export function effectiveDeadline({ playBy, scheduledAt }: Deadlined): string | null {
+// An agreed kick-off later than that holds the deadline until its check-in has
+// closed, so nobody is proposed as a no-show before the time they agreed.
+export function effectiveDeadline({ playBy, scheduledAt, agreedAt }: Deadlined): string | null {
+  const base = baseDeadline(playBy, scheduledAt)
+  if (!base || !agreedAt) return base
+  const agreedEnd = new Date(agreedAt).getTime() + CHECK_IN_CLOSES_AFTER_MIN * 60_000
+  return agreedEnd > new Date(base).getTime() ? new Date(agreedEnd).toISOString() : base
+}
+
+function baseDeadline(playBy: string | null, scheduledAt: string | null): string | null {
   if (playBy) return new Date(playBy).toISOString()
   if (!scheduledAt) return null
   const day = new Date(scheduledAt).toLocaleDateString('sv-SE', { timeZone: PLATFORM_TIMEZONE })
