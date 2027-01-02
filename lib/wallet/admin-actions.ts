@@ -109,7 +109,11 @@ export async function adminCreditWallet(
   if (!player) return { error: `No player found with username "${username}".` }
 
   const admin = createAdminClient()
-  await creditWallet(admin, player.id, amount, 'admin_credit', null, note)
+  const credit = await creditWallet(admin, player.id, amount, 'admin_credit', null, note)
+  if (!credit.ok) {
+    // Nothing was credited: say so, and do not tell the player their wallet was topped up.
+    return { error: 'The credit failed and nothing was added. Check the player’s wallet history before trying again.' }
+  }
   await notifyInApp({
     playerId: player.id,
     type: 'wallet_credited',
