@@ -115,5 +115,10 @@ export const tournamentSchema = z
     (d) => d.competitionFormat === 'points_race' || d.maxPlayers === '' || d.maxPlayers <= 64,
     { message: 'Head-to-head tournaments support at most 64 players.', path: ['maxPlayers'] },
   )
+  // Invitation cups cannot ask for confirmation: a release cannot undo an invitation payment.
+  .transform((d) => ({
+    ...d,
+    requiresConfirmation: d.requiresConfirmation && d.tournamentType !== 'masters' && d.tournamentType !== 'champions_cup',
+  }))
 
 export type TournamentInput = z.infer<typeof tournamentSchema>

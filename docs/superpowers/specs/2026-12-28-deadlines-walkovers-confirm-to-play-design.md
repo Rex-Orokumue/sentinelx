@@ -147,3 +147,5 @@ Cup duration vs planned; fixtures played before `play_by`; walkover proposals co
 - A released or removed player cannot re-register by themselves.
 
 **Not built — needs the owner's yes:** paid-cup waitlist offers. A Paystack success only moves a registration from `pending` to `paid`; it does not move `waitlisted` to `active`, so it would need a change to the payment confirmation path. The waitlist while registration is open, and automatic offers, are on free cups only.
+
+**Added after review:** confirm-to-play does not run on invitation-only cups (Masters, Champions Cup), because their payment flow does not know about a release and would take a second payment. This replaces the default of having it on for them, until that flow is changed.

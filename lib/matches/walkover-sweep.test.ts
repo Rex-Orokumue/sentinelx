@@ -68,6 +68,13 @@ describe('proposeWalkovers', () => {
     expect(writes).toEqual([])
   })
 
+  it('proposes nothing before an agreed kick-off has passed', async () => {
+    db.matches = [match({ agreed_at: at(5) })]
+    db.match_check_ins = []
+    expect(await proposeWalkovers(admin)).toEqual({ proposed: 0 })
+    expect(writes).toEqual([])
+  })
+
   it('counts a squad as present when any member checked in', async () => {
     db.matches = [match({ player_a_id: null, player_b_id: null, team_a_id: 'ta', team_b_id: 'tb', team_a: { name: 'Lions' }, team_b: { name: 'Hawks' } })]
     db.squad_members = [{ squad_id: 'ta', player_id: 'a2' }, { squad_id: 'tb', player_id: 'b2' }]

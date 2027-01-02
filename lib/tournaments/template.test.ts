@@ -18,7 +18,7 @@ const row = {
 describe('template fields', () => {
   // Fails when a cup field is added without deciding whether templates carry it.
   it('accounts for every field of the cup schema', () => {
-    expect([...TEMPLATE_FIELDS, ...TEMPLATE_EXCLUDED].sort()).toEqual(Object.keys(tournamentSchema.shape).sort())
+    expect([...TEMPLATE_FIELDS, ...TEMPLATE_EXCLUDED].sort()).toEqual(Object.keys((tournamentSchema.in as unknown as { shape: object }).shape).sort())
   })
 })
 

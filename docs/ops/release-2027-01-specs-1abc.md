@@ -28,13 +28,13 @@ Apply each file whole in the production SQL editor, one at a time, **before** ru
 |---|---|---|---|
 | 1 | `20270102190000_fixture_scheduling.sql` | agreed times, opponent reports, `tournaments.use_agreed_time` | `20270102190000_fixture_scheduling.rollback.sql` |
 | 2 | `20270102190100_fixture_agreement_measures.sql` | view for the growth page | `20270102190100_fixture_agreement_measures.rollback.sql` |
-| 3 | `20270102190200_deadlines_confirm_to_play.sql` | play-by deadlines, no-show reports, confirmation, waitlist offers, the `confirm-to-play` heartbeat row | `20270102190200_deadlines_confirm_to_play.rollback.sql` |
+| 3 | `20270102190200_deadlines_confirm_to_play.sql` | play-by deadlines, no-show reports, confirmation, waitlist offers, the recorded entry fee (`tournament_registrations.fee_paid_naira`, set by a trigger when a Paystack entry is paid), the `confirm-to-play` heartbeat row | `20270102190200_deadlines_confirm_to_play.rollback.sql` |
 | 4 | `20270102190300_cup_running_measures.sql` | `matches.walkover_outcome`, view for the growth page | `20270102190300_cup_running_measures.rollback.sql` |
 | 5 | `20270102190400_admin_speed_and_promo_kit.sql` | `tournaments.sponsor_name`/`sponsor_amount`, `tournament_templates`, `tournament_promo_steps`, `platform_settings`, coin source `payout_make_good`, the `payout-watch` heartbeat row | `20270102190400_admin_speed_and_promo_kit.rollback.sql` |
 
 These were renamed from the versions on staging and on the feature branches (`20270102072000`, `…100000` twice, `…110000`, `…120000`) so they sort after production's `20270102180000` and no two share a version. The SQL is unchanged. Staging already has all five, recorded under its own timestamps, so staging needs nothing.
 
-Files 1 to 4 came from the 1a/1b branch. Staging received file 3 in several pieces while it was written (`deadlines_confirm_to_play`, `deadlines_set_play_by`, `accept_offer_counts_as_confirmation`, a heartbeat insert and review fixes); the file is the complete version. File 5 adds a column check on the coin sources; run it as one batch inside `BEGIN; ... COMMIT;`.
+Files 1 to 4 came from the 1a/1b branch. Staging received file 3 in several pieces while it was written (`deadlines_confirm_to_play`, `deadlines_set_play_by`, `accept_offer_counts_as_confirmation`, `deadlines_review_fixes` and a heartbeat insert); the file is the complete version. File 5 adds a column check on the coin sources; run it as one batch inside `BEGIN; ... COMMIT;`.
 
 ## Deploy
 
@@ -66,7 +66,7 @@ Files 1 to 4 came from the 1a/1b branch. Staging received file 3 in several piec
 
 ## Rolling back
 
-Roll the app back first (the newest `~/sentinelx-backup-*.tar.gz`), then unschedule both jobs, then run the rollback files **newest first** (5, 4, 3, 2, 1). Rollback 5 **destroys** templates, checklist ticks, settings and sponsor amounts. Rollbacks 1 to 4 delete time suggestions, opponent reports and no-show reports. Refunds and coins already paid stay paid: no rollback touches the wallet ledger or the `payout_make_good` value in the constraint.
+Roll the app back first (the newest `~/sentinelx-backup-*.tar.gz`), then unschedule both jobs, then run the rollback files **newest first** (5, 4, 3, 2, 1). Rollback 5 **destroys** templates, checklist ticks, settings and sponsor amounts. Rollbacks 1 to 4 delete time suggestions, opponent reports and no-show reports. Refunds and coins already paid stay paid: no rollback touches the wallet ledger or the `payout_make_good` value in the constraint. Before rolling back, deal with released entries (`release_reason` is not null): the old app lets them pay again for a place that stays removed. **The rollback files have not been run anywhere. Try them on staging before relying on them.**
 
 ## What is on after deploy
 
@@ -77,7 +77,8 @@ Roll the app back first (the newest `~/sentinelx-backup-*.tar.gz`), then unsched
 | 24h and 6h deadline warnings (in app and push, no WhatsApp) | Yes, where there is a deadline |
 | Walkover proposals (staff still confirm each one) | Yes |
 | Check-in around the agreed time | **No**: per-cup switch, leave off until the mobile app supports agreed times |
-| Players must confirm before the draw | **No** for existing cups. **The admin form ticks it by default for new paid and invitation-only cups**: untick it until you want it |
+| Players must confirm before the draw | **No** for existing cups. **The admin form ticks it by default for new paid cups**: untick it until you want it. Not available on invitation cups |
+| Registration capacity | **Now enforced.** Before, a new player saw a full cup as open to the register action; check `max_players` on open cups before deploying |
 | Waitlist on a full open cup | Yes, free solo cups only |
 | 24-hour payout timer, alerts and the 200-coin make-good | Yes, once `payout-watch` runs |
 
@@ -101,7 +102,7 @@ Cup templates and "duplicate cup" now carry the two switches above (agreed-time 
 
 ## First confirm-to-play run
 
-Turn it on for **one** paid cup. Registration must close at least 24 hours before the draw, and the cup needs a start date. Watch the release hour, then run:
+Turn it on for **one** paid cup with a start date. **Closing registration draws the cup**, and nothing is released after the draw, so keep registration open until the release hour (24 hours before the start) has passed, then close. Watch that hour, then run:
 
 ```sql
 select p.username, r.status, r.payment_status, r.release_reason, w.amount, w.note
@@ -111,7 +112,7 @@ left join wallet_transactions w on w.reference_id = r.id and w.note = 'confirm_r
 where r.tournament_id = '<cup id>' and r.release_reason is not null;
 ```
 
-Every paid, released entry should show exactly one credit equal to what was paid (the fee less any coin discount). Coins used come back separately. An entry with no record of payment is **not** released; it stays "waiting" on the cup's registrations page for you to settle by hand.
+Every paid, released entry should show exactly one credit equal to what was paid (the fee less any coin discount). Coins used come back separately. An entry with no record of the amount is **not** released; it stays "waiting" on the cup's registrations page for you to settle by hand. That includes **every Paystack entry paid before migration 3**, so turn confirmation on only for cups whose registration opens after it.
 
 ## Known gaps, decided by default (easy to change later)
 
@@ -121,7 +122,6 @@ Every paid, released entry should show exactly one credit equal to what was paid
 - `sponsor_name` and `sponsor_amount` are publicly readable, like the rest of the `tournaments` row.
 - If the database fails at the moment a late withdrawal is marked paid, the make-good is logged as failed and not retried.
 - `lib/supabase/types.ts` was rebuilt by combining the two branches' generated files and checked against a staging export (same tables, views and columns). Regenerate it from staging with the CLI to confirm there is no difference.
-- Staging has a column `tournament_registrations.fee_paid_naira` that no migration file creates. Nothing in the code reads it. Leave it on staging; do not expect it on production.
 
 ## Not built
 

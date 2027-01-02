@@ -4,7 +4,7 @@ import { buildRegistrationState } from './registration-state-service'
 function fakeSupabase(opts: {
   tournament: { id: string; status: string; registration_fee: number; max_players: number | null; invitation_only: boolean; rules: string | null; accepts_coins: boolean } | null
   paidCount?: number
-  existing?: { id: string; payment_status: string; status: string } | null
+  existing?: { id: string; payment_status: string; status: string; offered_at?: string; offer_expires_at?: string } | null
 }) {
   return {
     from: (table: string) => {
@@ -13,10 +13,7 @@ function fakeSupabase(opts: {
       }
       if (table === 'tournament_registrations') {
         return {
-          select: (_cols: string, meta?: { count?: string; head?: boolean }) => {
-            if (meta?.count) return { eq: () => ({ eq: () => Promise.resolve({ count: opts.paidCount ?? 0 }) }) }
-            return { eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: opts.existing ?? null }) }) }) }
-          },
+          select: () => ({ eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: opts.existing ?? null }) }) }) }),
         }
       }
       throw new Error(`unexpected table ${table}`)
@@ -24,9 +21,18 @@ function fakeSupabase(opts: {
   } as never
 }
 
-function fakeAdmin(opts: { waiver?: { id: string } | null } = {}) {
+function fakeAdmin(opts: { waiver?: { id: string } | null; paid?: number; held?: number } = {}) {
   return {
     from: (table: string) => {
+      if (table === 'tournament_registrations') {
+        return {
+          select: () => {
+            let holds = false
+            const q = { eq: () => q, gt: () => ((holds = true), q), then: (r: (v: unknown) => void) => r({ count: holds ? (opts.held ?? 0) : (opts.paid ?? 0) }) }
+            return q
+          },
+        }
+      }
       if (table !== 'tournament_fee_waivers') throw new Error(`unexpected table ${table}`)
       return { select: () => ({ eq: () => ({ eq: () => ({ is: () => ({ maybeSingle: async () => ({ data: opts.waiver ?? null }) }) }) }) }) }
     },
@@ -83,8 +89,22 @@ describe('buildRegistrationState', () => {
   })
 
   it('reports full (not closed) when capacity is reached while registration is still open', async () => {
-    const result = await buildRegistrationState(fakeSupabase({ tournament: openTournament, paidCount: 8 }), fakeAdmin(), 't1', 'u1')
+    const result = await buildRegistrationState(fakeSupabase({ tournament: openTournament }), fakeAdmin({ paid: 8 }), 't1', 'u1')
     expect(result?.view).toBe('full')
+  })
+
+  it('counts held waitlist offers on a free cup', async () => {
+    const free = { ...openTournament, registration_fee: 0 }
+    const result = await buildRegistrationState(fakeSupabase({ tournament: free }), fakeAdmin({ paid: 7, held: 1 }), 't1', 'u1')
+    expect(result?.view).toBe('full')
+  })
+
+  it('lets a player whose offer lapsed register when there is room', async () => {
+    const free = { ...openTournament, registration_fee: 0 }
+    const gone = new Date(Date.now() - 1000).toISOString()
+    const existing = { id: 'r1', payment_status: 'pending', status: 'waitlisted', offered_at: gone, offer_expires_at: gone }
+    const result = await buildRegistrationState(fakeSupabase({ tournament: free, existing }), fakeAdmin({ paid: 7 }), 't1', 'u1')
+    expect(result?.view).toBe('can_register')
   })
 
   it('sets agreementRequired false when the tournament has no rules text', async () => {

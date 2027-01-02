@@ -8,7 +8,9 @@ DROP TRIGGER IF EXISTS set_match_play_by ON public.matches;
 DROP FUNCTION IF EXISTS public.set_match_play_by();
 DROP TRIGGER IF EXISTS clear_walkover_proposal ON public.match_results;
 DROP FUNCTION IF EXISTS public.clear_walkover_proposal_on_result();
-DROP TRIGGER IF EXISTS sync_match_deadline ON public.matches;
+DROP TRIGGER IF EXISTS matches_deadline_sync ON public.matches;
+DROP TRIGGER IF EXISTS record_entry_fee ON public.tournament_registrations;
+DROP FUNCTION IF EXISTS public.record_entry_fee();
 DROP FUNCTION IF EXISTS public.sync_match_deadline();
 
 CREATE OR REPLACE FUNCTION public.match_window_end(p_match public.matches)
@@ -20,7 +22,8 @@ $$;
 DROP TABLE IF EXISTS public.match_noshow_reports;
 ALTER TABLE public.tournament_registrations
   DROP COLUMN IF EXISTS confirm_requested_at, DROP COLUMN IF EXISTS confirmed_at, DROP COLUMN IF EXISTS confirm_note,
-  DROP COLUMN IF EXISTS release_reason, DROP COLUMN IF EXISTS offered_at, DROP COLUMN IF EXISTS offer_expires_at;
+  DROP COLUMN IF EXISTS release_reason, DROP COLUMN IF EXISTS offered_at, DROP COLUMN IF EXISTS offer_expires_at,
+  DROP COLUMN IF EXISTS fee_paid_naira;
 ALTER TABLE public.tournaments DROP COLUMN IF EXISTS requires_confirmation;
 ALTER TABLE public.matches
   DROP COLUMN IF EXISTS play_by, DROP COLUMN IF EXISTS walkover_proposed_side,

@@ -2,6 +2,7 @@ import type { createAdminClient } from '@/lib/supabase/admin'
 import { notifyBoth } from '@/lib/notifications/send'
 import { claimNotification } from '@/lib/notifications/claim'
 import { SITE_URL } from '@/lib/seo/site'
+import { fieldIsSet } from './capacity'
 import { ASK_HOURS_BEFORE, confirmationStep } from './confirm-timeline'
 import { answerBy, formatAnswerBy } from './confirm-view'
 
@@ -17,11 +18,15 @@ export async function runConfirmToPlay(admin: Admin, now: Date) {
     .select('id, title, slug, tournament_start')
     .eq('requires_confirmation', true)
     .eq('entry_unit', 'solo')
+    // Invitation cups are paid through the invitation flow, which a release cannot undo safely.
+    .eq('invitation_only', false)
     .in('status', ['registration_open', 'registration_closed'])
     .gt('tournament_start', now.toISOString())
     .lte('tournament_start', new Date(now.getTime() + ASK_HOURS_BEFORE * 3_600_000).toISOString())
 
   for (const cup of cups ?? []) {
+    // A release would be refused, so do not ask anyone to confirm or lose the spot.
+    if (await fieldIsSet(admin, cup.id)) continue
     const startAt = cup.tournament_start as string
     const link = { link: `${SITE_URL}/tournaments/${cup.slug}` }
     const { data: entries } = await admin

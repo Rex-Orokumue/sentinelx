@@ -26,6 +26,18 @@ describe('effectiveDeadline', () => {
   })
 })
 
+describe('an agreed kick-off after the deadline', () => {
+  const noon = '2027-03-05T11:00:00.000Z'
+  it('holds the deadline until check-in has closed for it', () => {
+    const match = { playBy: null, scheduledAt: noon, agreedAt: '2027-03-06T17:00:00.000Z' }
+    expect(effectiveDeadline(match)).toBe('2027-03-06T17:30:00.000Z')
+    expect(deadlinePassed(match, at('2027-03-06T00:00:00.000Z'))).toBe(false)
+  })
+  it('changes nothing when the agreed time is before the deadline', () => {
+    expect(effectiveDeadline({ playBy: null, scheduledAt: noon, agreedAt: noon })).toBe('2027-03-05T23:00:00.000Z')
+  })
+})
+
 describe('canReportNoShow', () => {
   const base = { reporterCheckedIn: true, opponentCheckedIn: false, agreedAt: '2027-03-05T19:00:00.000Z', deadline: '2027-03-07T23:00:00.000Z' }
   it('opens 30 minutes after the agreed time', () => {
