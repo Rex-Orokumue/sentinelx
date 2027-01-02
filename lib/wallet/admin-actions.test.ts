@@ -13,7 +13,7 @@ vi.mock('@/lib/supabase/server', () => ({ createClient: () => state.client }))
 vi.mock('@/lib/notifications/inbox', () => ({ notifyInApp }))
 vi.mock('@/lib/notifications/send', () => ({ notifyBoth }))
 
-import { resolveWalletWithdrawal } from './admin-actions'
+import { resolveWalletWithdrawal, adminCreditWallet } from './admin-actions'
 
 // A one-row stand-in that behaves like Postgres where it matters here: a read returns a copy,
 // and an update checks its conditions at the moment it writes, not when it is built.
@@ -101,6 +101,36 @@ describe('resolveWalletWithdrawal', () => {
     expect(result?.error).toMatch(/rejected, but the ₦5,000 refund failed/i)
     expect(row.admin_note).toMatch(/wrong account.*REFUND FAILED/)
     // Refreshing would drop the row from the queue and the error with it.
+    expect(revalidatePath).not.toHaveBeenCalled()
+  })
+})
+
+describe('adminCreditWallet', () => {
+  const credit = (walletFails: boolean) => {
+    state.client = {
+      from: () => {
+        const chain = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: { id: 'p1' }, error: null }) }
+        return chain
+      },
+      rpc: async () => (walletFails ? { data: null, error: { message: 'wallet down' } } : { data: 7000, error: null }),
+    }
+    const fd = new FormData()
+    fd.set('username', 'ada')
+    fd.set('amount', '2000')
+    fd.set('note', 'repair')
+    return adminCreditWallet(undefined, fd)
+  }
+
+  it('reports success and notifies the player when the credit lands', async () => {
+    expect(await credit(false)).toEqual({ success: true })
+    expect(notifyInApp).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports an error and stays silent to the player when the credit fails', async () => {
+    const result = await credit(true)
+    expect(result?.success).toBeUndefined()
+    expect(result?.error).toMatch(/nothing was added/i)
+    expect(notifyInApp).not.toHaveBeenCalled()
     expect(revalidatePath).not.toHaveBeenCalled()
   })
 })
