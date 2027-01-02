@@ -2,7 +2,9 @@
 import { revalidatePath } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requireStaff } from '@/lib/admin/auth'
-import { noShowDeadlinePassed } from './noshow'
+import { effectiveDeadline } from './deadlines'
+import { proposeWalkovers, walkoverEvidence } from './walkover-sweep'
+import { describeProposal } from './walkover-proposal'
 import { nextRoundName } from '@/lib/tournaments/advancement'
 import { recomputeGroupAndMaybeAdvance, advanceKnockout, completeTournamentIfFinal } from './verify-actions'
 import { revalidateAll } from './revalidate'
@@ -41,6 +43,7 @@ interface PendingMatch {
   round: string
   group_id: string | null
   scheduled_at: string | null
+  play_by: string | null
   player_a_id: string | null
   player_b_id: string | null
   player_a: PendingProfile | PendingProfile[] | null
@@ -57,8 +60,8 @@ function nameOf(p: PendingMatch['player_a']): string {
   return row?.display_name ?? row?.username ?? 'TBD'
 }
 
-// The deadline sweep: flags any scheduled/live match whose WAT day has fully
-// elapsed and alerts staff. It NEVER writes a score or status — every
+// The deadline sweep: flags any scheduled/live match past its play-by deadline
+// (the end of its WAT day when it has none), alerts staff and proposes an outcome. It NEVER writes a score or status — every
 // resolution (walkover, mutual no-show, or leaving it alone) is now an
 // explicit admin action (declareNoShowWinner / markBothNoShow). Called by
 // both the hourly cron (unchanged cadence) and the admin "Check for
@@ -71,7 +74,7 @@ export async function resolvePendingNoShowMatches(
   let query = admin
     .from('matches')
     .select(
-      'id, tournament_id, round, group_id, scheduled_at, player_a_id, player_b_id, ' +
+      'id, tournament_id, round, group_id, scheduled_at, play_by, player_a_id, player_b_id, ' +
         'player_a:profiles!matches_player_a_id_fkey(display_name, username, whatsapp_number, country), ' +
         'player_b:profiles!matches_player_b_id_fkey(display_name, username, whatsapp_number, country), ' +
         'tournament:tournaments(title)',
@@ -83,8 +86,16 @@ export async function resolvePendingNoShowMatches(
   const { data } = await query
 
   const pending = ((data as unknown[] | null) ?? []) as PendingMatch[]
-  const due = pending.filter((m) => noShowDeadlinePassed(m.scheduled_at, now))
-  if (due.length === 0) return { flagged: 0 }
+  const due = pending.filter((m) => {
+    const deadline = effectiveDeadline({ playBy: m.play_by, scheduledAt: m.scheduled_at })
+    return !!deadline && new Date(deadline).getTime() <= now.getTime()
+  })
+  // Earlier flags still need their proposal kept up to date.
+  if (due.length === 0) {
+    await proposeWalkovers(admin, tournamentId)
+    return { flagged: 0 }
+  }
+  const evidence = await walkoverEvidence(admin, due.map((m) => m.id))
 
   const staffIds = await getNotifiableStaffIds(admin)
 
@@ -122,6 +133,10 @@ export async function resolvePendingNoShowMatches(
         : null
       return phone ? `https://wa.me/${phone.waNumber}` : null
     })
+    const found = evidence.get(m.id)
+    const line = found?.proposal
+      ? describeProposal({ ...found.proposal, nameA: found.nameA, nameB: found.nameB })
+      : undefined
     for (const staffId of staffIds) {
       await notify({
         type: 'noshow_needs_decision',
@@ -136,12 +151,13 @@ export async function resolvePendingNoShowMatches(
       })
       void notifyBoth(
         staffId,
-        { type: 'noshow_needs_decision', tournament: tournamentTitle, playerA, playerB },
+        { type: 'noshow_needs_decision', tournament: tournamentTitle, playerA, playerB, evidence: line },
         'noshow_needs_decision',
         { link: `/admin/matches/${m.id}/review` },
       )
     }
   }
+  await proposeWalkovers(admin, tournamentId)
   return { flagged: due.length }
 }
 

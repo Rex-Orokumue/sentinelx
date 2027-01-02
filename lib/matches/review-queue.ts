@@ -1,3 +1,5 @@
+import type { ProposalReason, ProposalSide } from './walkover-proposal'
+
 export interface ReviewMatchInput {
   id: string
   status: string
@@ -15,6 +17,7 @@ export interface ReviewMatchInput {
   tournamentTitle: string
   tournamentSlug: string
   noshowFlaggedAt: string | null
+  proposal?: { side: ProposalSide; reason: ProposalReason } | null
 }
 
 // Split matches (already limited to status scheduled/live/disputed) into three

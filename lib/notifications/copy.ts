@@ -23,7 +23,7 @@ export type NotificationInput =
   | { type: 'status_viewed'; viewerName: string }
   | { type: 'status_removed' }
   | { type: 'result_submitted'; scoreline: string; tournament: string; isResubmission: boolean }
-  | { type: 'noshow_needs_decision'; tournament: string; playerA: string; playerB: string }
+  | { type: 'noshow_needs_decision'; tournament: string; playerA: string; playerB: string; evidence?: string }
   | {
       type: 'result_confirmed'
       playerA: string
@@ -163,11 +163,16 @@ export function renderNotification(input: NotificationInput, t: Translate): Rend
     case 'noshow_needs_decision':
       return {
         title: t('noshowNeedsDecision.title'),
-        body: t('noshowNeedsDecision.body', {
-          tournament: input.tournament,
-          playerA: input.playerA,
-          playerB: input.playerB,
-        }),
+        body: [
+          t('noshowNeedsDecision.body', {
+            tournament: input.tournament,
+            playerA: input.playerA,
+            playerB: input.playerB,
+          }),
+          input.evidence,
+        ]
+          .filter(Boolean)
+          .join(' '),
       }
     case 'result_confirmed':
       return {
