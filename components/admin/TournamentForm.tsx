@@ -47,6 +47,7 @@ export interface TournamentFormValues {
   matchRuleId: string
   matchTypeId: string
   isTest?: boolean
+  useAgreedTime?: boolean
 }
 
 type Action = (prev: TournamentFormState, fd: FormData) => Promise<TournamentFormState>
@@ -127,6 +128,19 @@ export function TournamentForm({
             Test cup
             <span className="mt-0.5 block text-xs text-slate-500">
               Hidden from public lists, totals and search engines. Anyone with the link can still open it.
+            </span>
+          </span>
+        </label>
+      )}
+
+      {isAdmin && (
+        <label className="flex items-start gap-2 text-sm text-slate-300">
+          <input type="checkbox" name="useAgreedTime" value="true" defaultChecked={initial.useAgreedTime} className="mt-0.5 accent-violet-600" />
+          <span>
+            Check-in follows the agreed time
+            <span className="mt-0.5 block text-xs text-slate-500">
+              Check-in opens 15 minutes before the time the two players agreed and closes 30 minutes after. Leave off until
+              the mobile app supports it.
             </span>
           </span>
         </label>

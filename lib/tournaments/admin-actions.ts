@@ -56,7 +56,8 @@ function toRow(d: TournamentInput) {
 
 // Left out for moderators, so their saves never change the flag. A database
 // trigger enforces the same rule for direct writes.
-const testFlag = (d: TournamentInput, isAdmin: boolean) => (isAdmin ? { is_test: d.isTest } : {})
+const adminOnlyFlags = (d: TournamentInput, isAdmin: boolean) =>
+  isAdmin ? { is_test: d.isTest, use_agreed_time: d.useAgreedTime } : {}
 
 function isUniqueViolation(error: unknown): boolean {
   return (error as { code?: string } | null)?.code === '23505'
@@ -74,7 +75,7 @@ export async function createTournament(
   if (!base) return { error: 'Enter a title that produces a valid URL slug.' }
 
   const supabase = createClient()
-  const row = { ...toRow(parsed.data), ...testFlag(parsed.data, isAdmin), status: 'draft' }
+  const row = { ...toRow(parsed.data), ...adminOnlyFlags(parsed.data, isAdmin), status: 'draft' }
 
   // Insert, retrying with a random suffix if the slug collides (23505).
   let slug = base
@@ -127,7 +128,7 @@ export async function updateTournament(
 
   const { error } = await supabase
     .from('tournaments')
-    .update({ ...toRow(parsed.data), ...testFlag(parsed.data, isAdmin), slug })
+    .update({ ...toRow(parsed.data), ...adminOnlyFlags(parsed.data, isAdmin), slug })
     .eq('id', id)
   if (error) {
     if (isUniqueViolation(error)) return { error: 'That URL slug is already taken.' }
