@@ -219,7 +219,7 @@
     },
     "phoneStep": {
       "title": "Vérifiez votre téléphone",
-      "subtitle": "La vérification du téléphone n'est pas encore activée."
+      "subtitle": "Nous enverrons un code à 6 chiffres sur WhatsApp afin de pouvoir vous joindre au sujet des matchs et des résultats."
     },
     "profileStep": {
       "title": "Complétez votre profil",

@@ -102,27 +102,23 @@ Put these back (and update `lib/analytics/whatsapp-claims.test.ts` and the priva
 
 | Language | Key in `messages/` | Previous text |
 |---|---|---|
-| `en` | `auth.phoneStep.subtitle` | `We'll send a 6-digit code on WhatsApp so we can reach you about fixtures and results.` |
 | `en` | `tournamentGuide.registeringList` | `<li>Go to Tournaments → find an open tournament → click Register</li><li>Choose your coin discount option (if available)</li><li>Complete payment via Paystack (or confirm free entry if using full coin discount)</li><li>You'll receive a WhatsApp confirmation if you have a number saved in Settings</li>` |
 | `en` | `tournamentGuide.afterRegP2` | `Set a reminder. SentinelX will send a WhatsApp reminder 1 hour before your match if notifications are enabled.` |
 | `en` | `howItWorks.step3Body` | `Once registration closes, admin generates the bracket. You'll see your fixture (who you're playing and when) on your Player Dashboard. You'll also receive a match reminder on WhatsApp if you've added your number in Settings.` |
-| `fr` | `auth.phoneStep.subtitle` | `Nous enverrons un code à 6 chiffres sur WhatsApp afin de pouvoir vous joindre au sujet des matchs et des résultats.` |
 | `fr` | `tournamentGuide.registeringList` | `<li>Allez dans Tournois → trouvez un tournoi ouvert → cliquez sur S'inscrire</li><li>Choisissez votre option de réduction en coins (si disponible)</li><li>Effectuez le paiement via Paystack (ou confirmez l'entrée gratuite si vous utilisez la réduction totale en coins)</li><li>Vous recevrez une confirmation WhatsApp si vous avez enregistré un numéro dans les Paramètres</li>` |
 | `fr` | `tournamentGuide.afterRegP2` | `Définissez un rappel. SentinelX enverra un rappel WhatsApp 1 heure avant votre match si les notifications sont activées.` |
 | `fr` | `howItWorks.step3Body` | `Une fois les inscriptions closes, l'administrateur génère le tableau. Vous verrez votre match (contre qui vous jouez et quand) sur votre tableau de bord joueur. Vous recevrez aussi un rappel de match sur WhatsApp si vous avez ajouté votre numéro dans les Paramètres.` |
-| `pcm` | `auth.phoneStep.subtitle` | `We go send 6-digit code for WhatsApp so we fit reach you about fixtures and results.` |
 | `pcm` | `tournamentGuide.registeringList` | `<li>Go Tournaments → find open tournament → click Register</li><li>Choose your coin discount option (if e dey available)</li><li>Complete payment through Paystack (or confam free entry if you dey use full coin discount)</li><li>You go receive WhatsApp confirmation if you save number for Settings</li>` |
 | `pcm` | `tournamentGuide.afterRegP2` | `Set reminder. SentinelX go send WhatsApp reminder 1 hour before your match if notification don enable.` |
 | `pcm` | `howItWorks.step3Body` | `Once registration close, admin go generate di bracket. You go see your fixture (who you dey play and wetin time) for your Player Dashboard. You go also receive match reminder for WhatsApp if you don add your number for Settings.` |
 
-Two lines are written into components (English only):
+One line is written into a component (English only):
 
 | File | Previous text |
 |---|---|
-| `components/onboarding/PhoneVerifyForm.tsx` | `Enter the 6-digit code we sent on WhatsApp.` |
 | `components/settings/NotificationPrefsForm.tsx` | `Sent to your WhatsApp number: <number>`, or `No WhatsApp number set — notifications are paused.` |
 
-Which service each needs: phone verification (`phoneStep`, the code form) needs Meta; confirmations and reminders need Termii.
+Confirmations and reminders need Termii. The phone verification page needs Meta: without `META_WHATSAPP_TOKEN` and `META_WHATSAPP_PHONE_NUMBER_ID` it is "not found", so its wording is unchanged.
 
 Left as they are, because staff send these messages by hand: the waitlist line ("We'll reach out on WhatsApp if a spot opens up") and the buy-request line.
 

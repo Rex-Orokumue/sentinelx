@@ -1,6 +1,7 @@
-import { redirect } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import type { Locale } from '@/i18n/locales'
+import { isWhatsAppOtpConfigured } from '@/lib/notifications/whatsapp-cloud-api'
 import { createClient } from '@/lib/supabase/server'
 import { OnboardingPhoneClient } from './OnboardingPhoneClient'
 
@@ -10,6 +11,9 @@ export async function generateMetadata({ params }: { params: { locale: Locale } 
 }
 
 export default async function OnboardingPhonePage() {
+  // The web action reports success even with no sender, so without one there is no page.
+  if (!isWhatsAppOtpConfigured()) notFound()
+
   const supabase = createClient()
   const {
     data: { user },

@@ -10,7 +10,9 @@ export async function GET(req: Request) {
     return new Response('Unauthorized', { status: 401 })
   }
   const rows = await countEvents()
-  const warnings = rows !== null && rows >= MAX_EVENT_ROWS ? ['analytics_events_full'] : []
+  const warnings: string[] = []
+  if (rows === null) warnings.push('analytics_events_uncounted')
+  else if (rows >= MAX_EVENT_ROWS) warnings.push('analytics_events_full')
 
   const { data, error } = await createAdminClient()
     .from('cron_heartbeats')

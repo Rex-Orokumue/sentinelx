@@ -57,6 +57,13 @@ describe('GET /api/health/cron', () => {
     expect(json.warnings).toEqual(['analytics_events_full', `cron_overdue:${fresh()[0].job}`])
   })
 
+  it('warns when the events table cannot be counted', async () => {
+    rows = null
+    const res = await get('Bearer sekret')
+    expect(res.status).toBe(503)
+    expect((await res.json()).warnings).toEqual(['analytics_events_uncounted'])
+  })
+
   it('still reports a full table when the heartbeats cannot be read', async () => {
     rows = 500_000
     result = { data: null, error: { message: 'boom' } }

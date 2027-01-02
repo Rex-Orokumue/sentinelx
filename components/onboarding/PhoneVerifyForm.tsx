@@ -39,7 +39,7 @@ export function PhoneVerifyForm({ onVerified }: { onVerified?: () => void }) {
   if (stage === 'code') {
     return (
       <form action={confirmAction} className="space-y-4">
-        <p className="text-sm text-slate-400">Enter the 6-digit code.</p>
+        <p className="text-sm text-slate-400">Enter the 6-digit code we sent on WhatsApp.</p>
         <div className="space-y-1.5">
           <Label htmlFor="code">Code</Label>
           <Input id="code" name="code" inputMode="numeric" maxLength={6} required autoFocus />
