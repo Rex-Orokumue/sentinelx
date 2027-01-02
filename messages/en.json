@@ -1025,6 +1025,13 @@
     "replySent": "Your reply was sent.",
     "error": "That did not work. Refresh the page and try again."
   },
+  "confirmPlay": {
+    "title": "Are you still in for {tournament}?",
+    "body": "Confirm before {when} WAT or your spot is released and anything you paid goes back to your wallet.",
+    "confirm": "I'm in",
+    "done": "Confirmed. See you on the pitch.",
+    "error": "That did not work. Refresh the page and try again."
+  },
   "matchSafety": {
     "consent": "Your opponent can see your WhatsApp number for this match.",
     "report": "Report {opponent}",

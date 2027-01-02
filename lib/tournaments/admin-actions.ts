@@ -57,7 +57,7 @@ function toRow(d: TournamentInput) {
 // Left out for moderators, so their saves never change the flag. A database
 // trigger enforces the same rule for direct writes.
 const adminOnlyFlags = (d: TournamentInput, isAdmin: boolean) =>
-  isAdmin ? { is_test: d.isTest, use_agreed_time: d.useAgreedTime } : {}
+  isAdmin ? { is_test: d.isTest, use_agreed_time: d.useAgreedTime, requires_confirmation: d.requiresConfirmation } : {}
 
 function isUniqueViolation(error: unknown): boolean {
   return (error as { code?: string } | null)?.code === '23505'

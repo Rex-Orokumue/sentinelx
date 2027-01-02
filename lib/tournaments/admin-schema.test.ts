@@ -208,3 +208,10 @@ describe('tournamentSchema — competition format', () => {
     if (r.success) expect(r.data.format).toBe('group_knockout')
   })
 })
+
+describe('requiresConfirmation', () => {
+  it('is off unless the box is ticked', () => {
+    expect(tournamentSchema.parse(valid).requiresConfirmation).toBe(false)
+    expect(tournamentSchema.parse({ ...valid, requiresConfirmation: 'true' }).requiresConfirmation).toBe(true)
+  })
+})

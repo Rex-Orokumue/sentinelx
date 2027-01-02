@@ -26,3 +26,4 @@ ALTER TABLE public.matches
   DROP COLUMN IF EXISTS play_by, DROP COLUMN IF EXISTS walkover_proposed_side,
   DROP COLUMN IF EXISTS walkover_proposed_reason, DROP COLUMN IF EXISTS walkover_proposed_at;
 -- The widened player_notifications_type_check is left in place: rows of the new types may exist.
+DELETE FROM public.cron_heartbeats WHERE job = 'confirm-to-play';

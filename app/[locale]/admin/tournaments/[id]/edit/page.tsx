@@ -96,6 +96,7 @@ export default async function EditTournamentPage({ params }: { params: { id: str
     matchTypeId: t.match_type_id ?? '',
     isTest: t.is_test,
     useAgreedTime: t.use_agreed_time,
+    requiresConfirmation: t.requires_confirmation,
   }
 
   return (

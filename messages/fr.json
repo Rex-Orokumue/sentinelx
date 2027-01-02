@@ -1025,6 +1025,13 @@
     "replySent": "Votre réponse a été envoyée.",
     "error": "Cela n’a pas fonctionné. Actualisez la page et réessayez."
   },
+  "confirmPlay": {
+    "title": "Toujours partant pour {tournament} ?",
+    "body": "Confirmez avant {when} WAT, sinon votre place sera libérée et ce que vous avez payé reviendra dans votre portefeuille.",
+    "confirm": "Je participe",
+    "done": "Confirmé. À bientôt sur le terrain.",
+    "error": "Cela n’a pas fonctionné. Actualisez la page et réessayez."
+  },
   "matchSafety": {
     "consent": "Votre adversaire peut voir votre numéro WhatsApp pour ce match.",
     "report": "Signaler {opponent}",

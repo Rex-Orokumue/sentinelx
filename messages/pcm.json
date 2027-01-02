@@ -1025,6 +1025,13 @@
     "replySent": "Your reply don go.",
     "error": "E no work. Refresh the page try again."
   },
+  "confirmPlay": {
+    "title": "You still dey for {tournament}?",
+    "body": "Confirm before {when} WAT or your spot go comot, and wetin you pay go return to your wallet.",
+    "confirm": "I dey",
+    "done": "You don confirm. We go see for pitch.",
+    "error": "E no work. Refresh the page try again."
+  },
   "matchSafety": {
     "consent": "Your opponent fit see your WhatsApp number for this match.",
     "report": "Report {opponent}",

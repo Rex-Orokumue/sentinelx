@@ -295,4 +295,8 @@ ALTER TABLE public.player_notifications ADD CONSTRAINT player_notifications_type
     'noshow_reported','match_deadline','confirm_to_play','spot_offered','spot_released'
   ]::text[]));
 
+-- The new confirm-to-play job reports a heartbeat; it must then be scheduled.
+INSERT INTO public.cron_heartbeats (job, last_status) VALUES ('confirm-to-play', 'pending')
+ON CONFLICT (job) DO NOTHING;
+
 NOTIFY pgrst, 'reload schema';

@@ -3,6 +3,8 @@ import { frameUrlFor } from '@/lib/store/cosmetics'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { ConfirmPlayCard } from '@/components/tournament/ConfirmPlayCard'
+import { loadPendingConfirmations } from '@/lib/tournaments/confirm-view'
 import { bucketFixtures, type DashboardMatchInput } from '@/lib/dashboard/fixtures'
 import { recordDailyLogin } from '@/lib/login/actions'
 import { getCoinBalance } from '@/lib/coins/service'
@@ -39,6 +41,8 @@ export default async function DashboardPage() {
   if (!user) redirect('/login?next=/dashboard')
 
   await recordDailyLogin(createAdminClient(), user.id)
+
+  const confirmations = await loadPendingConfirmations(createAdminClient(), user.id)
 
   // Squad matches carry no player ids, so "my matches" needs my squads too.
   const squadIds = await getMySquadIds(supabase, user.id)
@@ -274,6 +278,9 @@ export default async function DashboardPage() {
 
   return (
     <DashboardShell>
+      {confirmations.map((c) => (
+        <ConfirmPlayCard key={c.registrationId} registrationId={c.registrationId} title={c.title} answerBy={c.answerBy} />
+      ))}
       <HeroIdentityPanel
         avatarUrl={profile?.avatar_url ?? null}
         displayName={displayName}
