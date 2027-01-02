@@ -30,11 +30,22 @@ Nothing else in the repo relies on it being public. The cPanel build's one-day a
 
 ## Setup (Rex, one step at a time)
 
-1. **Make the key pair** on your computer (not on a shared one): `age-keygen -o sx-backup-key.txt`. It prints `Public key: age1...`. Keep `sx-backup-key.txt` in a password manager **and** an offline copy (USB stick). **Losing it means the backups cannot be opened.** Never upload it anywhere.
-2. **Read-only database login** (needs Rex's yes, it changes database access). In the production SQL editor, with a password you choose:
-   ```sql
-   create role backup_reader login password '<new password>' in role pg_read_all_data;
+1. **Make the key pair** on your own Windows computer, in PowerShell:
+   ```powershell
+   winget install --id FiloSottile.age -e
    ```
+   Close PowerShell and open it again, then:
+   ```powershell
+   age-keygen -o $HOME\sx-backup-key.txt
+   Select-String "public key" $HOME\sx-backup-key.txt
+   ```
+   The second command shows the line `# public key: age1...`. Copy the `age1...` part: that is the public key and is safe to share. The file `sx-backup-key.txt` is the **private key**. Copy it into a password manager **and** onto a USB stick kept elsewhere. **Losing it means the backups can never be opened.** Never upload or paste it anywhere. (If winget is missing, download the Windows zip from <https://github.com/FiloSottile/age/releases>.)
+2. **Backup login** (needs Rex's yes, it changes database access; approved on the card). In the production SQL editor, with a long password you choose:
+   ```sql
+   create role backup_reader login bypassrls password '<new password>' in role pg_read_all_data;
+   alter role backup_reader set default_transaction_read_only = on;
+   ```
+   **Plain truth about what it can see:** `pg_read_all_data` alone is **not enough**. Tested on a local database: `pg_dump` fails on any table with row-level security ("query would be affected by row-level security policy"), and Supabase uses it on most tables. So the login needs `BYPASSRLS`, which means it **reads every row of every table** in the dump, including emails, phone numbers and payment records. That is what a full backup is. It still **cannot write**: tested, `delete` is refused with "permission denied", and the second line makes its sessions read-only by default. Its password lives only in the GitHub secret. If Supabase refuses `bypassrls` in the first line, stop and tell me; do not fall back to the main login.
    The connection user is then `backup_reader.<project-ref>` on the session pooler, port 5432.
 3. **Backblaze B2:** create an account, a **private** bucket, and an application key limited to that bucket. Note the bucket name, the S3 endpoint (for example `https://s3.us-west-004.backblazeb2.com`), the key ID and the key. Set a daily cap of 0 in Caps & Alerts.
 4. **healthchecks.io:** create a check with period 1 day, grace 3 hours, email alert. Copy its ping URL.
