@@ -140,3 +140,17 @@ Each release should be usable on its own and worth having: release 1 alone alrea
 - The prototype's numbers, names and amounts are made up. Colours and the name "Command Centre" are placeholders for Rex's taste.
 - Mobile app endpoints, the public site and every player screen are untouched.
 - Hosting details in section 7 are unverified until the test page; this spec does not depend on them for releases 1 to 6.
+
+## 11. Decisions made by Rex (2027-01-02, evening)
+
+- **Build order:** operations first (merge Specs 1a, 1b, 1c; then shell, home and division switcher; then roles and audit log; then finance after the free daily backup runs and a restore is tested; then the rest).
+- **Staff roles:** six, as proposed: admin, division manager, tournament admin, finance officer, moderator, support. Division scope is optional per assignment.
+- **Withdrawals:** a second, different admin must approve at N20,000 and above. Payouts stay manual with a transfer reference or screenshot as proof; Paystack transfers are designed later, as their own reviewed spec.
+- **Video evidence:** stays as pasted links for now; uploads with a retention period are designed later.
+- **Player ID:** `SX-000123` format, visible to the player and staff only (no new public profile column).
+- **Support Centre:** full ticket system, scheduled later in the order.
+- **New tables:** audit log, staff assignments and finance ledger may be planned (service role only, staging first, Rex applies production after a database copy).
+- **SX gems:** earned, very rare and expensive; all currency including gems can also be bought. Needs its own spec; not in the first phases.
+- **Own address:** after the main build, with a throwaway test page on the host first.
+- **Backups:** no paid plan; the free daily backup (PR 26) must be running before any finance table ships.
+- **Not decided:** the visual system. The next prototype waits for the site-wide design Rex is commissioning.
