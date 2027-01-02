@@ -96,6 +96,11 @@ export default async function EditTournamentPage({ params }: { params: { id: str
         <Link href={`/admin/tournaments/${t.id}/promote`} className="ml-4 inline-block text-sm font-bold text-violet-400 hover:text-violet-300">
           Promote →
         </Link>
+        {isAdmin && (
+          <Link href={`/admin/tournaments/${t.id}/finance`} className="ml-4 inline-block text-sm font-bold text-violet-400 hover:text-violet-300">
+            Finance →
+          </Link>
+        )}
         {isAdmin && <SaveAsTemplateForm tournamentId={t.id} defaultName={t.title} />}
       </div>
       <TournamentForm

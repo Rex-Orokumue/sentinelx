@@ -13,6 +13,8 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { label: 'Growth', href: '/admin/growth', adminOnly: true },
   { label: 'Tournaments', href: '/admin/tournaments', adminOnly: false },
   { label: 'Templates', href: '/admin/templates', adminOnly: false },
+  { label: 'Calendar', href: '/admin/calendar', adminOnly: false },
+  { label: 'Finance', href: '/admin/finance', adminOnly: true },
   { label: 'Banner', href: '/admin/banners', adminOnly: false },
   { label: 'Games', href: '/admin/games', adminOnly: false },
   { label: 'Results', href: '/admin/results', adminOnly: false },
