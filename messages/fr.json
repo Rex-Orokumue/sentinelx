@@ -93,6 +93,26 @@
         "title": "Coup d’envoi à {when} WAT",
         "body": "{tournament} · contre {opponent}"
       },
+      "matchDeadline": {
+        "title": "À jouer avant {when} WAT",
+        "body": "{tournament} · contre {opponent}. Votre match n’a pas encore été joué."
+      },
+      "noshowReported": {
+        "title": "Votre adversaire dit que vous n’êtes pas venu",
+        "body": "{tournament} : contactez-le ou un administrateur avant {when} WAT."
+      },
+      "confirmToPlay": {
+        "title": "Toujours partant pour {tournament} ?",
+        "body": "Confirmez avant {when} WAT, sinon votre place sera libérée."
+      },
+      "spotOffered": {
+        "title": "Une place est pour vous",
+        "body": "{tournament} : acceptez avant {when} WAT."
+      },
+      "spotReleased": {
+        "title": "Votre place a été libérée",
+        "body": "{tournament} : vous n’avez pas confirmé à temps. Ce que vous avez payé est revenu dans votre portefeuille."
+      },
       "matchTimeProposed": {
         "title": "Choisissez l’heure du match",
         "body": "{fromName} a proposé des horaires pour votre match {tournament} — choisissez-en un"

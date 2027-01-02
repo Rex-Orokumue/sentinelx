@@ -4,6 +4,8 @@ DROP FUNCTION IF EXISTS public.accept_waitlist_offer(uuid, uuid);
 DROP FUNCTION IF EXISTS public.offer_waitlist_spot(uuid);
 DROP FUNCTION IF EXISTS public.release_unconfirmed_registration(uuid, text);
 DROP FUNCTION IF EXISTS public.confirm_registration(uuid, uuid, text);
+DROP TRIGGER IF EXISTS set_match_play_by ON public.matches;
+DROP FUNCTION IF EXISTS public.set_match_play_by();
 DROP TRIGGER IF EXISTS clear_walkover_proposal ON public.match_results;
 DROP FUNCTION IF EXISTS public.clear_walkover_proposal_on_result();
 DROP TRIGGER IF EXISTS sync_match_deadline ON public.matches;

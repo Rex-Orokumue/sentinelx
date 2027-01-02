@@ -27,6 +27,7 @@ export async function getMatchScheduling(
       scheduledAt: string
       agreedAt: string | null
       roundGapDays: number
+      playBy?: string | null
       playerAId: string | null
       playerBId: string | null
       captainAId: string | null
@@ -59,7 +60,7 @@ export async function getMatchScheduling(
         ? 'b'
         : null
 
-  const window = matchWindow({ scheduledAt: match.scheduledAt, roundGapDays: match.roundGapDays })
+  const window = matchWindow({ scheduledAt: match.scheduledAt, roundGapDays: match.roundGapDays, playBy: match.playBy })
   const state = deriveSchedulingView({ proposals, side: side ?? 'a', agreedAt: match.agreedAt, now })
 
   return {

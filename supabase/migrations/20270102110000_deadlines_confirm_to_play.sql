@@ -96,6 +96,22 @@ $$;
 CREATE TRIGGER clear_walkover_proposal AFTER INSERT ON public.match_results
   FOR EACH ROW EXECUTE FUNCTION public.clear_walkover_proposal_on_result();
 
+-- New fixtures in a cup with automatic round dates get a play-by deadline one
+-- round after their date. Cups scheduled by hand get none.
+CREATE FUNCTION public.set_match_play_by() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF NEW.play_by IS NULL AND NEW.scheduled_at IS NOT NULL THEN
+    SELECT NEW.scheduled_at + make_interval(days => t.round_gap_days) INTO NEW.play_by
+      FROM tournaments t WHERE t.id = NEW.tournament_id AND t.round_start_date IS NOT NULL;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+CREATE TRIGGER set_match_play_by BEFORE INSERT ON public.matches
+  FOR EACH ROW EXECUTE FUNCTION public.set_match_play_by();
+REVOKE ALL ON FUNCTION public.set_match_play_by() FROM PUBLIC, anon, authenticated;
+
 -- "I'm in". The entrant themself, or staff on their behalf with a note.
 CREATE FUNCTION public.confirm_registration(p_reg uuid, p_actor uuid, p_note text DEFAULT NULL)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$

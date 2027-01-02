@@ -13,7 +13,7 @@ const claimed = new Set<string>()
 function builder(table: string) {
   let key: string | null = null
   const b: Record<string, unknown> = {}
-  for (const m of ['select', 'eq', 'not', 'gt', 'lte']) {
+  for (const m of ['select', 'eq', 'not', 'in', 'gt', 'lte']) {
     b[m] = (...args: unknown[]) => {
       if (table === 'notifications' && m === 'eq' && args[0] === 'dedupe_key') key = args[1] as string
       return b
@@ -164,6 +164,43 @@ describe('fixture-reminders with an agreed time', () => {
       { ...row, set_id: 'stale' },
       { ...row, set_id: 'done', match: { ...soonMatch(), status: 'completed' } },
     ]
+    expect(await (await POST(authed())).json()).toEqual({ reminded: 0 })
+    expect(notifyBoth).not.toHaveBeenCalled()
+  })
+})
+
+describe('fixture-reminders deadline warnings', () => {
+  beforeEach(() => {
+    process.env.CRON_SECRET = 's3cret'
+    notify.mockClear()
+    notifyBoth.mockClear()
+    existingKeys = new Set()
+    claimed.clear()
+    proposalRows = []
+  })
+
+  const due = (hoursAway: number, over: Record<string, unknown> = {}) => ({
+    ...soonMatch(), scheduled_at: inMinutes(-48 * 60), play_by: inMinutes(hoursAway * 60), match_results: [{ count: 0 }], ...over,
+  })
+
+  it('warns each player once at 24 hours, in app only', async () => {
+    matchRows = [due(20)]
+    expect(await (await POST(authed())).json()).toEqual({ reminded: 2 })
+    expect(await (await POST(authed())).json()).toEqual({ reminded: 0 })
+    expect(notify).not.toHaveBeenCalled()
+    expect(notifyBoth.mock.calls[0]?.[1]).toMatchObject({ type: 'match_deadline', opponent: 'B', tournament: 'Cup' })
+  })
+
+  it('warns again at 6 hours, with its own key', async () => {
+    const m = due(5)
+    matchRows = [m]
+    claimed.add(`match_deadline24:m1:pa:${m.play_by}`)
+    expect(await (await POST(authed())).json()).toEqual({ reminded: 2 })
+    expect(Array.from(claimed)).toContain(`match_deadline6:m1:pa:${m.play_by}`)
+  })
+
+  it('stays quiet when a result is already in, or the deadline is far or past', async () => {
+    matchRows = [due(5, { match_results: [{ count: 1 }] }), due(30), due(-1)]
     expect(await (await POST(authed())).json()).toEqual({ reminded: 0 })
     expect(notifyBoth).not.toHaveBeenCalled()
   })

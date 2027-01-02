@@ -43,6 +43,11 @@ export type NotificationInput =
   | { type: 'new_follower'; followerName: string }
   | { type: 'match_reminder_at'; tournament: string; opponent: string; when: string }
   | { type: 'match_time_proposed'; fromName: string; tournament: string }
+  | { type: 'match_deadline'; tournament: string; opponent: string; when: string }
+  | { type: 'noshow_reported'; tournament: string; when: string }
+  | { type: 'confirm_to_play'; tournament: string; when: string }
+  | { type: 'spot_offered'; tournament: string; when: string }
+  | { type: 'spot_released'; tournament: string }
   | { type: 'match_time_agreed'; opponent: string; tournament: string; when: string }
   | {
       type: 'direct_message'
@@ -88,6 +93,11 @@ const PUSH_TYPE: Record<NotificationInput['type'], PushNotificationType> = {
   match_reminder_at: 'match_reminder',
   match_time_proposed: 'match_time_proposed',
   match_time_agreed: 'match_time_agreed',
+  match_deadline: 'match_deadline',
+  noshow_reported: 'noshow_reported',
+  confirm_to_play: 'confirm_to_play',
+  spot_offered: 'spot_offered',
+  spot_released: 'spot_released',
   new_follower: 'new_follower',
   direct_message: 'direct_message',
 }
@@ -223,6 +233,19 @@ export function renderNotification(input: NotificationInput, t: Translate): Rend
         title: t('matchReminderAt.title', { when: input.when }),
         body: t('matchReminderAt.body', { tournament: input.tournament, opponent: input.opponent }),
       }
+    case 'match_deadline':
+      return {
+        title: t('matchDeadline.title', { when: input.when }),
+        body: t('matchDeadline.body', { tournament: input.tournament, opponent: input.opponent }),
+      }
+    case 'noshow_reported':
+      return { title: t('noshowReported.title'), body: t('noshowReported.body', { tournament: input.tournament, when: input.when }) }
+    case 'confirm_to_play':
+      return { title: t('confirmToPlay.title', { tournament: input.tournament }), body: t('confirmToPlay.body', { when: input.when }) }
+    case 'spot_offered':
+      return { title: t('spotOffered.title'), body: t('spotOffered.body', { tournament: input.tournament, when: input.when }) }
+    case 'spot_released':
+      return { title: t('spotReleased.title'), body: t('spotReleased.body', { tournament: input.tournament }) }
     case 'match_time_proposed':
       return {
         title: t('matchTimeProposed.title'),

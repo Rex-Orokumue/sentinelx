@@ -8,10 +8,11 @@ const ALL_TYPES = [
   'status_viewed', 'status_removed', 'bracket_released', 'match_assigned', 'prize_credited', 'new_follower', 'direct_message',
   'noshow_needs_decision', 'withdrawal_pending', 'exchange_listing_pending', 'result_needs_review', 'result_disputed', 'result_no_submission', 'chat_budget_alert',
   'match_time_proposed', 'match_time_agreed',
+  'match_deadline', 'noshow_reported', 'confirm_to_play', 'spot_offered', 'spot_released',
 ]
 
 describe('CHANNEL_FOR_TYPE', () => {
-  it('maps all 28 push types exactly once, to a known channel', () => {
+  it('maps all 33 push types exactly once, to a known channel', () => {
     expect(Object.keys(CHANNEL_FOR_TYPE).sort()).toEqual([...ALL_TYPES].sort())
     for (const c of Object.values(CHANNEL_FOR_TYPE)) expect(ANDROID_CHANNEL_IDS).toContain(c)
   })

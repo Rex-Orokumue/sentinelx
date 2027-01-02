@@ -1,7 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import { notify } from '@/lib/notifications/notify'
 import { notifyBoth } from '@/lib/notifications/send'
-import { reminderKey, reminder60Key, reminder15Key, proposalNudgeKey } from '@/lib/notifications/keys'
+import { reminderKey, reminder60Key, reminder15Key, proposalNudgeKey, deadlineKey } from '@/lib/notifications/keys'
 import { claimNotification } from '@/lib/notifications/claim'
 import { PLATFORM_TIMEZONE } from '@/lib/time/zone'
 import { isWithinReminderWindow } from '@/lib/notifications/window'
@@ -32,6 +32,8 @@ type ReminderRow = {
   id: string
   scheduled_at: string | null
   agreed_at?: string | null
+  play_by?: string | null
+  match_results?: { count: number }[]
   player_a_id: string | null
   player_b_id: string | null
   team_a_id: string | null
@@ -137,6 +139,42 @@ async function remindAgreed(admin: Admin, now: Date): Promise<number> {
   return reminded
 }
 
+// Warn a day and six hours before an unplayed fixture's deadline. In app and push
+// only: WhatsApp has no template for this and costs money.
+async function remindDeadlines(admin: Admin, now: Date): Promise<number> {
+  const { data } = await admin
+    .from('matches')
+    .select(`play_by, match_results(count), ${MATCH_COLUMNS}`)
+    .in('status', ['scheduled', 'live'])
+    .gt('play_by', now.toISOString())
+    .lte('play_by', new Date(now.getTime() + 24 * 3_600_000).toISOString())
+
+  let reminded = 0
+  for (const m of (data ?? []) as unknown as ReminderRow[]) {
+    if (!m.play_by || !bothSidesSet(m) || (m.match_results?.[0]?.count ?? 0) > 0) continue
+    const hoursLeft = (new Date(m.play_by).getTime() - now.getTime()) / 3_600_000
+    if (hoursLeft <= 0 || hoursLeft > 24) continue
+    const hours = hoursLeft <= 6 ? 6 : 24
+    // The deadline is the first instant after the round; show the last minute of it.
+    const when = new Date(new Date(m.play_by).getTime() - 60_000).toLocaleString('en-GB', {
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: PLATFORM_TIMEZONE,
+    })
+    const tournament = titleOf(m.tournament)
+    for (const { playerId, opponent } of await recipients(admin, m)) {
+      const key = deadlineKey(hours, m.id, playerId, m.play_by)
+      if (!(await claimNotification(admin, { playerId, type: 'fixture_reminder', key }))) continue
+      void notifyBoth(playerId, { type: 'match_deadline', tournament, opponent, when }, 'match_deadline', {
+        link: `${SITE_URL}/matches/${m.id}`,
+      })
+      reminded += 1
+    }
+  }
+  return reminded
+}
+
 type PendingProposal = {
   set_id: string
   proposer_side: string
@@ -225,6 +263,7 @@ export const POST = withHeartbeat('fixture-reminders', async (req) => {
   }
 
   reminded += await remindAgreed(admin, now)
+  reminded += await remindDeadlines(admin, now)
   const nudged = await nudgeUnanswered(admin, now)
 
   return Response.json(nudged > 0 ? { reminded, nudged } : { reminded })

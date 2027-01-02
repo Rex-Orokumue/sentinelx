@@ -93,6 +93,26 @@
         "title": "Match dey start {when} WAT",
         "body": "{tournament} · vs {opponent}"
       },
+      "matchDeadline": {
+        "title": "Play am before {when} WAT",
+        "body": "{tournament} · vs {opponent}. Una never play the match."
+      },
+      "noshowReported": {
+        "title": "Your opponent talk say you no show",
+        "body": "{tournament}: contact am or admin before {when} WAT."
+      },
+      "confirmToPlay": {
+        "title": "You still dey for {tournament}?",
+        "body": "Confirm before {when} WAT or your spot go comot."
+      },
+      "spotOffered": {
+        "title": "One spot don open for you",
+        "body": "{tournament}: accept am before {when} WAT."
+      },
+      "spotReleased": {
+        "title": "Your spot don comot",
+        "body": "{tournament}: you no confirm on time. Wetin you pay don return to your wallet."
+      },
       "matchTimeProposed": {
         "title": "Pick match time",
         "body": "{fromName} don suggest time for your {tournament} match — pick one"

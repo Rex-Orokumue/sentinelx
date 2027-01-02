@@ -44,6 +44,7 @@ type MatchRow = {
   id: string
   status: string
   scheduled_at: string | null
+  play_by?: string | null
   player_a_id: string | null
   player_b_id: string | null
   team_a_id: string | null
@@ -67,7 +68,7 @@ async function loadActor(
   const { data } = await supabase
     .from('matches')
     .select(
-      'id, status, scheduled_at, player_a_id, player_b_id, team_a_id, team_b_id, ' +
+      'id, status, scheduled_at, play_by, player_a_id, player_b_id, team_a_id, team_b_id, ' +
         'player_a:profiles!matches_player_a_id_fkey(username, display_name), ' +
         'player_b:profiles!matches_player_b_id_fkey(username, display_name), ' +
         'team_a:squads!matches_team_a_id_fkey(name, captain_id), ' +
@@ -113,7 +114,7 @@ export async function performProposeTimes(
   if (!tournament || !match.scheduled_at || (match.status !== 'scheduled' && match.status !== 'live')) {
     return fail('not_schedulable')
   }
-  const window = matchWindow({ scheduledAt: match.scheduled_at, roundGapDays: tournament.round_gap_days })
+  const window = matchWindow({ scheduledAt: match.scheduled_at, roundGapDays: tournament.round_gap_days, playBy: match.play_by })
   const checked = validateSlots(slots, window, new Date())
   if (!checked.ok) return fail('bad_slots')
 

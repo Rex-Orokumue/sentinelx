@@ -15,6 +15,7 @@ import { checkInSummary, checkInVerdict, soleAttendee } from '@/lib/matches/chec
 import { RosterAttendanceGrid, type SideInfo } from '@/components/admin/RosterAttendanceGrid'
 import { MatchReportsPanel } from '@/components/admin/MatchReportsPanel'
 import { StaffAgreedTimeForm } from '@/components/admin/StaffAgreedTimeForm'
+import { StaffDeadlineForm } from '@/components/admin/StaffDeadlineForm'
 
 export const metadata: Metadata = { title: 'Review · Admin · SentinelX' }
 
@@ -42,7 +43,7 @@ export default async function ReviewMatchPage({
   const { data: mRaw } = await supabase
     .from('matches')
     .select(
-      'id, status, agreed_at, resolution, admin_note, noshow_flagged_at, tournament_id, team_a_id, team_b_id, ' +
+      'id, status, agreed_at, play_by, resolution, admin_note, noshow_flagged_at, tournament_id, team_a_id, team_b_id, ' +
         'player_a:profiles!matches_player_a_id_fkey(id, username, display_name), ' +
         'player_b:profiles!matches_player_b_id_fkey(id, username, display_name)',
     )
@@ -53,6 +54,7 @@ export default async function ReviewMatchPage({
     id: string
     status: string
     agreed_at: string | null
+    play_by: string | null
     resolution: string | null
     admin_note: string | null
     noshow_flagged_at: string | null
@@ -289,6 +291,7 @@ export default async function ReviewMatchPage({
       <ResultReviewForms matchId={m.id} playerAName={playerA} playerBName={playerB} prefill={prefill} />
 
       {(m.status === 'scheduled' || m.status === 'live') && <StaffAgreedTimeForm matchId={m.id} agreedAt={m.agreed_at} />}
+      {(m.status === 'scheduled' || m.status === 'live') && <StaffDeadlineForm matchId={m.id} playBy={m.play_by} />}
 
       <RosterAttendanceGrid sideA={sideA} sideB={sideB} />
 

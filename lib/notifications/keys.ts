@@ -17,3 +17,7 @@ export const agreedKey = (proposalId: string, playerId: string) => `match_agreed
 export const reminder60Key = (matchId: string, playerId: string, agreedAt: string) => `reminder60:${matchId}:${playerId}:${agreedAt}`
 export const reminder15Key = (matchId: string, playerId: string, agreedAt: string) => `reminder15:${matchId}:${playerId}:${agreedAt}`
 export const proposalNudgeKey = (setId: string, playerId: string) => `match_proposal_nudge:${setId}:${playerId}`
+
+// Deadlines: keyed by the deadline so a moved one warns again.
+export const deadlineKey = (hours: 24 | 6, matchId: string, playerId: string, playBy: string) =>
+  `match_deadline${hours}:${matchId}:${playerId}:${playBy}`

@@ -96,6 +96,15 @@ begin
   insert into public.match_results (match_id, submitted_by, score_a, score_b) values (m, p[1], 1, 0);
   if (select walkover_proposed_at from public.matches where id = m) is not null then raise exception 'result keeps the proposal'; end if;
 
+  -- new fixtures get a deadline only when the cup dates its rounds automatically
+  update public.tournaments set round_start_date = current_date where id = paid;
+  insert into public.matches (id, tournament_id, round, player_a_id, player_b_id, scheduled_at)
+  values (gen_random_uuid(), paid, 'semi_final', p[1], p[2], now()), (gen_random_uuid(), free, 'semi_final', p[1], p[2], now());
+  select count(*) into n from public.matches where tournament_id = paid and round = 'semi_final' and play_by = scheduled_at + interval '3 days';
+  if n <> 1 then raise exception 'play_by not set on a new fixture'; end if;
+  select count(*) into n from public.matches where tournament_id = free and round = 'semi_final' and play_by is null;
+  if n <> 1 then raise exception 'hand-scheduled cup got a deadline'; end if;
+
   -- reports: unique per reporter; read by sides and staff only; no client writes
   insert into public.match_noshow_reports (match_id, reporter_id, reported_side) values (m, p[1], 'b');
   begin

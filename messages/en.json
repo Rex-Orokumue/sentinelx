@@ -93,6 +93,26 @@
         "title": "Kick-off at {when} WAT",
         "body": "{tournament} · vs {opponent}"
       },
+      "matchDeadline": {
+        "title": "Play by {when} WAT",
+        "body": "{tournament} · vs {opponent}. Your match has not been played yet."
+      },
+      "noshowReported": {
+        "title": "Your opponent says you did not show",
+        "body": "{tournament}: contact them or an admin before {when} WAT."
+      },
+      "confirmToPlay": {
+        "title": "Are you still in for {tournament}?",
+        "body": "Confirm before {when} WAT or your spot is released."
+      },
+      "spotOffered": {
+        "title": "A spot is yours",
+        "body": "{tournament}: accept before {when} WAT."
+      },
+      "spotReleased": {
+        "title": "Your spot was released",
+        "body": "{tournament}: you did not confirm in time. Anything you paid is back in your wallet."
+      },
       "matchTimeProposed": {
         "title": "Pick a match time",
         "body": "{fromName} suggested times for your {tournament} match — pick one"

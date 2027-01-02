@@ -95,7 +95,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
 
 const MATCH_SELECT =
   'id, tournament_id, round, status, score_a, score_b, scheduled_at, is_full_day, youtube_stream_url, replay_url, player_a_id, player_b_id, team_a_id, team_b_id, ' +
-  'agreed_at, tournaments(title, slug, is_test, card_image_url, use_agreed_time, round_gap_days, games(name, icon_url, slug, category)), ' +
+  'agreed_at, play_by, tournaments(title, slug, is_test, card_image_url, use_agreed_time, round_gap_days, games(name, icon_url, slug, category)), ' +
   'player_a:profiles!matches_player_a_id_fkey(username, display_name, avatar_url, membership_tier, equipped_avatar_border), ' +
   'player_b:profiles!matches_player_b_id_fkey(username, display_name, avatar_url, membership_tier, equipped_avatar_border), ' +
   'team_a:squads!matches_team_a_id_fkey(id, name, captain_id), ' +
@@ -110,6 +110,7 @@ type MatchRow = {
   scheduled_at: string | null
   is_full_day: boolean
   agreed_at: string | null
+  play_by: string | null
   tournament_id: string
   youtube_stream_url: string | null
   replay_url: string | null
@@ -322,6 +323,7 @@ export default async function MatchCentrePage({
             scheduledAt: m.scheduled_at,
             agreedAt: m.agreed_at,
             roundGapDays: m.tournaments.round_gap_days,
+            playBy: m.play_by,
             playerAId: m.player_a_id,
             playerBId: m.player_b_id,
             captainAId: firstSquad(m.team_a)?.captain_id ?? null,
