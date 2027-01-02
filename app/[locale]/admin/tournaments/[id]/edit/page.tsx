@@ -4,19 +4,13 @@ import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { requireStaff } from '@/lib/admin/auth'
 import { updateTournament } from '@/lib/tournaments/admin-actions'
-import { TournamentForm, type TournamentFormValues } from '@/components/admin/TournamentForm'
+import { TournamentForm } from '@/components/admin/TournamentForm'
+import { SaveAsTemplateForm } from '@/components/admin/TemplateForms'
+import { valuesFromRow } from '@/lib/tournaments/form-values'
 import { fetchModeCatalogue } from '@/lib/tournaments/mode-catalogue'
 import { withRetiredSelections } from '@/lib/tournaments/edit-catalogue'
 
 export const metadata: Metadata = { title: 'Edit tournament · Admin · SentinelX' }
-
-// timestamptz ISO -> value for <input type="datetime-local"> ('YYYY-MM-DDTHH:mm').
-function toLocalInput(iso: string | null): string {
-  return iso ? iso.slice(0, 16) : ''
-}
-function moneyStr(n: number | null): string {
-  return n == null ? '' : String(n)
-}
 
 export default async function EditTournamentPage({ params }: { params: { id: string } }) {
   const { isAdmin } = await requireStaff()
@@ -61,45 +55,7 @@ export default async function EditTournamentPage({ params }: { params: { id: str
     matchType: matchTypeLookup.data,
   })
 
-  const initial: TournamentFormValues = {
-    id: t.id,
-    title: t.title,
-    slug: t.slug,
-    gameId: t.game_id,
-    description: t.description ?? '',
-    bannerUrl: t.banner_url ?? '',
-    cardImageUrl: t.card_image_url ?? '',
-    registrationFee: moneyStr(t.registration_fee),
-    acceptsCoins: t.accepts_coins,
-    prizePool: moneyStr(t.prize_pool),
-    maxPlayers: t.max_players == null ? '' : String(t.max_players),
-    registrationStart: toLocalInput(t.registration_start),
-    registrationEnd: toLocalInput(t.registration_end),
-    tournamentStart: toLocalInput(t.tournament_start),
-    tournamentEnd: toLocalInput(t.tournament_end),
-    rules: t.rules ?? '',
-    dataSupportText: t.data_support_text ?? '',
-    dataSupportWhatsapp: t.data_support_whatsapp ?? '',
-    tournamentType: t.tournament_type,
-    seasonId: t.season_id ?? '',
-    format: t.format,
-    sideAName: t.side_a_name ?? '',
-    sideBName: t.side_b_name ?? '',
-    manualKnockoutPairing: t.manual_knockout_pairing,
-    prizeSecond: moneyStr(t.prize_second),
-    prizeThird: moneyStr(t.prize_third),
-    competitionFormat: t.competition_format ?? 'head_to_head',
-    entryUnit: t.entry_unit ?? 'solo',
-    squadSize: t.squad_size == null ? '' : String(t.squad_size),
-    modeId: t.mode_id ?? '',
-    formatId: t.format_id ?? '',
-    defaultMapId: t.default_map_id ?? '',
-    matchRuleId: t.match_rule_id ?? '',
-    matchTypeId: t.match_type_id ?? '',
-    isTest: t.is_test,
-    useAgreedTime: t.use_agreed_time,
-    requiresConfirmation: t.requires_confirmation,
-  }
+  const initial = valuesFromRow(t)
 
   return (
     <section className="max-w-xl">
@@ -133,6 +89,20 @@ export default async function EditTournamentPage({ params }: { params: { id: str
           → Lobbies
         </Link>
       )}
+      <div className="mb-6 space-y-3 rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+        <Link href={`/admin/tournaments/new?from=${t.id}`} className="inline-block text-sm font-bold text-violet-400 hover:text-violet-300">
+          Duplicate this cup →
+        </Link>
+        <Link href={`/admin/tournaments/${t.id}/promote`} className="ml-4 inline-block text-sm font-bold text-violet-400 hover:text-violet-300">
+          Promote →
+        </Link>
+        {isAdmin && (
+          <Link href={`/admin/tournaments/${t.id}/finance`} className="ml-4 inline-block text-sm font-bold text-violet-400 hover:text-violet-300">
+            Finance →
+          </Link>
+        )}
+        {isAdmin && <SaveAsTemplateForm tournamentId={t.id} defaultName={t.title} />}
+      </div>
       <TournamentForm
         action={updateTournament}
         games={(games ?? []).map((g) => ({

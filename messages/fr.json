@@ -85,6 +85,10 @@
         "bodyWon": "Vous avez gagné {payout} SX Coins sur ce match.",
         "bodyLost": "Votre pari de {stake} coins n'est pas passé cette fois."
       },
+      "payoutLate": {
+        "title": "Désolé, votre paiement a pris du retard",
+        "body": "Nous avons payé votre retrait plus de 24 heures après votre demande. Nous avons ajouté {coins} SX Coins à votre compte."
+      },
       "prizeCredited": {
         "title": "Gains crédités",
         "body": "{amount} a été approuvé pour retrait."

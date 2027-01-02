@@ -135,6 +135,7 @@ export default async function AdminGrowthPage() {
                 <p className="mt-1 text-sm text-slate-400">
                   {day(cup.startsAt)} · {cup.entrants}
                   {cup.maxPlayers ? `/${cup.maxPlayers}` : ''} entries · {percent(cup.fillPct)} full · {percent(cup.returningPct)} returning
+                  {cup.first48h === null ? '' : ` · ${cup.first48h} in the first 48h`}
                 </p>
               </div>
             ))}
@@ -246,6 +247,18 @@ export default async function AdminGrowthPage() {
             ))}
           </ul>
         )}
+      </Section>
+
+      <Section title="Promotion" note="Last 8 weeks. Payout speed is under Trust, above.">
+        <Grid>
+          <Card
+            label="Promo steps on time"
+            value={percent(s.promo.onTimePct)}
+            hint={`${s.promo.dueSteps} steps were due. On time means ticked by the end of the due day.`}
+          />
+          <Card label="Weeks with no new cup" value={s.weeksWithoutCup} hint="Of the last 8 finished weeks." />
+          <Card label="Make-goods issued" value={s.makeGoods} hint="Coins paid for late withdrawals, all time." />
+        </Grid>
       </Section>
 
       <Section title="Cadence">

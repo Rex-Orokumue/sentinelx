@@ -228,6 +228,20 @@ Follow-ups:
 - ⬜ Waitlist while registration is open for paid cups (needs a money-handling decision).
 - ⬜ Mobile app screens for no-show reports, confirmation and offers.
 
+---
+
+## Rebuild Spec 1c — Admin speed and promo kit
+
+| # | Task | Status |
+|---|------|--------|
+| 1c.1 | Today queue, cup templates, duplicate and prize-rule check | ✅ built |
+| 1c.2 | Promo checklist and announcement kit | ✅ built |
+| 1c.3 | 24-hour payout timer, alerts and make-good | ✅ built |
+| 1c.4 | Cup finance, calendar and growth measures | ✅ built |
+| 1c.5 | Production release (`docs/ops/spec-1c-release.md`) | ⬜ |
+
+---
+
 ## Follow-ups / tech debt
 
 - ✅ **Middleware 25s timeout fix (production incident):** Vercel's runtime error data showed `/middleware`

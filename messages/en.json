@@ -85,6 +85,10 @@
         "bodyWon": "You won {payout} SX Coins on this match.",
         "bodyLost": "Your {stake}-coin wager didn't hit this time."
       },
+      "payoutLate": {
+        "title": "Sorry, your payout was late",
+        "body": "We paid your withdrawal more than 24 hours after you asked. We have added {coins} SX Coins to your account."
+      },
       "prizeCredited": {
         "title": "Prize credited",
         "body": "{amount} has been approved for withdrawal."

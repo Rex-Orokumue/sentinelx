@@ -39,6 +39,7 @@ export type NotificationInput =
   | { type: 'bracket_released'; tournament: string }
   | { type: 'wager_settled'; won: boolean; payout: number; stake: number }
   | { type: 'prize_credited'; amount: string }
+  | { type: 'payout_late'; coins: number }
   | { type: 'match_reminder'; tournament: string; opponent: string }
   | { type: 'new_follower'; followerName: string }
   | { type: 'match_reminder_at'; tournament: string; opponent: string; when: string }
@@ -88,6 +89,8 @@ const PUSH_TYPE: Record<NotificationInput['type'], PushNotificationType> = {
   bracket_released: 'bracket_released',
   wager_settled: 'wager_settled',
   prize_credited: 'prize_credited',
+  // Answers to the same opt-out as the payout it apologises for.
+  payout_late: 'prize_credited',
   match_reminder: 'match_reminder',
   // Same opt-out as the one-hour reminder.
   match_reminder_at: 'match_reminder',
@@ -110,6 +113,8 @@ export function pushTypeFor(input: NotificationInput): PushNotificationType {
 // `notifications.push` namespace.
 export function renderNotification(input: NotificationInput, t: Translate): RenderedNotification {
   switch (input.type) {
+    case 'payout_late':
+      return { title: t('payoutLate.title'), body: t('payoutLate.body', { coins: input.coins }) }
     case 'achievement_unlocked':
       return {
         title: t('achievementUnlocked.title'),

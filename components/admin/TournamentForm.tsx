@@ -12,46 +12,10 @@ import {
 } from '@/lib/tournaments/mode-selection'
 import type { ModeCatalogue } from '@/lib/tournaments/mode-catalogue'
 import { seasonTierLabelsFor } from '@/lib/games/season-tier-labels'
+import type { TournamentFormValues } from '@/lib/tournaments/form-values'
+import { PrizeRuleNote } from './PrizeRuleNote'
 
-export interface TournamentFormValues {
-  id?: string
-  title: string
-  slug: string
-  gameId: string
-  description: string
-  bannerUrl: string
-  cardImageUrl: string
-  registrationFee: string
-  acceptsCoins: boolean
-  prizePool: string
-  maxPlayers: string
-  registrationStart: string
-  registrationEnd: string
-  tournamentStart: string
-  tournamentEnd: string
-  rules: string
-  dataSupportText: string
-  dataSupportWhatsapp: string
-  tournamentType: string
-  seasonId: string
-  format: string
-  sideAName: string
-  sideBName: string
-  manualKnockoutPairing: boolean
-  prizeSecond: string
-  prizeThird: string
-  competitionFormat: string
-  entryUnit: string
-  squadSize: string
-  modeId: string
-  formatId: string
-  defaultMapId: string
-  matchRuleId: string
-  matchTypeId: string
-  isTest?: boolean
-  useAgreedTime?: boolean
-  requiresConfirmation?: boolean
-}
+export type { TournamentFormValues }
 
 type Action = (prev: TournamentFormState, fd: FormData) => Promise<TournamentFormState>
 
@@ -79,6 +43,12 @@ export function TournamentForm({
   const [gameId, setGameId] = useState(initial.gameId)
   const [competitionFormat, setCompetitionFormat] = useState(initial.competitionFormat || 'head_to_head')
   const [entryUnit, setEntryUnit] = useState(initial.entryUnit || 'solo')
+  const [money, setMoney] = useState({
+    registrationFee: initial.registrationFee,
+    maxPlayers: initial.maxPlayers,
+    prizePool: initial.prizePool,
+    sponsorAmount: initial.sponsorAmount,
+  })
 
   const [modeId, setModeId] = useState(initial.modeId)
   const [formatId, setFormatId] = useState(initial.formatId)
@@ -125,7 +95,20 @@ export function TournamentForm({
   // generic label set when no game is picked yet or the game has none of its own.
   const tierLabels = seasonTierLabelsFor(games.find((g) => g.id === gameId)?.slug ?? '')
   return (
-    <form action={formAction} className="space-y-4">
+    <form
+      action={formAction}
+      onChange={(e) => {
+        const data = new FormData(e.currentTarget)
+        const read = (name: string) => String(data.get(name) ?? '')
+        setMoney({
+          registrationFee: read('registrationFee'),
+          maxPlayers: read('maxPlayers'),
+          prizePool: read('prizePool'),
+          sponsorAmount: read('sponsorAmount'),
+        })
+      }}
+      className="space-y-4"
+    >
       {initial.id && <input type="hidden" name="id" value={initial.id} />}
 
       {isAdmin && (
@@ -636,6 +619,12 @@ export function TournamentForm({
         type="number"
         defaultValue={initial.maxPlayers}
       />
+
+      <div className="grid grid-cols-2 gap-4">
+        <Field label="Sponsor name (optional)" name="sponsorName" defaultValue={initial.sponsorName} />
+        <Field label="Sponsor amount (₦)" name="sponsorAmount" type="number" defaultValue={initial.sponsorAmount} />
+      </div>
+      <PrizeRuleNote {...money} />
 
       <div className="grid grid-cols-2 gap-4">
         <Field

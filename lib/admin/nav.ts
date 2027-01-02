@@ -9,8 +9,12 @@ export interface AdminNavItem {
 // Nav lists only built pages. Later admin sub-projects append their entry here.
 export const ADMIN_NAV: AdminNavItem[] = [
   { label: 'Overview', href: '/admin', adminOnly: false },
+  { label: 'Today', href: '/admin/today', adminOnly: false },
   { label: 'Growth', href: '/admin/growth', adminOnly: true },
   { label: 'Tournaments', href: '/admin/tournaments', adminOnly: false },
+  { label: 'Templates', href: '/admin/templates', adminOnly: false },
+  { label: 'Calendar', href: '/admin/calendar', adminOnly: false },
+  { label: 'Finance', href: '/admin/finance', adminOnly: true },
   { label: 'Banner', href: '/admin/banners', adminOnly: false },
   { label: 'Games', href: '/admin/games', adminOnly: false },
   { label: 'Results', href: '/admin/results', adminOnly: false },
@@ -27,6 +31,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { label: 'Referrals', href: '/admin/referrals', adminOnly: true },
   { label: 'Friendlies', href: '/admin/friendlies', adminOnly: true },
   { label: 'Account recovery', href: '/admin/account-recovery', adminOnly: true },
+  { label: 'Settings', href: '/admin/settings', adminOnly: true },
 ]
 
 // Returns items in original order, dropping adminOnly items for non-admins.
