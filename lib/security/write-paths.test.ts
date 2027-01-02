@@ -22,6 +22,10 @@ const SERVER_ONLY_WRITE_TABLES = [
   // supabase/migrations/20261228090000_measure_and_tidy.sql
   'analytics_events',
   'cron_heartbeats',
+  // supabase/migrations/20270102100000_admin_speed_and_promo_kit.sql
+  'tournament_templates',
+  'tournament_promo_steps',
+  'platform_settings',
 ]
 // Hidden from anon/authenticated by the same migration.
 const PRIVATE_PROFILE_COLUMNS = ['phone', 'whatsapp_number', 'notification_prefs', 'referred_by', 'deletion_requested_at', 'consent_whatsapp_updates']
