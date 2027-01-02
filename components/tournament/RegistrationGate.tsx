@@ -21,6 +21,7 @@ export function RegistrationGate({
   rules,
   actionLabel,
   pendingLabel,
+  onOpen,
 }: {
   mode: Mode
   gameName: string
@@ -28,6 +29,7 @@ export function RegistrationGate({
   rules: string[]
   actionLabel: string
   pendingLabel: string
+  onOpen?: () => void
 }) {
   const { pending } = useFormStatus()
   const [step, setStep] = useState<Step>('idle')
@@ -45,6 +47,7 @@ export function RegistrationGate({
   const verb = mode === 'waitlist' ? 'Join the waitlist for' : 'Register for'
 
   function openGate() {
+    onOpen?.()
     const form = triggerRef.current?.form
     if (form && !form.reportValidity()) return // surface native field errors first
     setRuleIdx(0)

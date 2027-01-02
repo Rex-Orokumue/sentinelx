@@ -5,10 +5,12 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { resolveRegistrationView } from '@/lib/tournaments/view'
 import { RegistrationPanel } from '@/components/tournament/RegistrationPanel'
+import { TrackOnMount } from '@/components/analytics/TrackOnMount'
+import { TrackedShareLink } from '@/components/analytics/TrackedShareLink'
 import { formatDate, formatNaira } from '@/lib/format'
 import ReactMarkdown from 'react-markdown'
 import { RegistrationCountdown } from '@/components/tournament/RegistrationCountdown'
-import { buildMetadata } from '@/lib/seo/metadata'
+import { buildMetadata, hiddenMetadata } from '@/lib/seo/metadata'
 import type { Locale } from '@/i18n/locales'
 import { SITE_URL } from '@/lib/seo/site'
 import { JsonLd } from '@/components/seo/JsonLd'
@@ -38,7 +40,7 @@ async function getTournament(slug: string) {
   const { data } = await supabase
     .from('tournaments')
     .select(
-      'id, title, slug, description, banner_url, card_image_url, prize_pool, registration_fee, status, format, max_players, registration_end, tournament_start, tournament_end, rules, invitation_only, entry_unit, squad_size, game_id, games(name, icon_url, slug, category), game_modes(name), game_mode_formats(name), game_mode_maps(name), game_mode_match_rules(name)',
+      'id, title, slug, is_test, description, banner_url, card_image_url, prize_pool, registration_fee, status, format, max_players, registration_end, tournament_start, tournament_end, rules, invitation_only, entry_unit, squad_size, accepts_coins, game_id, games(name, icon_url, slug, category), game_modes(name), game_mode_formats(name), game_mode_maps(name), game_mode_match_rules(name)',
     )
     .eq('slug', slug)
     .maybeSingle()
@@ -52,6 +54,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const t = await getTournament(params.slug)
   if (!t || t.status === 'draft') return { title: 'Tournament — Sentinel X' }
+  if (t.is_test) return hiddenMetadata('Tournament — Sentinel X')
   const title = `${t.title} — Sentinel X`
   const description =
     t.description?.slice(0, 160) ??
@@ -196,25 +199,30 @@ export default async function TournamentDetailPage({
 
   return (
     <div className="mx-auto max-w-3xl px-4 pb-20">
+      <TrackOnMount key={t.slug} event="cup_page_view" props={{ cup_slug: t.slug, game_slug: game?.slug }} />
       {championEntry && <ChampionBanner entry={championEntry} />}
       {noWinner && <NoWinnerBanner />}
-      <JsonLd
-        data={buildTournamentJsonLd({
-          title: t.title,
-          slug: t.slug,
-          description: t.description,
-          status: t.status,
-          tournamentStart: t.tournament_start,
-          tournamentEnd: t.tournament_end,
-          registrationFee: t.registration_fee,
-        })}
-      />
-      <JsonLd
-        data={buildBreadcrumbJsonLd([
-          { name: 'Tournaments', path: '/tournaments' },
-          { name: t.title, path: `/tournaments/${t.slug}` },
-        ])}
-      />
+      {!t.is_test && (
+        <JsonLd
+          data={buildTournamentJsonLd({
+            title: t.title,
+            slug: t.slug,
+            description: t.description,
+            status: t.status,
+            tournamentStart: t.tournament_start,
+            tournamentEnd: t.tournament_end,
+            registrationFee: t.registration_fee,
+          })}
+        />
+      )}
+      {!t.is_test && (
+        <JsonLd
+          data={buildBreadcrumbJsonLd([
+            { name: 'Tournaments', path: '/tournaments' },
+            { name: t.title, path: `/tournaments/${t.slug}` },
+          ])}
+        />
+      )}
       <Link
         href="/tournaments"
         className="mt-6 mb-4 inline-block text-sm text-violet-400 hover:text-violet-300"
@@ -303,6 +311,7 @@ export default async function TournamentDetailPage({
           tournamentTitle={t.title}
           loggedIn={!!user}
           coinBalance={coinBalance}
+          acceptsCoins={t.accepts_coins}
           walletBalance={walletBalance}
           invitation={invitation}
           hasUsername={hasUsername}
@@ -340,14 +349,13 @@ export default async function TournamentDetailPage({
         </div>
       )}
 
-      <a
+      <TrackedShareLink
         href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
-        target="_blank"
-        rel="noopener noreferrer"
+        props={{ cup_slug: t.slug, game_slug: game?.slug }}
         className="inline-flex items-center gap-2 rounded-xl border border-[#25D366]/30 px-6 py-3 text-sm font-bold text-[#25D366] transition-colors hover:bg-[#25D366]/10"
       >
         Share on WhatsApp
-      </a>
+      </TrackedShareLink>
     </div>
   )
 }

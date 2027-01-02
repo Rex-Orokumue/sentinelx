@@ -1,3 +1,5 @@
+import { PLATFORM_TIMEZONE } from '@/lib/time/zone'
+
 // Single source of truth for naira display. ₦ + Nigerian digit grouping.
 export function formatNaira(n: number): string {
   return `₦${n.toLocaleString('en-NG')}`
@@ -26,7 +28,7 @@ export function formatNairaCompact(n: number): string {
 // those instants, so nothing renders in the server's timezone (UTC on Vercel).
 // ---------------------------------------------------------------------------
 
-const TZ = 'Africa/Lagos'
+const TZ = PLATFORM_TIMEZONE
 const WAT_OFFSET = '+01:00'
 
 function toDate(iso: string | null | undefined): Date | null {

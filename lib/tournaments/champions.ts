@@ -247,7 +247,8 @@ export async function fetchChampions(
     .eq('status', 'completed')
     .order('tournament_end', { ascending: false })
   if (opts.gameId) tq = tq.eq('game_id', opts.gameId)
-  if (opts.tournamentId) tq = tq.eq('id', opts.tournamentId)
+  // A test cup still shows its champion on its own page, but in no public list.
+  tq = opts.tournamentId ? tq.eq('id', opts.tournamentId) : tq.eq('is_test', false)
 
   const { data: tRows } = await tq
   const tournaments = (tRows ?? []) as unknown as {

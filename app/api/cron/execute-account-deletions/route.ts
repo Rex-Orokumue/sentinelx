@@ -3,13 +3,14 @@ import { executeDeletion } from '@/lib/settings/deletion-service'
 import { GRACE_DAYS } from '@/lib/settings/grace'
 import { sendEmail } from '@/lib/email/send'
 import { SITE_URL } from '@/lib/seo/site'
+import { withHeartbeat } from '@/lib/ops/with-heartbeat'
 
 export const dynamic = 'force-dynamic'
 
 const DAY_MS = 86_400_000
 const SETTINGS_URL = `${SITE_URL}/dashboard/settings`
 
-export async function POST(req: Request) {
+export const POST = withHeartbeat('execute-account-deletions', async (req) => {
   const secret = process.env.CRON_SECRET
   if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
     return new Response('Unauthorized', { status: 401 })
@@ -85,4 +86,4 @@ export async function POST(req: Request) {
   }
 
   return Response.json({ due: due?.length ?? 0, executed, paused, reminded })
-}
+})

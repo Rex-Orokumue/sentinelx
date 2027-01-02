@@ -19,7 +19,7 @@ Sentinel X is a **mobile esports platform** based in Nigeria. It is NOT a Dream 
 - **Payments:** Paystack (registration fees + prize withdrawals)
 - **Video:** YouTube embed (live streams + replays — no native video hosting)
 - **Notifications (v2):** WhatsApp Business API via Termii
-- **Deployment:** Vercel
+- **Deployment:** cPanel (LiteSpeed, Passenger) through the manually run "Build for cPanel" GitHub workflow (`.github/workflows/build-cpanel.yml`)
 
 **Design rule:** Mobile-first always. Users are mobile gamers on phones.
 

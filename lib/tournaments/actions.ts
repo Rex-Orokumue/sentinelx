@@ -20,6 +20,7 @@ const ERROR_MESSAGES: Record<RegisterErrorCode, string> = {
   squad_not_found: 'That squad no longer exists for this tournament.',
   squad_not_accepting_members: 'That squad is no longer accepting members.',
   squad_full: 'That squad is already full.',
+  coins_not_accepted: 'This tournament does not accept SX Coins.',
   insufficient_coins: 'Not enough SX Coins for this discount.',
   registration_failed: 'Could not complete registration. Please try again.',
   payment_init_failed: 'Payment could not be started. Please try again.',

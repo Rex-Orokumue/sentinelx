@@ -16,6 +16,7 @@ const EMPTY: TournamentFormValues = {
   bannerUrl: '',
   cardImageUrl: '',
   registrationFee: '500',
+  acceptsCoins: true,
   prizePool: '0',
   maxPlayers: '',
   registrationStart: '',
@@ -44,7 +45,7 @@ const EMPTY: TournamentFormValues = {
 }
 
 export default async function NewTournamentPage() {
-  await requireStaff()
+  const { isAdmin } = await requireStaff()
   const supabase = createClient()
   const [{ data: games }, { data: seasons }, catalogue] = await Promise.all([
     supabase.from('games').select('id, name, slug, supported_formats').eq('active', true).order('name'),
@@ -75,6 +76,7 @@ export default async function NewTournamentPage() {
           catalogue={catalogue}
           initial={EMPTY}
           slugLocked={false}
+          isAdmin={isAdmin}
           submitLabel="Create tournament"
         />
       )}

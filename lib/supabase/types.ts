@@ -148,6 +148,40 @@ export type Database = {
           },
         ]
       }
+      analytics_events: {
+        Row: {
+          anon_id: string
+          created_at: string
+          id: string
+          locale: string | null
+          name: string
+          path: string | null
+          props: NonNullable<Json>
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          anon_id: string
+          created_at?: string
+          id?: string
+          locale?: string | null
+          name: string
+          path?: string | null
+          props?: NonNullable<Json>
+          user_id?: string | null
+        }
+        Update: {
+          anon_id?: string
+          created_at?: string
+          id?: string
+          locale?: string | null
+          name?: string
+          path?: string | null
+          props?: NonNullable<Json>
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       api_idempotency_keys: {
         Row: {
           completed_at: string | null
@@ -598,6 +632,31 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      cron_heartbeats: {
+        Row: {
+          job: string
+          last_error: string | null
+          last_ok_at: string | null
+          last_status: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          job: string
+          last_error?: string | null
+          last_ok_at?: string | null
+          last_status?: string | null
+          updated_at?: string
+        }
+        Update: {
+          job?: string
+          last_error?: string | null
+          last_ok_at?: string | null
+          last_status?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       dm_blocks: {
         Row: {
@@ -3777,6 +3836,7 @@ export type Database = {
       }
       tournaments: {
         Row: {
+          accepts_coins: boolean
           banner_url: string | null
           card_image_url: string | null
           competition_format: string
@@ -3791,6 +3851,7 @@ export type Database = {
           game_id: string
           id: string
           invitation_only: boolean
+          is_test: boolean
           manual_knockout_pairing: boolean
           match_rule_id: string | null
           match_type_id: string | null
@@ -3819,6 +3880,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          accepts_coins?: boolean
           banner_url?: string | null
           card_image_url?: string | null
           competition_format?: string
@@ -3833,6 +3895,7 @@ export type Database = {
           game_id: string
           id?: string
           invitation_only?: boolean
+          is_test?: boolean
           manual_knockout_pairing?: boolean
           match_rule_id?: string | null
           match_type_id?: string | null
@@ -3861,6 +3924,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          accepts_coins?: boolean
           banner_url?: string | null
           card_image_url?: string | null
           competition_format?: string
@@ -3875,6 +3939,7 @@ export type Database = {
           game_id?: string
           id?: string
           invitation_only?: boolean
+          is_test?: boolean
           manual_knockout_pairing?: boolean
           match_rule_id?: string | null
           match_type_id?: string | null
@@ -4216,9 +4281,123 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      v_cup_cadence: {
+        Row: {
+          days_since_previous: number | null
+          days_since_start: number | null
+          title: string | null
+          tournament_id: string | null
+          tournament_start: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_cup_fill: {
+        Row: {
+          entrants: number | null
+          fill_pct: number | null
+          max_players: number | null
+          returning_entrants: number | null
+          returning_pct: number | null
+          slug: string | null
+          title: string | null
+          tournament_id: string | null
+          tournament_start: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_payout_sla: {
+        Row: {
+          median_hours: number | null
+          p90_hours: number | null
+          pct_within_24h: number | null
+          requests: number | null
+          resolved: number | null
+          week_start: string | null
+          within_24h: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_profile_completion_gap: {
+        Row: {
+          dormant: number | null
+          recent: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_real_tournaments: {
+        Row: {
+          game_id: string | null
+          id: string | null
+          max_players: number | null
+          slug: string | null
+          status: string | null
+          title: string | null
+          tournament_start: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          game_id?: string | null
+          id?: string | null
+          max_players?: number | null
+          slug?: string | null
+          status?: string | null
+          title?: string | null
+          tournament_start?: string | null
+        }
+        Update: {
+          game_id?: string | null
+          id?: string | null
+          max_players?: number | null
+          slug?: string | null
+          status?: string | null
+          title?: string | null
+          tournament_start?: string | null
+        }
+        Relationships: []
+      }
+      v_repeat_play: {
+        Row: {
+          cups_entered: number | null
+          players: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_signup_funnel_weekly: {
+        Row: {
+          confirmed: number | null
+          entered_within_7d: number | null
+          profile_completed: number | null
+          signup_starts: number | null
+          week_start: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_weekly_active_players: {
+        Row: {
+          entered_active: number | null
+          playing_active: number | null
+          week_start: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
+      analytics_auth_users: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          email_confirmed_at: string
+          id: string
+          last_sign_in_at: string
+        }[]
+      }
       coin_apply: {
         Args: {
           p_player: string
@@ -4229,6 +4408,10 @@ export type Database = {
           p_clamp: boolean
         }
         Returns: number | null
+      }
+      prune_analytics_events: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       store_purchase: {
         Args: {

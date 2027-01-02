@@ -33,16 +33,34 @@ export function fakeSupabase(
     let mutationError: { code: string; message: string } | null = null
     let affected: Row[] = []
     const ops: string[] = []
+    let selected = ''
+
+    // `alias.column` filters on an embedded row, as PostgREST does: with `alias!inner` in the
+    // select the parent row is dropped, without it only the embed is nulled. A fixture with no
+    // embed at all is left alone (its foreign key is assumed to point at a matching row).
+    const embedded = (path: string, pred: (v: unknown) => boolean) => {
+      const [alias, col] = path.split('.')
+      const inner = new RegExp(`(^|[\\s,(])${alias}(:\\w+)?!inner`).test(selected)
+      const matches = (r: Row) => {
+        const e = r[alias] as Row | null | undefined
+        return e === undefined || (e !== null && pred(column(e, col)))
+      }
+      rows = inner ? rows.filter(matches) : rows.map((r) => (matches(r) ? r : { ...r, [alias]: null }))
+    }
+    // is_test is NOT NULL DEFAULT false in the database, so fixtures may leave it out.
+    const column = (r: Row, col: string) => (col === 'is_test' ? r.is_test ?? false : r[col])
 
     const filter = (name: string, col: string, pred: (v: unknown) => boolean) => {
       ops.push(`${name}(${col})`)
-      rows = rows.filter((r) => pred(r[col]))
+      if (col.includes('.')) embedded(col, pred)
+      else rows = rows.filter((r) => pred(column(r, col)))
       return proxy
     }
 
     const impl: Record<string, unknown> = {
       select(_cols?: string, o?: { count?: string; head?: boolean }) {
         ops.push('select')
+        selected = _cols ?? ''
         if (o?.count) wantCount = true
         if (o?.head) head = true
         return proxy
@@ -94,6 +112,7 @@ export function fakeSupabase(
       },
       order: () => proxy,
       limit: () => proxy,
+      range: () => proxy,
       maybeSingle: () => {
         single = true
         return proxy

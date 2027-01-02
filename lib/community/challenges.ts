@@ -2,6 +2,7 @@ import { recordCoinTransaction } from '@/lib/coins/service'
 import { awardXP } from '@/lib/membership/xp'
 import { notifyBoth } from '@/lib/notifications/send'
 import type { createAdminClient } from '@/lib/supabase/admin'
+import { PLATFORM_TIMEZONE } from '@/lib/time/zone'
 
 type Admin = ReturnType<typeof createAdminClient>
 
@@ -12,7 +13,7 @@ export type ChallengeType = 'matches_played' | 'matches_won' | 'post_created' | 
 // current week shares, matching player_challenge_progress's
 // UNIQUE(player_id, challenge_id, week_start).
 export function currentWeekStart(now: Date = new Date()): string {
-  const wat = new Date(now.toLocaleString('en-US', { timeZone: 'Africa/Lagos' }))
+  const wat = new Date(now.toLocaleString('en-US', { timeZone: PLATFORM_TIMEZONE }))
   const day = wat.getDay() // 0 = Sunday .. 6 = Saturday
   const diffToMonday = day === 0 ? 6 : day - 1
   wat.setDate(wat.getDate() - diffToMonday)

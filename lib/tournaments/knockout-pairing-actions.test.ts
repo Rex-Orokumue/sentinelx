@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeAll } from 'vitest'
 import type { BracketMatch } from './bracket'
 
 vi.mock('@/lib/admin/auth', () => ({ requireStaff: vi.fn().mockResolvedValue({ userId: 'staff' }) }))
@@ -122,6 +122,12 @@ function fakeAdmin(opts: {
     },
   }
 }
+
+// Loading the module under test can take longer than one test's time limit on a
+// cold, busy run, so it is loaded once here.
+beforeAll(async () => {
+  await import('./knockout-pairing-actions')
+}, 60_000)
 
 describe('createKnockoutRound', () => {
   it('rejects an assignment that is not a permutation of the true participants', async () => {

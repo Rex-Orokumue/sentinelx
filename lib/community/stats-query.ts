@@ -17,7 +17,7 @@ export async function fetchCommunityStats(): Promise<CommunityStats> {
   const [{ count: memberCount }, { data: countryRows }, { count: tournamentCount }] = await Promise.all([
     supabase.from('profiles').select('id', { count: 'exact', head: true }),
     supabase.from('profiles').select('country').not('country', 'is', null),
-    supabase.from('tournaments').select('id', { count: 'exact', head: true }),
+    supabase.from('tournaments').select('id', { count: 'exact', head: true }).eq('is_test', false),
   ])
   const countryCount = new Set((countryRows ?? []).map((r) => r.country)).size
   return {

@@ -28,6 +28,11 @@ const OG_LOCALE: Record<Locale, string> = { en: 'en_NG', fr: 'fr_FR', pcm: 'pcm_
 // to a constant) so Next's own opengraph-image.tsx file-convention resolution can
 // fill it in — a segment's own dynamic image, falling back to the root default.
 // An explicit `image` (e.g. a tournament banner) always overrides that cascade.
+/** For a test cup's pages: reachable by link, but not indexed and with no preview of its own. */
+export function hiddenMetadata(title: string): Metadata {
+  return { title, robots: { index: false, follow: false } }
+}
+
 export function buildMetadata({
   title,
   description,

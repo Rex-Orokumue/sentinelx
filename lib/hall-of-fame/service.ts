@@ -81,11 +81,12 @@ export async function getHallOfFame(
       .from('profiles')
       .select('id, username, display_name, avatar_url, country, wins, losses, total_matches, goals_scored, goals_conceded, total_titles, sx_score, sentinel_tier, membership_tier, kyc_verified, equipped_avatar_border')
       .gte('total_matches', RANKING_MIN_MATCHES),
-    supabase.from('tournaments').select('id, slug, title, tournament_end, games(name)').eq('status', 'completed'),
+    supabase.from('tournaments').select('id, slug, title, tournament_end, games(name)').eq('status', 'completed').eq('is_test', false),
     supabase
       .from('matches')
-      .select('status, score_a, score_b, player_a_id, player_b_id, team_a_id, team_b_id, tournament:tournaments(game:games(id, name, category))')
-      .eq('status', 'completed'),
+      .select('status, score_a, score_b, player_a_id, player_b_id, team_a_id, team_b_id, tournament:tournaments!inner(game:games(id, name, category))')
+      .eq('status', 'completed')
+      .eq('tournament.is_test', false),
     supabase.from('games').select('id, name, slug, category').eq('active', true),
   ])
   const activeCategories = Array.from(new Set((activeGames ?? []).map((g) => g.category)))

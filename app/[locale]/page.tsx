@@ -29,6 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
     .from('tournaments')
     .select('title')
     .in('status', ['active', 'registration_open'])
+    .eq('is_test', false)
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle()

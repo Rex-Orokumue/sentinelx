@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeAll } from 'vitest'
 
 vi.mock('@/lib/supabase/server', () => ({ createClient: vi.fn() }))
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: vi.fn() }))
@@ -23,6 +23,12 @@ function mockClient(opts: { username?: string | null; tournamentExists?: boolean
     },
   }
 }
+
+// Loading the module under test can take longer than one test's time limit on a
+// cold, busy run, so it is loaded once here.
+beforeAll(async () => {
+  await import('./waitlist-actions')
+}, 60_000)
 
 describe('joinWaitlist — username gate', () => {
   it('refuses and returns needsUsername when the caller has no claimed username', async () => {

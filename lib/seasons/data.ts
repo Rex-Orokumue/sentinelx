@@ -85,6 +85,7 @@ export async function getSeasonLeaderboard(admin: Admin, seasonId: string, gameI
   const { data: seasonTournamentsData } = await admin
     .from('tournaments')
     .select('id, status, tournament_type, entry_unit')
+    .eq('is_test', false)
     .eq('season_id', seasonId)
     .eq('game_id', gameId)
     .in('tournament_type', ['community_club', 'masters'])
@@ -168,6 +169,7 @@ export async function getMonthlyLeaderboard(
   const { data: tournaments } = await admin
     .from('tournaments')
     .select('id')
+    .eq('is_test', false)
     .eq('season_id', seasonId)
     .eq('game_id', gameId)
     .eq('tournament_type', 'community_club')
@@ -218,6 +220,7 @@ export async function getMastersQualificationLeaderboard(
   const { data: previousMasters } = await admin
     .from('tournaments')
     .select('tournament_start')
+    .eq('is_test', false)
     .eq('season_id', seasonId)
     .eq('game_id', gameId)
     .eq('tournament_type', 'masters')
@@ -230,6 +233,7 @@ export async function getMastersQualificationLeaderboard(
   let query = admin
     .from('tournaments')
     .select('id')
+    .eq('is_test', false)
     .eq('season_id', seasonId)
     .eq('game_id', gameId)
     .eq('tournament_type', 'community_club')

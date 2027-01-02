@@ -9,6 +9,7 @@ import {
 } from '@/lib/rankings/snapshot'
 import { matchWinnerId, sideAId, sideAIds, sideBIds } from '@/lib/tournaments/advancement'
 import { rostersForSquads } from '@/lib/tournaments/squad-roster'
+import { withHeartbeat } from '@/lib/ops/with-heartbeat'
 
 type RawGameRef = { id: string; name: string } | { id: string; name: string }[] | null
 type RawTournamentRef = { game: RawGameRef } | { game: RawGameRef }[] | null
@@ -24,7 +25,7 @@ function todayInWat(): string {
   return toDateTimeLocal(new Date().toISOString()).slice(0, 10)
 }
 
-export async function POST(req: Request) {
+export const POST = withHeartbeat('snapshot-ranks', async (req) => {
   const secret = process.env.CRON_SECRET
   if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
     return new Response('Unauthorized', { status: 401 })
@@ -42,9 +43,10 @@ export async function POST(req: Request) {
       .from('matches')
       .select(
         'status, score_a, score_b, player_a_id, player_b_id, team_a_id, team_b_id, ' +
-          'tournament:tournaments(game:games(id, name))',
+          'tournament:tournaments!inner(game:games(id, name))',
       )
-      .eq('status', 'completed'),
+      .eq('status', 'completed')
+      .eq('tournament.is_test', false),
   ])
 
   // Only the fields the ranking sort actually reads. The per-category and
@@ -158,4 +160,4 @@ export async function POST(req: Request) {
     games: winsByGameId.size,
     rows: globalRows.length + gameRows.length,
   })
-}
+})

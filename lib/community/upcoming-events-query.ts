@@ -41,6 +41,7 @@ export async function fetchUpcomingCommunityEvents(limit = 3): Promise<UpcomingE
     .from('tournaments')
     .select('id, title, slug, tournament_start, status')
     .in('status', ['registration_open', 'active'])
+    .eq('is_test', false)
     .order('tournament_start', { ascending: true })
     .limit(limit)
   return (data ?? []).map(mapTournamentToEventItem)

@@ -3,11 +3,11 @@
 exports[`hall-of-fame page — characterization > all games > queries 1`] = `
 [
   "profiles:select|gte(total_matches)",
-  "tournaments:select|eq(status)",
-  "matches:select|eq(status)",
+  "tournaments:select|eq(status)|eq(is_test)",
+  "matches:select|eq(status)|eq(tournament.is_test)",
   "games:select|eq(active)",
   "matches:select|in(tournament_id)|eq(round)|in(status)",
-  "tournaments:select|eq(status)",
+  "tournaments:select|eq(status)|eq(is_test)",
   "matches:select|in(tournament_id)",
   "profiles:select|in(id)",
   "player_achievements:select|eq(player_id)",

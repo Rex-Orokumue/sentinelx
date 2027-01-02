@@ -5,6 +5,7 @@ import { reminderKey } from '@/lib/notifications/keys'
 import { isWithinReminderWindow } from '@/lib/notifications/window'
 import { SITE_URL } from '@/lib/seo/site'
 import { matchRosters } from '@/lib/tournaments/squad-roster'
+import { withHeartbeat } from '@/lib/ops/with-heartbeat'
 
 type NameRef =
   | { display_name: string | null; username: string | null }
@@ -54,7 +55,7 @@ async function alreadyReminded(admin: Admin, matchId: string, playerId: string):
   return !!data
 }
 
-export async function POST(req: Request) {
+export const POST = withHeartbeat('fixture-reminders', async (req) => {
   const secret = process.env.CRON_SECRET
   if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
     return new Response('Unauthorized', { status: 401 })
@@ -115,4 +116,4 @@ export async function POST(req: Request) {
   }
 
   return Response.json({ reminded })
-}
+})

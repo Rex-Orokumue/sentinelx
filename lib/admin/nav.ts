@@ -9,6 +9,7 @@ export interface AdminNavItem {
 // Nav lists only built pages. Later admin sub-projects append their entry here.
 export const ADMIN_NAV: AdminNavItem[] = [
   { label: 'Overview', href: '/admin', adminOnly: false },
+  { label: 'Growth', href: '/admin/growth', adminOnly: true },
   { label: 'Tournaments', href: '/admin/tournaments', adminOnly: false },
   { label: 'Banner', href: '/admin/banners', adminOnly: false },
   { label: 'Games', href: '/admin/games', adminOnly: false },

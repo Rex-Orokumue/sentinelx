@@ -1,5 +1,8 @@
 import { defineConfig } from 'vitest/config'
 import { fileURLToPath } from 'node:url'
+import { assertNotProduction } from './lib/ops/production-guard.mjs'
+
+assertNotProduction('tests')
 
 export default defineConfig({
   oxc: { jsx: { runtime: 'automatic' } },
@@ -13,7 +16,8 @@ export default defineConfig({
     environment: 'node',
     include: ['**/*.test.ts'],
     // Linked git worktrees under .claude/ carry their own copy of the suite;
-    // without this every test there is collected and counted twice.
-    exclude: ['**/node_modules/**', '**/.claude/**'],
+    // without this every test there is collected and counted twice. Same for
+    // .worktrees/.
+    exclude: ['**/node_modules/**', '**/.claude/**', '**/.worktrees/**'],
   },
 })

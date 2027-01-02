@@ -28,7 +28,8 @@ export function NotificationPrefsForm({ prefs, whatsappNumber }: { prefs: Whatsa
     <section className="rounded-2xl border border-sx-border bg-sx-surface p-5">
       <h2 className="text-sm font-bold uppercase tracking-wide text-white">Notifications</h2>
       <p className="mt-1 text-xs text-sx-gray">
-        {whatsappNumber ? `Sent to your WhatsApp number: ${whatsappNumber}` : 'No WhatsApp number set — notifications are paused.'}
+        WhatsApp notifications are not switched on yet. Your choices are saved for when they are.
+        {' '}{whatsappNumber ? `Your WhatsApp number: ${whatsappNumber}` : 'No WhatsApp number set.'}
         {' '}(Update in Profile settings above)
       </p>
       <form action={formAction} className="mt-4 space-y-3 border-t border-sx-border pt-4">

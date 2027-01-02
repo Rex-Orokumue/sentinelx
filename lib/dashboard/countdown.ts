@@ -1,6 +1,7 @@
 import { formatDate } from '@/lib/format'
+import { PLATFORM_TIMEZONE } from '@/lib/time/zone'
 
-const TZ = 'Africa/Lagos'
+const TZ = PLATFORM_TIMEZONE
 
 function watDayKey(d: Date): string {
   return d.toLocaleDateString('sv-SE', { timeZone: TZ })
