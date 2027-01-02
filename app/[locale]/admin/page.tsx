@@ -3,6 +3,9 @@ import { createClient } from '@/lib/supabase/server'
 import { requireStaff } from '@/lib/admin/auth'
 import { StatCard } from '@/components/admin/StatCard'
 import { RecomputeButton } from '@/components/admin/RecomputeButton'
+import { TodayList } from '@/components/admin/TodayList'
+import { getTodayQueue } from '@/lib/admin/today-queue'
+import Link from 'next/link'
 import { getAdminNotificationQueue, type AdminNotificationType } from '@/lib/admin/notification-queue'
 
 export const metadata: Metadata = { title: 'Admin · SentinelX Esports' }
@@ -11,7 +14,8 @@ export default async function AdminHomePage() {
   const ctx = await requireStaff()
   const supabase = createClient()
 
-  const [notifications, activeTournaments, openRegs] = await Promise.all([
+  const [today, notifications, activeTournaments, openRegs] = await Promise.all([
+    getTodayQueue(ctx.isAdmin ? 'admin' : 'moderator'),
     getAdminNotificationQueue(ctx.isAdmin ? 'admin' : 'moderator'),
     supabase.from('tournaments').select('*', { count: 'exact', head: true }).eq('status', 'active'),
     supabase
@@ -27,6 +31,16 @@ export default async function AdminHomePage() {
 
   return (
     <section>
+      <div className="mb-8 max-w-2xl">
+        <div className="mb-4 flex items-baseline justify-between">
+          <h2 className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Today</h2>
+          <Link href="/admin/today" className="text-xs text-violet-400 hover:text-violet-300">
+            {today.items.length > 5 ? `All ${today.items.length} →` : 'Open →'}
+          </Link>
+        </div>
+        <TodayList items={today.items.slice(0, 5)} nextClosing={today.nextClosing} />
+      </div>
+
       <h2 className="mb-4 text-[11px] font-bold uppercase tracking-widest text-slate-500">
         Needs attention
       </h2>

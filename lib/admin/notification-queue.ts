@@ -21,7 +21,7 @@ function nameOf(p: ProfileRef): string {
   return row?.display_name ?? row?.username ?? 'Player'
 }
 
-async function fetchWithdrawalItems(supabase: SupabaseClient): Promise<AdminNotificationItem[]> {
+export async function fetchWithdrawalItems(supabase: SupabaseClient): Promise<AdminNotificationItem[]> {
   type Row = { id: string; amount: number; requested_at: string; profiles: ProfileRef }
 
   const { data: w } = await supabase
@@ -39,7 +39,7 @@ async function fetchWithdrawalItems(supabase: SupabaseClient): Promise<AdminNoti
   )
 }
 
-async function fetchExchangeItems(supabase: SupabaseClient): Promise<AdminNotificationItem[]> {
+export async function fetchExchangeItems(supabase: SupabaseClient): Promise<AdminNotificationItem[]> {
   type Row = {
     id: string
     title: string
@@ -62,7 +62,7 @@ async function fetchExchangeItems(supabase: SupabaseClient): Promise<AdminNotifi
   })
 }
 
-async function fetchResultItems(supabase: SupabaseClient): Promise<AdminNotificationItem[]> {
+export async function fetchResultItems(supabase: SupabaseClient): Promise<AdminNotificationItem[]> {
   type NameRef = ProfileRef
   type TournamentRef = { title: string } | { title: string }[] | null
   type Row = {
