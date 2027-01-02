@@ -45,13 +45,20 @@ async function evidenceFromRows(admin: Admin, rows: Row[]): Promise<Map<string, 
   if (rows.length === 0) return new Map()
   const ids = rows.map((r) => r.id)
   const squadIds = rows.flatMap((r) => [r.team_a_id, r.team_b_id]).filter((id): id is string => !!id)
-  const [{ data: checkIns }, { data: reports }, { data: members }] = await Promise.all([
+  const [checkInRead, reportRead, memberRead] = await Promise.all([
     admin.from('match_check_ins').select('match_id, player_id').in('match_id', ids),
     admin.from('match_noshow_reports').select('match_id, reported_side, responded_at').in('match_id', ids),
     squadIds.length
       ? admin.from('squad_members').select('squad_id, player_id').in('squad_id', squadIds)
-      : Promise.resolve({ data: [] as { squad_id: string; player_id: string }[] }),
+      : Promise.resolve({ data: [] as { squad_id: string; player_id: string }[], error: null }),
   ])
+
+  // A failed read must not look like "nobody checked in": that would blame a player who was there.
+  const failed = [checkInRead, reportRead, memberRead].find((r) => r.error)
+  if (failed?.error) throw new Error(`walkover evidence unreadable: ${failed.error.message}`)
+  const checkIns = checkInRead.data
+  const reports = reportRead.data
+  const members = memberRead.data
 
   return new Map(
     rows.map((m) => {
@@ -99,7 +106,8 @@ export async function proposeWalkovers(admin: Admin, tournamentId?: string): Pro
   let proposed = 0
   for (const { proposal, row } of Array.from((await evidenceFromRows(admin, due)).values())) {
     if (!proposal || (proposal.side === row.walkover_proposed_side && proposal.reason === row.walkover_proposed_reason)) continue
-    await admin
+    // Re-check the match is still unplayed at the moment of writing.
+    const { data: written, error } = await admin
       .from('matches')
       .update({
         walkover_proposed_side: proposal.side,
@@ -107,7 +115,10 @@ export async function proposeWalkovers(admin: Admin, tournamentId?: string): Pro
         walkover_proposed_at: new Date().toISOString(),
       })
       .eq('id', row.id)
-    proposed += 1
+      .in('status', ['scheduled', 'live'])
+      .select('id')
+    if (error) throw new Error(`could not save a walkover proposal: ${error.message}`)
+    if (written?.length) proposed += 1
   }
   return { proposed }
 }

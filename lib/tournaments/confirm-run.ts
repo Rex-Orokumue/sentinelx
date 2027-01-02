@@ -13,6 +13,7 @@ type Admin = ReturnType<typeof createAdminClient>
 // transaction that refunds at most once.
 export async function runConfirmToPlay(admin: Admin, now: Date) {
   const counts = { asked: 0, reminded: 0, released: 0, needsAdmin: 0 }
+  const failures: string[] = []
   const { data: cups } = await admin
     .from('tournaments')
     .select('id, title, slug, tournament_start')
@@ -66,7 +67,11 @@ export async function runConfirmToPlay(admin: Admin, now: Date) {
         counts.reminded += 1
       } else if (step === 'release') {
         const { data, error } = await admin.rpc('release_unconfirmed_registration', { p_reg: e.id })
-        if (error) throw new Error(`release failed: ${error.message}`)
+        if (error) {
+          // One bad entry must not stop the rest; the run still reports failure at the end.
+          failures.push(`${e.id}: ${error.message}`)
+          continue
+        }
         const status = (data as { status: string }).status
         if (status === 'needs_admin') counts.needsAdmin += 1
         if (status !== 'released') continue
@@ -75,5 +80,6 @@ export async function runConfirmToPlay(admin: Admin, now: Date) {
       }
     }
   }
+  if (failures.length) throw new Error(`release failed for ${failures.length} entries: ${failures.join('; ')}`)
   return counts
 }

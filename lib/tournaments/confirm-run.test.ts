@@ -64,4 +64,13 @@ describe('runConfirmToPlay', () => {
     db.tournament_entrants = [{ id: 'e1', tournament_id: 't1' }]
     expect((await runConfirmToPlay(admin, now)).asked).toBe(0)
   })
+
+  it('keeps releasing the others when one release fails, then reports the failure', async () => {
+    const due = (id: string) => ({ id, tournament_id: 't1', player_id: `p${id}`, status: 'active', payment_status: 'paid', confirmed_at: null, confirm_requested_at: '2027-02-28T00:00:00.000Z' })
+    db.tournament_registrations = [due('r1'), due('r2')]
+    db.tournaments = [cup({ tournament_start: '2027-03-02T10:00:00.000Z' })]
+    rpc.mockResolvedValueOnce({ data: null, error: { message: 'boom' } }).mockResolvedValueOnce({ data: { status: 'released' }, error: null })
+    await expect(runConfirmToPlay(admin, now)).rejects.toThrow(/release failed for 1 entries/)
+    expect(rpc).toHaveBeenCalledTimes(2)
+  })
 })

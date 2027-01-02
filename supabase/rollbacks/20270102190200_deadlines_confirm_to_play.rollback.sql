@@ -1,5 +1,7 @@
 -- Run only after the app that uses these objects has been rolled back.
 -- Money already refunded by a release stays refunded: this does not undo ledger rows.
+BEGIN;
+
 DROP FUNCTION IF EXISTS public.accept_waitlist_offer(uuid, uuid);
 DROP FUNCTION IF EXISTS public.offer_waitlist_spot(uuid);
 DROP FUNCTION IF EXISTS public.release_unconfirmed_registration(uuid, text);
@@ -30,3 +32,5 @@ ALTER TABLE public.matches
   DROP COLUMN IF EXISTS walkover_proposed_reason, DROP COLUMN IF EXISTS walkover_proposed_at;
 -- The widened player_notifications_type_check is left in place: rows of the new types may exist.
 DELETE FROM public.cron_heartbeats WHERE job = 'confirm-to-play';
+
+COMMIT;

@@ -4,6 +4,7 @@ import { proposeWalkovers } from './walkover-sweep'
 type Row = Record<string, unknown>
 let db: Record<string, Row[]>
 const writes: { table: string; patch: Row }[] = []
+const failing = new Set<string>()
 
 function from(table: string) {
   const filters: ((r: Row) => boolean)[] = []
@@ -15,6 +16,7 @@ function from(table: string) {
   q.not = (c: string) => (filters.push((r) => r[c] != null), q)
   q.update = (p: Row) => ((patch = p), q)
   q.then = (resolve: (v: unknown) => void) => {
+    if (failing.has(table)) return resolve({ data: null, error: { message: 'read failed' } })
     const hit = (db[table] ?? []).filter((r) => filters.every((f) => f(r)))
     if (patch) {
       writes.push({ table, patch })
@@ -37,6 +39,7 @@ const match = (over: Row = {}): Row => ({
 
 beforeEach(() => {
   writes.length = 0
+  failing.clear()
   db = { matches: [match()], match_check_ins: [{ match_id: 'm1', player_id: 'pa' }], match_noshow_reports: [], squad_members: [] }
 })
 
@@ -81,5 +84,17 @@ describe('proposeWalkovers', () => {
     db.match_check_ins = [{ match_id: 'm1', player_id: 'b2' }]
     await proposeWalkovers(admin)
     expect(db.matches[0]).toMatchObject({ walkover_proposed_side: 'b' })
+  })
+
+  it('writes nothing when the check-ins cannot be read, instead of blaming a player', async () => {
+    failing.add('match_check_ins')
+    await expect(proposeWalkovers(admin)).rejects.toThrow(/unreadable/)
+    expect(writes).toHaveLength(0)
+  })
+
+  it('does not record a proposal for a match that is no longer open', async () => {
+    db.matches[0].status = 'completed'
+    expect(await proposeWalkovers(admin)).toEqual({ proposed: 0 })
+    expect(writes).toHaveLength(0)
   })
 })

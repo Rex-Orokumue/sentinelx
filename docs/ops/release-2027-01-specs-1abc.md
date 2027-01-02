@@ -7,6 +7,8 @@ Main already holds Spec 0, the league, the refund fix (PR 20), the credit form f
 ## Before you start
 
 - [ ] A fresh manual database copy, taken today, listed and stored (the Supabase plan has no backups). Steps: the database copy steps in the project chat.
+- [ ] **Check `max_players` on every open cup.** Registration now really stops at a full cup; before, a new player saw a full cup as open to the register action. Raise the limit on any cup that should still take players.
+- [ ] Know that **entries paid through Paystack before migration 3 cannot be refunded automatically** (no fee was recorded at payment). Confirm-to-play leaves them "waiting" for you to settle by hand, so turn it on only for cups whose registration opens after the migration.
 - [ ] `20270102180000_user_totals_view.sql` is already on production (it was applied 2027-01-02). The five files below sort after it.
 - [ ] Someone who speaks Pidgin has read the announcement text (`lib/tournaments/announcement-text.ts`) and `notifications.push.payoutLate` in `messages/pcm.json`. Not blocking; it can be fixed after release.
 - [ ] Read-only check in the production SQL editor. Expect one row whose definition lists the allowed sources inside `ARRAY[...]`. Keep a copy.
@@ -66,7 +68,7 @@ Files 1 to 4 came from the 1a/1b branch. Staging received file 3 in several piec
 
 ## Rolling back
 
-Roll the app back first (the newest `~/sentinelx-backup-*.tar.gz`), then unschedule both jobs, then run the rollback files **newest first** (5, 4, 3, 2, 1). Rollback 5 **destroys** templates, checklist ticks, settings and sponsor amounts. Rollbacks 1 to 4 delete time suggestions, opponent reports and no-show reports. Refunds and coins already paid stay paid: no rollback touches the wallet ledger or the `payout_make_good` value in the constraint. Before rolling back, deal with released entries (`release_reason` is not null): the old app lets them pay again for a place that stays removed. **The rollback files have not been run anywhere. Try them on staging before relying on them.**
+Roll the app back first (the newest `~/sentinelx-backup-*.tar.gz`), then unschedule both jobs, then run the rollback files **newest first** (5, 4, 3, 2, 1). Rollback 5 **destroys** templates, checklist ticks, settings and sponsor amounts. Rollbacks 1 to 4 delete time suggestions, opponent reports and no-show reports. Refunds and coins already paid stay paid: no rollback touches the wallet ledger or the `payout_make_good` value in the constraint. Before rolling back, deal with released entries (`release_reason` is not null): the old app lets them pay again for a place that stays removed. The five rollback files were run in this order (5 to 1) on staging inside a transaction that was then rolled back: they execute without error and staging is unchanged. They have not been run for real, and they drop data, so rehearse on a copy first.
 
 ## What is on after deploy
 
@@ -119,6 +121,8 @@ Every paid, released entry should show exactly one credit equal to what was paid
 - **Moderators can read `platform_settings`.** It holds the backup payer's id and one row per payout alert (withdrawal id and time, no amounts or names). Left as built ("staff read").
 - **Payout wording.** The help page and Terms say withdrawals take "1–5 business days"; `BalanceHeroCard` and `WithdrawalStatusPanel` say "within 24 hours". Left as it is; the 24-hour timer only pays a make-good when a request passes 24 hours.
 - **Moderators and the confirm-to-play switch.** The admin form hides the switches from moderators, but unlike `is_test` no database trigger enforces it, so a moderator calling the API directly could turn confirm-to-play on for a cup. Releases refund the player's own money, so this is not theft, but it is a grant question, left for Rex to decide.
+- A read error in the walkover sweep now stops the run instead of counting as "nobody checked in"; a proposal is only written while the match is still scheduled or live; one failed release no longer stops the others (the run still reports failure at the end).
+- Deferred, not fixed: no notice to a player when staff release them; squad cups ignore the confirmation box; referral rewards survive refunds; entrants can read staff confirmation notes; a deadline set before a match has a date is lost; the results queue omits the reported player's reply; long names push the match header off-screen on 375px.
 - `sponsor_name` and `sponsor_amount` are publicly readable, like the rest of the `tournaments` row.
 - If the database fails at the moment a late withdrawal is marked paid, the make-good is logged as failed and not retried.
 - `lib/supabase/types.ts` was rebuilt by combining the two branches' generated files and checked against a staging export (same tables, views and columns). Regenerate it from staging with the CLI to confirm there is no difference.
