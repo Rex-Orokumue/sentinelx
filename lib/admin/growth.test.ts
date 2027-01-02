@@ -10,7 +10,7 @@ vi.mock('@/lib/supabase/admin', () => ({
   createAdminClient: () => (calls.push('adminClient'), fakeSupabase(tables).client),
 }))
 
-import { loadGrowth } from './growth'
+import { loadGrowth, tournamentDataIssues } from './growth'
 import { ADMIN_NAV, visibleNav } from './nav'
 
 // Wednesday 30 December 2026. The Lagos week began on Monday the 28th.
@@ -74,10 +74,25 @@ describe('loadGrowth', () => {
 
   it('sums the funnel over the last four weeks and dates the events step', async () => {
     const s = await load()
-    expect(s.funnel).toMatchObject({ from: '2026-12-07', signupStarts: 13, confirmed: 23, profileCompleted: 18, enteredWithin7d: 12 })
+    // The funnel reads the same finished weeks as the "entered within 7 days" card, and shows newer weeks apart.
+    expect(s.funnel).toMatchObject({ from: '2026-11-30', to: '2026-12-20', weeks: 3, signupStarts: 0, confirmed: 26, profileCompleted: 21, enteredWithin7d: 16 })
+    expect(s.funnel.stillOpen).toEqual({ confirmed: 7, entered: 1 })
+    expect(s.funnel.enteredPct).toBe(s.thisWeek.enteredWithin7dPct)
     expect(s.eventsSince).toBe('2026-12-22')
-    // Events started inside the window, so starts to confirmed is not comparable yet.
+    // Events started after the window began, so starts to confirmed is not comparable yet.
     expect(s.funnel.confirmedPct).toBeNull()
+  })
+
+  it('returns the totals row, or null when the view has no row', async () => {
+    const withTotals = { ...seeded(), v_user_totals: [{ registered: 250, confirmed: 210, profile_completed: 190, entered_any: 120, active_7d: 40 }] }
+    expect((await load(withTotals)).totals).toEqual({ registered: 250, confirmed: 210, profileCompleted: 190, enteredAny: 120, active7d: 40 })
+    expect((await load()).totals).toBeNull()
+  })
+
+  it('gives a chronological 12-week series and marks weeks that are not settled', async () => {
+    const { series } = await load()
+    expect(series.map((p) => p.weekStart)).toEqual(['2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28'])
+    expect(series.map((p) => p.settled)).toEqual([true, true, true, false, false])
   })
 
   it('lists the latest cups first and averages their entries', async () => {
@@ -124,6 +139,32 @@ describe('loadGrowth', () => {
   })
 })
 
+describe('tournamentDataIssues', () => {
+  const t = (id: string, status: string, tournament_start: string | null) => ({ id, title: `Cup ${id}`, status, tournament_start })
+  const issues = (rows: ReturnType<typeof t>[]) => tournamentDataIssues(rows, NOW).map((i) => `${i.id}: ${i.problem}`)
+
+  it('catches a completed cup dated a year ahead', () => {
+    expect(issues([t('a', 'completed', '2027-12-20T00:00:00Z')])).toEqual(['a: Marked completed but starts on 2027-12-20, in the future. Check the year.'])
+  })
+  it('catches a far-future open cup, an implausibly old date and a missing date', () => {
+    expect(issues([t('b', 'registration_open', '2027-06-01T00:00:00Z')])[0]).toContain('more than 60 days away')
+    expect(issues([t('c', 'completed', '2002-12-20T00:00:00Z')])[0]).toContain('before 2024')
+    expect(issues([t('d', 'completed', null)])[0]).toContain('no start date')
+  })
+  it('catches a stale status only after a week has passed', () => {
+    expect(issues([t('e', 'registration_open', '2026-12-25T00:00:00Z')])).toHaveLength(0)
+    expect(issues([t('f', 'registration_open', '2026-09-27T00:00:00Z')])[0]).toContain('Update its status')
+  })
+  it('leaves drafts, cancelled cups and healthy cups alone', () => {
+    expect(issues([t('g', 'draft', null), t('h', 'cancelled', '2030-01-01T00:00:00Z'), t('i', 'completed', '2026-12-20T00:00:00Z'), t('j', 'registration_open', '2027-01-10T00:00:00Z')])).toEqual([])
+  })
+  it('appears on the page only when there is something to fix', async () => {
+    const load2 = (rows: Record<string, unknown>[]) => loadGrowth(fakeSupabase({ tournaments: rows }).client as never, NOW)
+    expect((await load2([])).dataIssues).toEqual([])
+    expect((await load2([t('a', 'completed', '2027-12-20T00:00:00Z')])).dataIssues).toHaveLength(1)
+  })
+})
+
 describe('/admin/growth', () => {
   let Page: () => Promise<React.ReactElement>
   beforeAll(async () => {
@@ -141,7 +182,7 @@ describe('/admin/growth', () => {
   it('shows the strict active count as the target, targets and the payout footnote', async () => {
     tables = seeded()
     const out = await html()
-    for (const text of ['Playing active', 'target metric', 'Entered active', 'from events (since collection began',
+    for (const text of ['Playing active', 'target metric', 'Entered active', 'Counted from visit events, collected since',
       'Test cups can’t be excluded from payout figures', 'Target 45%', 'Cup 20']) {
       expect(out).toContain(text)
     }
@@ -161,10 +202,22 @@ describe('/admin/growth', () => {
   it('says on screen what the sign-up figures count', async () => {
     tables = seeded()
     const out = await html()
-    expect(out).toContain('New sign-ups</dt>')
-    expect(out).toContain('Accounts that confirmed their email')
-    expect(out).toContain('Entered within 7 days</dt>')
-    expect(out).toContain('including fee-waived ones')
+    expect(out).toContain('Confirmed accounts created this week')
+    expect(out).toContain('the share that entered a cup within 7 days')
+    expect(out).toContain('the same weeks as the card above')
+    expect(out).toContain('Still open, not counted above')
+  })
+
+  it('shows totals and a data-check row with a link to the cup editor', async () => {
+    tables = {
+      ...seeded(),
+      v_user_totals: [{ registered: 250, confirmed: 210, profile_completed: 190, entered_any: 120, active_7d: 40 }],
+      tournaments: [{ id: 'abc', title: 'Cup X', status: 'completed', tournament_start: '2027-12-20T00:00:00Z' }],
+    }
+    const out = await html()
+    for (const text of ['Registered', '>250<', '84% of registered confirmed', 'Data checks', 'Cup X', '/admin/tournaments/abc/edit']) {
+      expect(out).toContain(text)
+    }
   })
 
   it('is in the nav for admins only', () => {

@@ -4378,6 +4378,17 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      v_user_totals: {
+        Row: {
+          active_7d: number | null
+          confirmed: number | null
+          entered_any: number | null
+          profile_completed: number | null
+          registered: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       v_weekly_active_players: {
         Row: {
           entered_active: number | null

@@ -1,6 +1,8 @@
 # Growth page clarity: totals, trends and plain wording
 
-Draft 2027-01-02. **Not approved.** Nothing here is built until Rex agrees it.
+Draft 2027-01-02. Rex asked for it to be built the same day (build on this branch). Changes from the draft while building:
+the page has no translation keys (it is English only), so no `messages/` changes; the "started-only" entry figure is not built,
+because the Data checks panel removes the cause; totals come from the new `v_user_totals` view.
 
 **Why:** the first live read of `/admin/growth` (Spec 0) left admins unable to explain the page. Three concrete problems
 came out of that read:
@@ -57,12 +59,11 @@ each bar and a text table underneath for screen readers.
 - a cup with paid entries that is excluded from the Cups list, with the reason.
 Each row links to that cup's admin page. The panel only reports; it never edits.
 
-**Wording.** Every label is rewritten once, with English first and the French and Pidgin keys updated in the same change
-(the repo has a translation test). The card format: title, big number, "counts: …", "covers: …".
+**Wording.** Every label is rewritten once. The page is English only. The card format: title, big number, "counts: …", "covers: …".
 
 ## Files expected to change
 `lib/admin/growth.ts` (+ `growth.test.ts`), `app/[locale]/admin/growth/page.tsx`, a new small chart component under
-`components/admin/`, `messages/{en,fr,pcm}.json`, one new timestamped migration for `v_user_totals` and the data-check
+`components/admin/`, one new timestamped migration for `v_user_totals` and the data-check
 view, and a rollback in `supabase/rollbacks/`.
 
 ## Release
