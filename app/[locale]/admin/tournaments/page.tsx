@@ -45,7 +45,7 @@ export default async function AdminTournamentsPage({ searchParams }: { searchPar
   let query = supabase
     .from('tournaments')
     .select(
-      'id, title, slug, status, tournament_type, game_id, card_image_url, max_players, registration_fee, prize_pool, registration_start, registration_end, tournament_start, tournament_end, games(name, icon_url, slug, category)',
+      'id, title, slug, status, is_test, tournament_type, game_id, card_image_url, max_players, registration_fee, prize_pool, registration_start, registration_end, tournament_start, tournament_end, games(name, icon_url, slug, category)',
     )
     .order('created_at', { ascending: false })
 
@@ -53,9 +53,9 @@ export default async function AdminTournamentsPage({ searchParams }: { searchPar
   if (statuses) query = query.in('status', statuses)
   if (selectedGame) query = query.eq('game_id', selectedGame.id)
 
-  const [{ data }, { data: paidRegs }, { data: disputedFinals }] = await Promise.all([
+  const [{ data }, { data: regs }, { data: disputedFinals }] = await Promise.all([
     query,
-    supabase.from('tournament_registrations').select('tournament_id').eq('payment_status', 'paid'),
+    supabase.from('tournament_registrations').select('tournament_id, payment_status'),
     supabase.from('matches').select('tournament_id').eq('round', 'final').eq('status', 'disputed'),
   ])
 
@@ -64,8 +64,12 @@ export default async function AdminTournamentsPage({ searchParams }: { searchPar
   )
 
   const paidCountByTournament = new Map<string, number>()
-  for (const r of (paidRegs as { tournament_id: string }[] | null) ?? []) {
-    paidCountByTournament.set(r.tournament_id, (paidCountByTournament.get(r.tournament_id) ?? 0) + 1)
+  const entryCountByTournament = new Map<string, number>()
+  for (const r of (regs as { tournament_id: string; payment_status: string }[] | null) ?? []) {
+    entryCountByTournament.set(r.tournament_id, (entryCountByTournament.get(r.tournament_id) ?? 0) + 1)
+    if (r.payment_status === 'paid') {
+      paidCountByTournament.set(r.tournament_id, (paidCountByTournament.get(r.tournament_id) ?? 0) + 1)
+    }
   }
 
   const rows: AdminTournamentRow[] = ((data as unknown[] | null) ?? []).map((raw) => {
@@ -74,6 +78,7 @@ export default async function AdminTournamentsPage({ searchParams }: { searchPar
       title: string
       slug: string
       status: string
+      is_test: boolean
       tournament_type: string
       game_id: string | null
       card_image_url: string | null
@@ -108,7 +113,9 @@ export default async function AdminTournamentsPage({ searchParams }: { searchPar
           t.tournament_end,
         ],
       }),
+      isHidden: t.is_test,
       paidRegistrations: paidCountByTournament.get(t.id) ?? 0,
+      hasEntries: (entryCountByTournament.get(t.id) ?? 0) > 0,
       hasDisputedFinal: disputedFinalTournaments.has(t.id),
     }
   })

@@ -157,15 +157,58 @@ export async function deleteTournament(
     .eq('id', id)
     .maybeSingle()
   if (!current) return { error: 'Tournament not found.' }
-  // Server-side guard: the ON DELETE CASCADE is safe ONLY because deletion is
-  // unreachable outside draft (no paid registrations / matches / results / SEO).
-  if (current.status !== 'draft') return { error: 'Only draft tournaments can be deleted.' }
+
+  // Server-side guard: a cup can be deleted only while nobody has entered it
+  // (any payment status, any registration status) and it has no matches. This is
+  // what makes the ON DELETE CASCADE safe: no payments, results or SX Score
+  // history can be attached to it. Anything else is deactivated instead.
+  const [{ count: regs, error: regErr }, { count: matches, error: matchErr }] = await Promise.all([
+    supabase.from('tournament_registrations').select('id', { count: 'exact', head: true }).eq('tournament_id', id),
+    supabase.from('matches').select('id', { count: 'exact', head: true }).eq('tournament_id', id),
+  ])
+  if (regErr || matchErr || regs == null || matches == null) {
+    return { error: 'Could not check the tournament for entries. Nothing was deleted.' }
+  }
+  if (regs > 0 || matches > 0) {
+    return { error: 'This tournament has entries or matches, so it cannot be deleted. Deactivate it instead.' }
+  }
 
   const { error } = await supabase.from('tournaments').delete().eq('id', id)
   if (error) return { error: 'Could not delete the tournament.' }
 
   revalidatePath('/admin/tournaments')
   revalidatePath('/tournaments')
+  revalidatePath('/')
+  revalidatePath('/sitemap.xml')
+  return { success: true }
+}
+
+// Deactivate (hidden = true) or reactivate (hidden = false) a cup. Deactivating
+// sets `is_test`, which every public list, count, ranking, profile, sitemap and
+// metadata path already filters on, so the cup vanishes from them and from the
+// totals. Nothing is deleted and no money, SX Score, wins or coins are touched.
+// A database trigger (guard_tournament_is_test) also refuses non-admin writes.
+export async function setTournamentHidden(
+  _prev: TournamentFormState,
+  formData: FormData,
+): Promise<TournamentFormState> {
+  await requireAdmin()
+  const id = String(formData.get('id') ?? '')
+  if (!id) return { error: 'Missing tournament.' }
+  const hidden = formData.get('hidden') === 'true'
+
+  const supabase = createClient()
+  const { data: current } = await supabase.from('tournaments').select('slug').eq('id', id).maybeSingle()
+  if (!current) return { error: 'Tournament not found.' }
+
+  const { error } = await supabase.from('tournaments').update({ is_test: hidden }).eq('id', id)
+  if (error) return { error: hidden ? 'Could not deactivate the tournament.' : 'Could not reactivate the tournament.' }
+
+  revalidatePath('/admin/tournaments')
+  revalidatePath('/tournaments')
+  revalidatePath(`/tournaments/${current.slug}`)
+  revalidatePath('/')
+  revalidatePath('/sitemap.xml')
   return { success: true }
 }
 

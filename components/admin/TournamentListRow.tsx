@@ -2,15 +2,14 @@
 import Link from 'next/link'
 import { useFormState, useFormStatus } from 'react-dom'
 import {
-  deleteTournament,
   openRegistration,
-  type TournamentFormState,
   type PublishState,
 } from '@/lib/tournaments/admin-actions'
 import { CancelTournamentButton } from './CancelTournamentButton'
 import { CloseWithoutWinnerButton } from './CloseWithoutWinnerButton'
 import { GameBadge } from '@/components/game/GameBadge'
-import { SubmitButton } from '@/components/ui/submit-button'
+import { HideTournamentButton } from './HideTournamentButton'
+import { DeleteTournamentButton } from './DeleteTournamentButton'
 
 function OpenRegistrationButton({ canPublish }: { canPublish: boolean }) {
   const { pending } = useFormStatus()
@@ -34,6 +33,8 @@ export interface AdminTournamentRow {
   gameIconUrl: string | null
   gameCategory: string | null
   publishBlockers: string[] // from missingForPublish; only meaningful when status === 'draft'
+  isHidden: boolean // deactivated: left out of public lists and totals (tournaments.is_test)
+  hasEntries: boolean // any registration at all; a cup with none can be deleted
   paidRegistrations: number
   acceptsInvitations: boolean // Masters / Champions Cup: shows the Invitations shortcut
   hasDisputedFinal: boolean // true when this tournament's final match is status 'disputed'
@@ -49,17 +50,13 @@ const STATUS: Record<string, string> = {
 
 export function TournamentListRow({ t, isAdmin }: { t: AdminTournamentRow; isAdmin: boolean }) {
   const [openState, openAction] = useFormState<PublishState, FormData>(openRegistration, undefined)
-  const [delState, delAction] = useFormState<TournamentFormState, FormData>(
-    deleteTournament,
-    undefined,
-  )
   const isDraft = t.status === 'draft'
   const canPublish = isDraft && t.publishBlockers.length === 0
   const canCancel = isAdmin && ['registration_open', 'registration_closed', 'active'].includes(t.status)
   const canCloseWithoutWinner = isAdmin && t.status === 'active' && t.hasDisputedFinal
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+    <div className={`rounded-2xl border border-slate-800 bg-slate-900 p-4 ${t.isHidden ? 'opacity-70' : ''}`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
           <GameBadge
@@ -76,6 +73,11 @@ export function TournamentListRow({ t, isAdmin }: { t: AdminTournamentRow; isAdm
               <span className={STATUS[t.status] ?? 'text-slate-400'}>
                 {t.status.replace(/_/g, ' ')}
               </span>
+              {t.isHidden && (
+                <span className="ml-2 rounded-full border border-amber-500/40 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-400">
+                  Deactivated
+                </span>
+              )}
             </p>
           </div>
         </div>
@@ -124,17 +126,16 @@ export function TournamentListRow({ t, isAdmin }: { t: AdminTournamentRow; isAdm
               <OpenRegistrationButton canPublish={canPublish} />
             </form>
           )}
-          {isDraft && isAdmin && (
-            <form action={delAction}>
-              <input type="hidden" name="id" value={t.id} />
-              <SubmitButton
-                pendingLabel="Deleting…"
-                className="rounded-lg border border-red-500/40 px-3 py-1.5 text-xs font-bold text-red-400 hover:bg-red-500/10"
-              >
-                Delete
-              </SubmitButton>
-            </form>
+          {isAdmin && (
+            <HideTournamentButton
+              id={t.id}
+              title={t.title}
+              isHidden={t.isHidden}
+              status={t.status}
+              paidRegistrations={t.paidRegistrations}
+            />
           )}
+          {isAdmin && !t.hasEntries && <DeleteTournamentButton id={t.id} title={t.title} />}
           {canCloseWithoutWinner && <CloseWithoutWinnerButton id={t.id} title={t.title} />}
           {canCancel && (
             <CancelTournamentButton id={t.id} title={t.title} paidRegistrations={t.paidRegistrations} />
@@ -153,7 +154,6 @@ export function TournamentListRow({ t, isAdmin }: { t: AdminTournamentRow; isAdm
         </p>
       )}
       {openState?.error && <p className="mt-2 text-xs text-red-400">{openState.error}</p>}
-      {delState?.error && <p className="mt-2 text-xs text-red-400">{delState.error}</p>}
     </div>
   )
 }
