@@ -1,5 +1,6 @@
 'use client'
 import { useFormState, useFormStatus } from 'react-dom'
+import { useTranslations } from 'next-intl'
 import { checkInToMatch, type CheckInState } from '@/lib/matches/check-in-actions'
 
 function SubmitButton() {
@@ -20,12 +21,17 @@ export function CheckInPanel({
   alreadyCheckedIn,
   opponentCheckedIn,
   opponentName,
+  timeWindow,
 }: {
   matchId: string
   alreadyCheckedIn: boolean
   opponentCheckedIn: boolean
   opponentName: string
+  // Set only when the cup applies the agreed-time window; `time` is the WAT
+  // opening time before it opens and the closing time while it is open.
+  timeWindow?: { state: 'too_early' | 'open' | 'closed'; time: string } | null
 }) {
+  const t = useTranslations('matchScheduling')
   const [state, action] = useFormState<CheckInState, FormData>(checkInToMatch, undefined)
   const checkedIn = alreadyCheckedIn || state?.success === true
 
@@ -37,6 +43,16 @@ export function CheckInPanel({
         uses to award you the win.
       </p>
 
+      {timeWindow && !checkedIn && (
+        <p className={`mt-3 text-xs font-bold ${timeWindow.state === 'closed' ? 'text-amber-400' : 'text-slate-300'}`}>
+          {timeWindow.state === 'too_early'
+            ? t('checkInOpens', { time: timeWindow.time })
+            : timeWindow.state === 'open'
+              ? t('checkInUntil', { time: timeWindow.time })
+              : t('checkInClosed')}
+        </p>
+      )}
+
       <p className="mt-3 text-xs">
         <span className={opponentCheckedIn ? 'text-emerald-400' : 'text-slate-500'}>
           {opponentCheckedIn ? `✓ ${opponentName} has checked in` : `${opponentName} hasn't checked in yet`}
@@ -47,7 +63,7 @@ export function CheckInPanel({
         <p className="mt-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-center text-sm font-bold text-emerald-400">
           ✓ You&apos;re checked in
         </p>
-      ) : (
+      ) : timeWindow?.state === 'closed' ? null : (
         <form action={action} className="mt-3">
           <input type="hidden" name="matchId" value={matchId} />
           {state?.error && <p className="mb-2 text-center text-sm text-red-400">{state.error}</p>}

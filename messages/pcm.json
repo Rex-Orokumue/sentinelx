@@ -952,5 +952,44 @@
     "linkingUnavailable": "This one no dey work now. Abeg contact support.",
     "genericError": "Something happen. Abeg try again.",
     "networkError": "No network. Check your connection and try again."
+  },
+  "matchScheduling": {
+    "title": "Agree time",
+    "suggestIntro": "Pick up to three time.",
+    "custom": "Pick another time (WAT)",
+    "send": "Send am to {opponent}",
+    "waiting": "You don suggest these time. We dey wait for {opponent}.",
+    "withdraw": "Withdraw",
+    "received": "{opponent} suggest these time. Pick one.",
+    "accept": "Accept",
+    "decline": "None dey work — suggest another time",
+    "agreed": "Match go start {when} WAT",
+    "change": "Change time",
+    "locked": "Check-in don open, so this time don fix.",
+    "limit": "Una don use all the suggestion for this match. Contact admin make e set the time.",
+    "captainOnly": "Na only your squad captain fit agree the time.",
+    "steps": {
+      "agree": "Agree time",
+      "checkIn": "Check in",
+      "play": "Play",
+      "submit": "Send result"
+    },
+    "checkInOpens": "Check-in go open {time} WAT",
+    "checkInUntil": "Check-in dey open until {time} WAT",
+    "checkInClosed": "Check-in don close for this time. Contact admin.",
+    "errors": {
+      "login_required": "Abeg log in first.",
+      "not_found": "We no see the match.",
+      "not_participant": "You no dey play this match.",
+      "not_captain": "Na only your squad captain fit do am.",
+      "not_schedulable": "You no fit schedule this match.",
+      "locked": "Check-in don open, so the time don fix.",
+      "limit_reached": "You don use all your suggestion. Accept one of their own or contact admin.",
+      "bad_slots": "Pick one to three time inside the match window, at least 30 minutes from now.",
+      "not_pending": "Dem don answer those time already. Refresh the page.",
+      "expired": "Those time don expire.",
+      "own_proposal": "You no fit accept your own suggestion.",
+      "failed": "Something spoil. Try again."
+    }
   }
 }

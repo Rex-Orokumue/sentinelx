@@ -952,5 +952,44 @@
     "linkingUnavailable": "Cette option n'est pas disponible pour le moment. Veuillez contacter le support.",
     "genericError": "Une erreur s'est produite. Veuillez réessayer.",
     "networkError": "Pas de connexion. Vérifiez votre réseau et réessayez."
+  },
+  "matchScheduling": {
+    "title": "Fixer une heure",
+    "suggestIntro": "Choisissez jusqu’à trois horaires.",
+    "custom": "Choisir une autre heure (WAT)",
+    "send": "Envoyer à {opponent}",
+    "waiting": "Vous avez proposé ces horaires. En attente de {opponent}.",
+    "withdraw": "Retirer",
+    "received": "{opponent} a proposé ces horaires. Choisissez-en un.",
+    "accept": "Accepter",
+    "decline": "Aucun ne convient — proposer d’autres horaires",
+    "agreed": "Coup d’envoi {when} WAT",
+    "change": "Changer l’heure",
+    "locked": "Le pointage est ouvert, cette heure est donc fixée.",
+    "limit": "Toutes les propositions pour ce match ont été utilisées. Contactez un administrateur pour fixer l’heure.",
+    "captainOnly": "Seul le capitaine de votre équipe peut fixer l’heure.",
+    "steps": {
+      "agree": "Fixer l’heure",
+      "checkIn": "Pointer",
+      "play": "Jouer",
+      "submit": "Envoyer le score"
+    },
+    "checkInOpens": "Le pointage ouvre à {time} WAT",
+    "checkInUntil": "Le pointage est ouvert jusqu’à {time} WAT",
+    "checkInClosed": "Le pointage est fermé pour cet horaire. Contactez un administrateur.",
+    "errors": {
+      "login_required": "Veuillez d’abord vous connecter.",
+      "not_found": "Match introuvable.",
+      "not_participant": "Vous ne jouez pas ce match.",
+      "not_captain": "Seul le capitaine de votre équipe peut le faire.",
+      "not_schedulable": "Ce match ne peut pas être programmé.",
+      "locked": "Le pointage est ouvert, l’heure est donc fixée.",
+      "limit_reached": "Vous avez utilisé toutes vos propositions. Acceptez-en une ou contactez un administrateur.",
+      "bad_slots": "Choisissez un à trois horaires dans la fenêtre du match, au moins 30 minutes à l’avance.",
+      "not_pending": "Ces horaires ont déjà reçu une réponse. Actualisez la page.",
+      "expired": "Ces horaires ont expiré.",
+      "own_proposal": "Vous ne pouvez pas accepter votre propre proposition.",
+      "failed": "Une erreur s’est produite. Veuillez réessayer."
+    }
   }
 }

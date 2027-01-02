@@ -952,5 +952,44 @@
     "linkingUnavailable": "This isn't available right now. Please contact support.",
     "genericError": "Something went wrong. Please try again.",
     "networkError": "No connection. Check your network and try again."
+  },
+  "matchScheduling": {
+    "title": "Agree a time",
+    "suggestIntro": "Pick up to three times.",
+    "custom": "Pick another time (WAT)",
+    "send": "Send to {opponent}",
+    "waiting": "You suggested these times. Waiting for {opponent}.",
+    "withdraw": "Withdraw",
+    "received": "{opponent} suggested these times. Pick one.",
+    "accept": "Accept",
+    "decline": "None work — suggest other times",
+    "agreed": "Kick-off {when} WAT",
+    "change": "Change time",
+    "locked": "Check-in has opened, so this time is fixed.",
+    "limit": "All suggestions for this match are used. Contact an admin to set the time.",
+    "captainOnly": "Only your squad captain can agree the time.",
+    "steps": {
+      "agree": "Agree time",
+      "checkIn": "Check in",
+      "play": "Play",
+      "submit": "Submit result"
+    },
+    "checkInOpens": "Check-in opens {time} WAT",
+    "checkInUntil": "Check-in is open until {time} WAT",
+    "checkInClosed": "Check-in has closed for this time. Contact an admin.",
+    "errors": {
+      "login_required": "Please log in first.",
+      "not_found": "Match not found.",
+      "not_participant": "You're not playing in this match.",
+      "not_captain": "Only your squad captain can do this.",
+      "not_schedulable": "This match cannot be scheduled.",
+      "locked": "Check-in has opened, so the time is fixed.",
+      "limit_reached": "You've used all your suggestions. Accept one of theirs or contact an admin.",
+      "bad_slots": "Pick one to three times inside the match window, at least 30 minutes from now.",
+      "not_pending": "Those times were already answered. Refresh the page.",
+      "expired": "Those times have expired.",
+      "own_proposal": "You can't accept your own suggestion.",
+      "failed": "Something went wrong. Please try again."
+    }
   }
 }

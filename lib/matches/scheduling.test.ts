@@ -7,6 +7,8 @@ import {
   expireStale,
   canProposeMore,
   canShowOpponentNumber,
+  deriveSchedulingView,
+  currentMatchStep,
   type Proposal,
 } from './scheduling'
 
@@ -130,5 +132,42 @@ describe('canShowOpponentNumber', () => {
     [true, true, false],
   ])('blocked=%s hideForMinors=%s -> %s', (blockedEitherWay, hideForMinors, shown) => {
     expect(canShowOpponentNumber({ blockedEitherWay, hideForMinors })).toBe(shown)
+  })
+})
+
+describe('deriveSchedulingView', () => {
+  const base = { side: 'a' as const, agreedAt: null, now: at('2027-03-05T09:00:00.000Z') }
+  const mine = p('1', 's1')
+  const theirs = p('2', 's2', { side: 'b' })
+
+  it('walks none → waiting / received → agreed → locked', () => {
+    expect(deriveSchedulingView({ ...base, proposals: [] }).view).toBe('none')
+    expect(deriveSchedulingView({ ...base, proposals: [mine] })).toMatchObject({ view: 'waiting', pending: [mine] })
+    expect(deriveSchedulingView({ ...base, proposals: [theirs] })).toMatchObject({ view: 'received', pending: [theirs] })
+    const agreedAt = '2027-03-05T19:00:00.000Z'
+    expect(deriveSchedulingView({ ...base, proposals: [], agreedAt }).view).toBe('agreed')
+    expect(deriveSchedulingView({ ...base, proposals: [theirs], agreedAt }).view).toBe('received')
+    expect(deriveSchedulingView({ ...base, proposals: [], agreedAt, now: at('2027-03-05T18:45:00.000Z') }).view).toBe('locked')
+  })
+
+  it('ignores expired sets and reports the per-side limit', () => {
+    const old = p('1', 's1', { createdAt: '2027-03-03T00:00:00.000Z' })
+    expect(deriveSchedulingView({ ...base, proposals: [old] }).view).toBe('none')
+    const three = ['s1', 's2', 's3'].map((s, i) => p(String(i), s, { status: 'superseded' }))
+    expect(deriveSchedulingView({ ...base, proposals: three }).limitReached).toBe(true)
+    expect(deriveSchedulingView({ ...base, side: 'b', proposals: three }).limitReached).toBe(false)
+  })
+})
+
+describe('currentMatchStep', () => {
+  const agreedAt = '2027-03-05T19:00:00.000Z'
+  const base = { agreedAt: null as string | null, checkedIn: false, submitted: false, now: at('2027-03-05T18:00:00.000Z') }
+  it('moves through agree, check in, play, submit', () => {
+    expect(currentMatchStep(base)).toBe('agree')
+    expect(currentMatchStep({ ...base, agreedAt })).toBe('checkIn')
+    expect(currentMatchStep({ ...base, agreedAt, checkedIn: true })).toBe('play')
+    expect(currentMatchStep({ ...base, checkedIn: true })).toBe('play')
+    expect(currentMatchStep({ ...base, agreedAt, checkedIn: true, now: at('2027-03-05T19:31:00.000Z') })).toBe('submit')
+    expect(currentMatchStep({ ...base, submitted: true })).toBe('submit')
   })
 })

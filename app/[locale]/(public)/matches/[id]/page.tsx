@@ -8,13 +8,19 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { VideoEmbed } from '@/components/match/VideoEmbed'
 import { ResultSubmissionForm } from '@/components/match/ResultSubmissionForm'
 import { CheckInPanel } from '@/components/match/CheckInPanel'
+import { AgreeTimeCard, type AgreeTimeCardProps } from '@/components/match/AgreeTimeCard'
+import { MatchStepBar } from '@/components/match/MatchStepBar'
+import { getMatchScheduling } from '@/lib/matches/scheduling-view'
+import { checkInTiming, checkInWindow, effectiveAgreedAt } from '@/lib/matches/check-in'
+import { currentMatchStep } from '@/lib/matches/scheduling'
+import { PLATFORM_TIMEZONE } from '@/lib/time/zone'
 import { buildMetadata, hiddenMetadata } from '@/lib/seo/metadata'
 import type { Locale } from '@/i18n/locales'
 import { SITE_URL } from '@/lib/seo/site'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { buildMatchJsonLd } from '@/lib/seo/schema/event'
 import { buildBreadcrumbJsonLd } from '@/lib/seo/schema/breadcrumb'
-import { formatFixtureDate } from '@/lib/format'
+import { formatDateTime, formatFixtureDate } from '@/lib/format'
 import { resolveBackLink } from '@/lib/nav/back-link'
 import { buildRecordingWhatsAppUrl } from '@/lib/matches/recording-whatsapp'
 import { opponentDisplayName } from '@/lib/matches/opponent'
@@ -36,10 +42,15 @@ type ProfileRef = {
   membership_tier: string | null
   equipped_avatar_border: string | null
 } | null
-type SquadRef = { id: string; name: string } | { id: string; name: string }[] | null
+type Squad = { id: string; name: string; captain_id: string }
+type SquadRef = Squad | Squad[] | null
 
 function nameOf(p: ProfileRef): string {
   return p?.display_name ?? p?.username ?? 'TBD'
+}
+
+function formatWatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: PLATFORM_TIMEZONE })
 }
 
 // player_b's slot, bye-aware: an empty slot on a bye match reads "BYE", not "TBD".
@@ -47,7 +58,7 @@ function opponentName(m: { player_b: ProfileRef; status: string }): string {
   return opponentDisplayName(m.player_b?.display_name ?? m.player_b?.username, m.status)
 }
 
-function firstSquad(s: SquadRef): { id: string; name: string } | null {
+function firstSquad(s: SquadRef): Squad | null {
   return Array.isArray(s) ? s[0] ?? null : s
 }
 // A team match's side, in the shape the page's per-side JSX already renders:
@@ -81,11 +92,11 @@ const STATUS: Record<string, { label: string; cls: string }> = {
 
 const MATCH_SELECT =
   'id, round, status, score_a, score_b, scheduled_at, is_full_day, youtube_stream_url, replay_url, player_a_id, player_b_id, team_a_id, team_b_id, ' +
-  'tournaments(title, slug, is_test, card_image_url, games(name, icon_url, slug, category)), ' +
+  'agreed_at, tournaments(title, slug, is_test, card_image_url, use_agreed_time, round_gap_days, games(name, icon_url, slug, category)), ' +
   'player_a:profiles!matches_player_a_id_fkey(username, display_name, avatar_url, membership_tier, equipped_avatar_border), ' +
   'player_b:profiles!matches_player_b_id_fkey(username, display_name, avatar_url, membership_tier, equipped_avatar_border), ' +
-  'team_a:squads!matches_team_a_id_fkey(id, name), ' +
-  'team_b:squads!matches_team_b_id_fkey(id, name)'
+  'team_a:squads!matches_team_a_id_fkey(id, name, captain_id), ' +
+  'team_b:squads!matches_team_b_id_fkey(id, name, captain_id)'
 
 type MatchRow = {
   id: string
@@ -95,6 +106,7 @@ type MatchRow = {
   score_b: number | null
   scheduled_at: string | null
   is_full_day: boolean
+  agreed_at: string | null
   youtube_stream_url: string | null
   replay_url: string | null
   player_a_id: string | null
@@ -107,6 +119,8 @@ type MatchRow = {
         slug: string
         is_test: boolean
         card_image_url: string | null
+        use_agreed_time: boolean
+        round_gap_days: number
         games: MatchGameRef | MatchGameRef[]
       }
     | null
@@ -281,9 +295,39 @@ export default async function MatchCentrePage({
     myOpponentDisplayName = user?.id === m.player_a_id ? opponentName(m) : nameOf(m.player_a)
   }
   // Shown while the match is still open — once it's resolved there's nothing
-  // left to be present for.
-  const showCheckIn =
-    isParticipant && dayReached && (m.status === 'scheduled' || m.status === 'live')
+  // left to be present for. An agreed time can open check-in before the day does.
+  const open = m.status === 'scheduled' || m.status === 'live'
+  const now = new Date()
+  const windowedAt = effectiveAgreedAt({ agreed_at: m.agreed_at, tournament: m.tournaments })
+  const showCheckIn = isParticipant && open && (dayReached || !!windowedAt)
+  let timeWindow: { state: 'too_early' | 'open' | 'closed'; time: string } | null = null
+  if (windowedAt) {
+    const state = checkInTiming(windowedAt, now)
+    const { opensAt, closesAt } = checkInWindow(windowedAt)
+    timeWindow = { state, time: formatWatTime(state === 'too_early' ? opensAt : closesAt) }
+  }
+
+  // Agreeing a time is for the two sides only; spectators see the result of it.
+  const scheduling =
+    isParticipant && open && m.scheduled_at && m.tournaments && (m.player_b_id || m.team_b_id)
+      ? await getMatchScheduling(supabase, {
+          userId: user!.id,
+          now,
+          match: {
+            id: m.id,
+            scheduledAt: m.scheduled_at,
+            agreedAt: m.agreed_at,
+            roundGapDays: m.tournaments.round_gap_days,
+            playerAId: m.player_a_id,
+            playerBId: m.player_b_id,
+            captainAId: firstSquad(m.team_a)?.captain_id ?? null,
+            captainBId: firstSquad(m.team_b)?.captain_id ?? null,
+          },
+        })
+      : null
+  const cardProps: AgreeTimeCardProps | null = scheduling
+    ? { matchId: m.id, opponentName: myOpponentDisplayName, ...scheduling.card }
+    : null
 
   const { data: wagerRows } = await supabase
     .from('match_wagers')
@@ -378,10 +422,16 @@ export default async function MatchCentrePage({
             {game.name}
           </p>
         )}
-        {formatFixtureDate(m.scheduled_at, m.is_full_day) && (
+        {m.agreed_at ? (
           <p className="mb-3 text-center text-xs font-semibold text-slate-400">
-            {formatFixtureDate(m.scheduled_at, m.is_full_day)}
+            Kick-off {formatDateTime(m.agreed_at)} WAT
           </p>
+        ) : (
+          formatFixtureDate(m.scheduled_at, m.is_full_day) && (
+            <p className="mb-3 text-center text-xs font-semibold text-slate-400">
+              {formatFixtureDate(m.scheduled_at, m.is_full_day)}
+            </p>
+          )
         )}
         <div className="flex items-center justify-between gap-4">
           <div className="flex flex-1 flex-col items-center gap-2 sm:flex-row sm:justify-end">
@@ -460,6 +510,14 @@ export default async function MatchCentrePage({
         />
       )}
 
+      {isParticipant && open && (
+        <MatchStepBar
+          current={currentMatchStep({ agreedAt: m.agreed_at, checkedIn: iCheckedIn, submitted: !!myResult, now })}
+        />
+      )}
+
+      {cardProps && <AgreeTimeCard {...cardProps} />}
+
       {/* Participant: presence, before any result exists to submit */}
       {showCheckIn && (
         <CheckInPanel
@@ -467,6 +525,7 @@ export default async function MatchCentrePage({
           alreadyCheckedIn={iCheckedIn}
           opponentCheckedIn={opponentCheckedIn}
           opponentName={myOpponentDisplayName}
+          timeWindow={timeWindow}
         />
       )}
 

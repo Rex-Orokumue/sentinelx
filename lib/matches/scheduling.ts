@@ -4,6 +4,7 @@
 // in step.
 import { fromDateTimeLocal, toDateTimeLocal } from '@/lib/format'
 import { addRoundGapDays } from '@/lib/tournaments/round-schedule'
+import { checkInTiming } from './check-in'
 
 export const MIN_NOTICE_MIN = 30
 export const MAX_SLOTS_PER_SET = 3
@@ -134,4 +135,39 @@ export function canProposeMore(list: Proposal[], side: 'a' | 'b'): boolean {
 // question; it is always false today.
 export function canShowOpponentNumber(args: { blockedEitherWay: boolean; hideForMinors: boolean }): boolean {
   return !args.blockedEitherWay && !args.hideForMinors
+}
+
+// What the Agree-a-time card should show this viewer.
+export type SchedulingView = 'none' | 'waiting' | 'received' | 'agreed' | 'locked'
+
+export function deriveSchedulingView(args: {
+  proposals: Proposal[]
+  side: 'a' | 'b'
+  agreedAt: string | null
+  now: Date
+}): { view: SchedulingView; pending: Proposal[]; limitReached: boolean } {
+  const live = expireStale(args.proposals, args.now)
+  const pending = live.filter((p) => p.status === 'pending')
+  const limitReached = !canProposeMore(live, args.side)
+  const result = (view: SchedulingView) => ({ view, pending, limitReached })
+
+  // Once check-in has opened the agreed time cannot move.
+  if (args.agreedAt && checkInTiming(args.agreedAt, args.now) !== 'too_early') return result('locked')
+  if (pending.length > 0) return result(pending[0].side === args.side ? 'waiting' : 'received')
+  return result(args.agreedAt ? 'agreed' : 'none')
+}
+
+export type MatchStep = 'agree' | 'checkIn' | 'play' | 'submit'
+
+// The step the Match Room highlights for a participant.
+export function currentMatchStep(args: {
+  agreedAt: string | null
+  checkedIn: boolean
+  submitted: boolean
+  now: Date
+}): MatchStep {
+  if (args.submitted) return 'submit'
+  if (!args.checkedIn) return args.agreedAt ? 'checkIn' : 'agree'
+  if (args.agreedAt && checkInTiming(args.agreedAt, args.now) === 'closed') return 'submit'
+  return 'play'
 }
