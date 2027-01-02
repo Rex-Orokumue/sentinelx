@@ -70,6 +70,7 @@ export default async function EditTournamentPage({ params }: { params: { id: str
     bannerUrl: t.banner_url ?? '',
     cardImageUrl: t.card_image_url ?? '',
     registrationFee: moneyStr(t.registration_fee),
+    acceptsCoins: t.accepts_coins,
     prizePool: moneyStr(t.prize_pool),
     maxPlayers: t.max_players == null ? '' : String(t.max_players),
     registrationStart: toLocalInput(t.registration_start),

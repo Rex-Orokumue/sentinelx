@@ -22,6 +22,7 @@ export interface TournamentFormValues {
   bannerUrl: string
   cardImageUrl: string
   registrationFee: string
+  acceptsCoins: boolean
   prizePool: string
   maxPlayers: string
   registrationStart: string
@@ -529,6 +530,21 @@ export function TournamentForm({
           defaultValue={initial.prizeThird}
         />
       </div>
+      <label className="flex items-start gap-2 text-sm text-slate-300">
+        <input
+          type="checkbox"
+          name="acceptsCoins"
+          value="true"
+          defaultChecked={initial.acceptsCoins}
+          className="mt-0.5 accent-violet-600"
+        />
+        <span>
+          Accept SX Coins for entry
+          <span className="mt-0.5 block text-xs text-slate-500">
+            Players can use coins for a discount or free entry. Only offered when the fee is ₦500 or more.
+          </span>
+        </span>
+      </label>
       <p className="text-xs text-slate-500">
         Leave 2nd/3rd blank for winner-take-all (1st gets the full prize pool). Set both to split
         the pool — 1st automatically gets prize pool minus 2nd and 3rd.

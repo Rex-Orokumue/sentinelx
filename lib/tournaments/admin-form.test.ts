@@ -219,3 +219,13 @@ describe('parseForm — mode, format, map, rules, match type', () => {
     expect(parseForm(fd).success).toBe(false)
   })
 })
+
+// An unticked checkbox posts nothing at all, so "absent" has to mean off.
+describe('parseForm — Accept SX Coins', () => {
+  it.each([['true', true], [null, false]])('posted %s saves %s', (posted, expected) => {
+    const fd = footballForm()
+    if (posted) fd.set('acceptsCoins', posted)
+    const r = parseForm(fd)
+    expect(r.success && r.data.acceptsCoins).toBe(expected)
+  })
+})

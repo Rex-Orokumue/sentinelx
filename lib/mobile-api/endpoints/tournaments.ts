@@ -50,7 +50,7 @@ const REGISTER_ERROR_STATUS: Record<RegisterErrorCode, number> = {
   needs_username: 400, tournament_not_found: 404, rules_agreement_required: 400,
   already_registered: 409, tournament_full: 409, invitation_only: 403, registration_closed: 409,
   squads_not_available: 400, squad_not_found: 404, squad_not_accepting_members: 409, squad_full: 409,
-  insufficient_coins: 400, registration_failed: 500, payment_init_failed: 502,
+  coins_not_accepted: 400, insufficient_coins: 400, registration_failed: 500, payment_init_failed: 502,
 }
 const REGISTER_ERROR_MESSAGE: Record<RegisterErrorCode, string> = {
   needs_username: 'Claim a username before registering.',
@@ -64,6 +64,7 @@ const REGISTER_ERROR_MESSAGE: Record<RegisterErrorCode, string> = {
   squad_not_found: 'That squad no longer exists for this tournament.',
   squad_not_accepting_members: 'That squad is no longer accepting members.',
   squad_full: 'That squad is already full.',
+  coins_not_accepted: 'This tournament does not accept SX Coins.',
   insufficient_coins: 'Not enough SX Coins for this discount.',
   registration_failed: 'Could not complete registration. Please try again.',
   payment_init_failed: 'Payment could not be started. Please try again.',
