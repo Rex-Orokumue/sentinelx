@@ -16,7 +16,7 @@ export type RegisterErrorCode =
   | 'needs_username' | 'tournament_not_found' | 'rules_agreement_required'
   | 'already_registered' | 'tournament_full' | 'invitation_only' | 'registration_closed'
   | 'squads_not_available' | 'squad_not_found' | 'squad_not_accepting_members' | 'squad_full'
-  | 'insufficient_coins' | 'registration_failed' | 'payment_init_failed'
+  | 'coins_not_accepted' | 'insufficient_coins' | 'registration_failed' | 'payment_init_failed'
 
 export type RegisterInput = {
   displayName: string
@@ -51,7 +51,7 @@ export async function performRegisterForTournament(
 
   const { data: tournament } = await supabase
     .from('tournaments')
-    .select('id, slug, status, max_players, rules, registration_fee, invitation_only, entry_unit, squad_size')
+    .select('id, slug, status, max_players, rules, registration_fee, invitation_only, entry_unit, squad_size, accepts_coins')
     .eq('id', tournamentId)
     .maybeSingle()
   if (!tournament) return { ok: false, errorCode: 'tournament_not_found' }
@@ -66,7 +66,7 @@ export async function performRegisterForTournament(
 
   const { data: existing } = await supabase
     .from('tournament_registrations')
-    .select('id, payment_status')
+    .select('id, payment_status, coins_used, coin_discount_naira')
     .eq('tournament_id', tournamentId)
     .eq('player_id', userId)
     .maybeSingle()
@@ -146,25 +146,31 @@ export async function performRegisterForTournament(
     return { ok: true, status: 'confirmed', tournamentSlug: tournament.slug }
   }
 
-  let coinDiscountNaira = 0
-  if (input.coinsUsed > 0 && tournament.registration_fee >= 500) {
+  // A retried pending payment keeps the discount its coins already bought: they are not spent twice, and
+  // not lost when the retry sends none or the tournament has since stopped accepting coins.
+  const carried = existing?.payment_status === 'pending' && (existing.coins_used ?? 0) > 0 ? existing : null
+  let coinsUsed = carried?.coins_used ?? 0
+  let coinDiscountNaira = carried?.coin_discount_naira ?? 0
+  if (!carried && input.coinsUsed > 0 && tournament.registration_fee >= 500) {
+    if (!tournament.accepts_coins) return { ok: false, errorCode: 'coins_not_accepted' }
     // One atomic, strict spend: refused (nothing written) when the balance is short; a database failure is
     // reported as a failed registration, never as "not enough coins".
     const spend = await spendCoins(admin, userId, input.coinsUsed, 'entry_discount', tournamentId, `Tournament entry discount — ${tournament.slug}`)
     if (!spend.ok) return { ok: false, errorCode: spend.reason === 'insufficient' ? 'insufficient_coins' : 'registration_failed' }
-    coinDiscountNaira = Math.round(input.coinsUsed * NAIRA_PER_COIN)
+    coinsUsed = input.coinsUsed
+    coinDiscountNaira = Math.round(coinsUsed * NAIRA_PER_COIN)
   }
   const netFee = tournament.registration_fee - coinDiscountNaira
 
   if (netFee <= 0) {
-    const freeRegRow = { tournament_id: tournamentId, player_id: userId, payment_status: 'paid', fee_waived: false, paystack_reference: null, coins_used: input.coinsUsed, coin_discount_naira: coinDiscountNaira, joining_squad_id: squadId, ...regFields }
+    const freeRegRow = { tournament_id: tournamentId, player_id: userId, payment_status: 'paid', fee_waived: false, paystack_reference: null, coins_used: coinsUsed, coin_discount_naira: coinDiscountNaira, joining_squad_id: squadId, ...regFields }
     let coinFreeRegId = existing?.id
     if (!existing) {
       const { data: inserted, error: insertErr } = await admin.from('tournament_registrations').insert(freeRegRow).select('id').single()
       if (insertErr || !inserted) return { ok: false, errorCode: 'registration_failed' }
       coinFreeRegId = inserted.id
     } else {
-      await admin.from('tournament_registrations').update({ payment_status: 'paid', fee_waived: false, paystack_reference: null, coins_used: input.coinsUsed, coin_discount_naira: coinDiscountNaira, joining_squad_id: squadId, ...regFields }).eq('id', existing.id)
+      await admin.from('tournament_registrations').update({ payment_status: 'paid', fee_waived: false, paystack_reference: null, coins_used: coinsUsed, coin_discount_naira: coinDiscountNaira, joining_squad_id: squadId, ...regFields }).eq('id', existing.id)
     }
     await settleReferralForPaidEntry(admin, userId, { registrationFee: tournament.registration_fee, feeWaived: false })
     if (squadId && coinFreeRegId) await finalizeSquadJoin(admin, coinFreeRegId)
@@ -175,11 +181,11 @@ export async function performRegisterForTournament(
   if (!existing) {
     const { error: insertErr } = await admin.from('tournament_registrations').insert({
       tournament_id: tournamentId, player_id: userId, payment_status: 'pending', paystack_reference: reference,
-      coins_used: input.coinsUsed, coin_discount_naira: coinDiscountNaira, joining_squad_id: squadId, ...regFields,
+      coins_used: coinsUsed, coin_discount_naira: coinDiscountNaira, joining_squad_id: squadId, ...regFields,
     })
     if (insertErr) return { ok: false, errorCode: 'registration_failed' }
   } else {
-    await admin.from('tournament_registrations').update({ paystack_reference: reference, coins_used: input.coinsUsed, coin_discount_naira: coinDiscountNaira, joining_squad_id: squadId, ...regFields }).eq('id', existing.id)
+    await admin.from('tournament_registrations').update({ paystack_reference: reference, coins_used: coinsUsed, coin_discount_naira: coinDiscountNaira, joining_squad_id: squadId, ...regFields }).eq('id', existing.id)
   }
 
   // Need the caller's email for Paystack — read it from auth via the RLS

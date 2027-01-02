@@ -16,6 +16,7 @@ const EMPTY: TournamentFormValues = {
   bannerUrl: '',
   cardImageUrl: '',
   registrationFee: '500',
+  acceptsCoins: true,
   prizePool: '0',
   maxPlayers: '',
   registrationStart: '',

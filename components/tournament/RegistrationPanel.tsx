@@ -32,6 +32,7 @@ export function RegistrationPanel({
   tournamentTitle,
   loggedIn,
   coinBalance,
+  acceptsCoins,
   walletBalance,
   invitation,
   hasUsername,
@@ -51,6 +52,7 @@ export function RegistrationPanel({
   tournamentTitle: string
   loggedIn: boolean
   coinBalance: number
+  acceptsCoins: boolean
   walletBalance: number
   invitation: { id: string; rank: number; deadline: string; tournamentTitle: string; fee: number; status: string; slug: string } | null
   hasUsername: boolean
@@ -103,6 +105,7 @@ export function RegistrationPanel({
             gameName={gameName}
             tournamentTitle={tournamentTitle}
             coinBalance={coinBalance}
+            acceptsCoins={acceptsCoins}
             squadSize={squadSize ?? 0}
             registrationFields={registrationFields}
           />
@@ -120,6 +123,7 @@ export function RegistrationPanel({
           gameName={gameName}
           tournamentTitle={tournamentTitle}
           coinBalance={coinBalance}
+          acceptsCoins={acceptsCoins}
           isCompletingPayment={view === 'complete_payment'}
           registrationFields={registrationFields}
         />
@@ -321,6 +325,7 @@ function SquadPickerThenRegister(props: {
   gameName: string
   tournamentTitle: string
   coinBalance: number
+  acceptsCoins: boolean
   squadSize: number
   registrationFields: RegistrationField[]
 }) {
@@ -372,6 +377,7 @@ function RegisterForm({
   gameName,
   tournamentTitle,
   coinBalance,
+  acceptsCoins,
   isCompletingPayment,
   squadId,
   registrationFields,
@@ -384,6 +390,7 @@ function RegisterForm({
   gameName: string
   tournamentTitle: string
   coinBalance: number
+  acceptsCoins: boolean
   isCompletingPayment: boolean
   squadId?: string
   registrationFields: RegistrationField[]
@@ -394,7 +401,7 @@ function RegisterForm({
   // Spec §4: discount only offered at ₦500+ fee, and only once resuming an
   // already-pending (unpaid) registration doesn't apply — a fresh coin
   // deduction on top of an existing pending Paystack attempt would double-charge coins.
-  const discountEligible = fee >= 500 && !isCompletingPayment
+  const discountEligible = acceptsCoins && fee >= 500 && !isCompletingPayment
   const canHalf = discountEligible && coinBalance >= COINS_HALF_ENTRY
   const canFree = discountEligible && coinBalance >= COINS_PER_ENTRY
 

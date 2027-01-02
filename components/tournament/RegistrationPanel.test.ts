@@ -18,7 +18,7 @@ const props = {
   tournamentId: 't1', slug: 'cup', fee: 0, entryUnit: 'solo' as const, squadSize: null, mySquad: null,
   loginHref: '/login', prefill: { username: 'ada', whatsapp: '' }, rules: [], gameName: 'DLS',
   tournamentTitle: 'Cup', loggedIn: true, coinBalance: 0, walletBalance: 0, invitation: null,
-  hasUsername: true, registrationFields: [],
+  hasUsername: true, registrationFields: [], acceptsCoins: true,
 }
 
 const nameInput = (html: string) => html.match(/<input[^>]*name="displayName"[^>]*>/)?.[0] ?? ''
@@ -32,5 +32,15 @@ describe('RegistrationPanel name field', () => {
 
     expect(input).toContain('value="ada"')
     expect(input).toContain('readonly=""')
+  })
+})
+
+describe('RegistrationPanel SX Coins choice', () => {
+  const paid = { ...props, view: 'can_register' as const, fee: 500, coinBalance: 2000 }
+
+  it.each([[true, true], [false, false]])('acceptsCoins %s shows the choice: %s', (acceptsCoins, shown) => {
+    const html = renderToStaticMarkup(createElement(RegistrationPanel, { ...paid, acceptsCoins }))
+
+    expect(html.includes('name="coinsUsed"')).toBe(shown)
   })
 })

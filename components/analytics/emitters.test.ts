@@ -41,7 +41,7 @@ describe('event emitters', () => {
     const panel = RegistrationPanel({
       view: 'guest', tournamentId: 't', slug: 'cup', fee: 500, entryUnit: 'solo', squadSize: null, mySquad: null,
       loginHref: '/login', prefill: { username: '', whatsapp: '' }, rules: [], gameName: 'DLS', tournamentTitle: 'Cup',
-      loggedIn: false, coinBalance: 0, walletBalance: 0, invitation: null, hasUsername: false, registrationFields: [],
+      loggedIn: false, coinBalance: 0, walletBalance: 0, invitation: null, hasUsername: false, registrationFields: [], acceptsCoins: true,
     })
     clickable(panel)!.props.onClick!()
     expect(trackEvent.mock.calls).toEqual([['join_click', { cup_slug: 'cup' }]])

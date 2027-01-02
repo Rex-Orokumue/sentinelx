@@ -20,7 +20,7 @@ function fakeSupabase(opts: {
   profile?: { username: string | null }
   tournament?: Record<string, unknown> | null
   paidCount?: number
-  existing?: { id: string; payment_status: string } | null
+  existing?: { id: string; payment_status: string; coins_used?: number; coin_discount_naira?: number } | null
   squad?: Record<string, unknown> | null
   squadMemberCount?: number
 }) {
@@ -44,7 +44,7 @@ function fakeSupabase(opts: {
   } as never
 }
 
-const defaultTournament = { id: 't1', slug: 'test-cup', status: 'registration_open', max_players: 8, rules: 'Be nice', registration_fee: 500, invitation_only: false, entry_unit: 'solo', squad_size: null }
+const defaultTournament = { id: 't1', slug: 'test-cup', status: 'registration_open', max_players: 8, rules: 'Be nice', registration_fee: 500, invitation_only: false, entry_unit: 'solo', squad_size: null, accepts_coins: true }
 
 function fakeAdmin(opts: {
   waiver?: { id: string } | null
@@ -185,5 +185,28 @@ describe('performRegisterForTournament — registration name', () => {
     await performRegisterForTournament(supabase, admin, 'u1', 't1', { ...baseInput, displayName: 'Something Else' })
 
     expect(insert).toHaveBeenCalledWith(expect.objectContaining({ reg_display_name: 'ada' }))
+  })
+})
+
+describe('performRegisterForTournament — coins switched off or already spent', () => {
+  it('refuses coins, spending nothing, when the tournament does not accept them', async () => {
+    const { spendCoins } = await import('@/lib/coins/service')
+    const result = await performRegisterForTournament(
+      fakeSupabase({ tournament: { ...defaultTournament, accepts_coins: false } }), fakeAdmin(), 'u1', 't1', { ...baseInput, coinsUsed: 1000 })
+    expect(result).toEqual({ ok: false, errorCode: 'coins_not_accepted' })
+    expect(spendCoins).not.toHaveBeenCalled()
+  })
+
+  it.each([0, 500])('keeps the discount on a retried pending payment without spending again (coinsUsed %i)', async (coinsUsed) => {
+    const { spendCoins } = await import('@/lib/coins/service')
+    const { initializeTransaction, buildReference } = await import('@/lib/paystack/server')
+    vi.mocked(buildReference).mockReturnValue('ref-abc')
+    vi.mocked(initializeTransaction).mockResolvedValue('https://paystack.test/pay/ref-abc')
+    const existing = { id: 'r1', payment_status: 'pending', coins_used: 500, coin_discount_naira: 250 }
+    const result = await performRegisterForTournament(
+      fakeSupabase({ existing, tournament: { ...defaultTournament, accepts_coins: false } }), fakeAdmin(), 'u1', 't1', { ...baseInput, coinsUsed })
+    expect(result).toMatchObject({ ok: true, status: 'pending' })
+    expect(spendCoins).not.toHaveBeenCalled()
+    expect(initializeTransaction).toHaveBeenCalledWith(expect.objectContaining({ amountKobo: 25000 }))
   })
 })

@@ -39,7 +39,7 @@ async function getTournament(slug: string) {
   const { data } = await supabase
     .from('tournaments')
     .select(
-      'id, title, slug, is_test, description, banner_url, card_image_url, prize_pool, registration_fee, status, format, max_players, registration_end, tournament_start, tournament_end, rules, invitation_only, entry_unit, squad_size, game_id, games(name, icon_url, slug, category), game_modes(name), game_mode_formats(name), game_mode_maps(name), game_mode_match_rules(name)',
+      'id, title, slug, is_test, description, banner_url, card_image_url, prize_pool, registration_fee, status, format, max_players, registration_end, tournament_start, tournament_end, rules, invitation_only, entry_unit, squad_size, accepts_coins, game_id, games(name, icon_url, slug, category), game_modes(name), game_mode_formats(name), game_mode_maps(name), game_mode_match_rules(name)',
     )
     .eq('slug', slug)
     .maybeSingle()
@@ -310,6 +310,7 @@ export default async function TournamentDetailPage({
           tournamentTitle={t.title}
           loggedIn={!!user}
           coinBalance={coinBalance}
+          acceptsCoins={t.accepts_coins}
           walletBalance={walletBalance}
           invitation={invitation}
           hasUsername={hasUsername}
