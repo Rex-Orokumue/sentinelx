@@ -226,6 +226,13 @@ describe('/admin/growth', () => {
     }
   })
 
+  it('keeps the screen-reader table inside a wrapper so it cannot widen a phone screen', async () => {
+    tables = seeded()
+    const out = await html()
+    expect(out).toContain('<div class="sr-only"><table>')
+    expect(out).not.toContain('<table class="sr-only">')
+  })
+
   it('is in the nav for admins only', () => {
     const growth = { label: 'Growth', href: '/admin/growth', adminOnly: true }
     expect(visibleNav(ADMIN_NAV, true)).toContainEqual(growth)
