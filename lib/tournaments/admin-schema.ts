@@ -72,6 +72,16 @@ export const tournamentSchema = z
       .union([z.literal('true'), z.literal('false'), z.literal(''), z.boolean()])
       .transform((v) => v === true || v === 'true')
       .default(false),
+    // Admin only (a release refunds money): ask entrants to confirm before the draw.
+    requiresConfirmation: z
+      .union([z.literal('true'), z.literal('false'), z.literal(''), z.boolean()])
+      .transform((v) => v === true || v === 'true')
+      .default(false),
+    // Admin only: open match check-in around the time the two players agreed.
+    useAgreedTime: z
+      .union([z.literal('true'), z.literal('false'), z.literal(''), z.boolean()])
+      .transform((v) => v === true || v === 'true')
+      .default(false),
     acceptsCoins: z
       .union([z.literal('true'), z.literal('false'), z.boolean()])
       .transform((v) => v === true || v === 'true')

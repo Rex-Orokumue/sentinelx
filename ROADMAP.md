@@ -207,6 +207,27 @@ Follow-ups:
 
 ---
 
+## Rebuild Phase 1a — Fixture scheduling (built, not yet in production)
+
+- ✅ The two sides agree a kick-off time in the Match Room (up to three suggestions a set, three sets a side).
+- ✅ Reminders around the agreed time and one nudge for an unanswered suggestion.
+- ✅ Per-cup switch for check-in from 15 minutes before to 30 minutes after the agreed time (off by default).
+- ✅ Consent line for the shared WhatsApp number; report and block from the fixture; staff queue and time override.
+- ✅ Agreement measures on `/admin/growth`.
+- ⬜ Apply the migrations to production and deploy (`docs/ops/specs-1ab-release.md`).
+- ⬜ Mobile app support for agreed times; keep the per-cup switch off until it ships.
+
+## Rebuild Phase 1b — Deadlines, walkovers and confirm-to-play (built, not yet in production)
+
+- ✅ A play-by deadline on new fixtures of cups with round dates, with 24h and 6h warnings.
+- ✅ Players report a no-show; the sweep proposes walkovers with evidence and staff confirm them. It never writes a result.
+- ✅ Optional "confirm you're playing" per cup, with release and wallet refund (off for existing cups).
+- ✅ Timed waitlist offers for free solo cups.
+- ✅ "How cups ran" on `/admin/growth`.
+- ⬜ Apply the migrations, deploy and schedule the `confirm-to-play` cron (`docs/ops/specs-1ab-release.md`).
+- ⬜ Waitlist while registration is open for paid cups (needs a money-handling decision).
+- ⬜ Mobile app screens for no-show reports, confirmation and offers.
+
 ## Follow-ups / tech debt
 
 - ✅ **Middleware 25s timeout fix (production incident):** Vercel's runtime error data showed `/middleware`

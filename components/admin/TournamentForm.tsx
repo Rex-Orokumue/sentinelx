@@ -49,6 +49,8 @@ export interface TournamentFormValues {
   matchRuleId: string
   matchTypeId: string
   isTest?: boolean
+  useAgreedTime?: boolean
+  requiresConfirmation?: boolean
 }
 
 type Action = (prev: TournamentFormState, fd: FormData) => Promise<TournamentFormState>
@@ -83,6 +85,9 @@ export function TournamentForm({
   const [bracketFormat, setBracketFormat] = useState(initial.format || 'group_knockout')
   const [mapId, setMapId] = useState(initial.defaultMapId)
   const [matchRuleId, setMatchRuleId] = useState(initial.matchRuleId)
+  // On by default for paid and invitation-only cups, until the admin chooses.
+  const [fee, setFee] = useState(initial.registrationFee)
+  const [confirmChoice, setConfirmChoice] = useState<boolean | null>(initial.requiresConfirmation ?? null)
 
   // Only the formats the chosen game declares. Falls back to head-to-head
   // when no game is picked yet, so the control is never empty.
@@ -130,6 +135,40 @@ export function TournamentForm({
             Test cup
             <span className="mt-0.5 block text-xs text-slate-500">
               Hidden from public lists, totals and search engines. Anyone with the link can still open it.
+            </span>
+          </span>
+        </label>
+      )}
+
+      {isAdmin && (
+        <label className="flex items-start gap-2 text-sm text-slate-300">
+          <input type="checkbox" name="useAgreedTime" value="true" defaultChecked={initial.useAgreedTime} className="mt-0.5 accent-violet-600" />
+          <span>
+            Check-in follows the agreed time
+            <span className="mt-0.5 block text-xs text-slate-500">
+              Check-in opens 15 minutes before the time the two players agreed and closes 30 minutes after. Leave off until
+              the mobile app supports it.
+            </span>
+          </span>
+        </label>
+      )}
+
+      {isAdmin && (
+        <label className="flex items-start gap-2 text-sm text-slate-300">
+          <input
+            type="checkbox"
+            name="requiresConfirmation"
+            value="true"
+            checked={confirmChoice ?? (Number(fee) > 0 || isInvitationOnly)}
+            onChange={(e) => setConfirmChoice(e.target.checked)}
+            className="mt-0.5 accent-violet-600"
+          />
+          <span>
+            Players must confirm before the draw
+            <span className="mt-0.5 block text-xs text-slate-500">
+              Solo cups only, and needs a start date. Entrants are asked 72 hours before the start and released 24 hours
+              before if they have not answered; a paid entry is refunded to their wallet. Keep registration closing at least
+              24 hours before the draw.
             </span>
           </span>
         </label>
@@ -549,6 +588,7 @@ export function TournamentForm({
           label="Registration fee (₦)"
           name="registrationFee"
           type="number"
+          onValue={setFee}
           defaultValue={initial.registrationFee}
         />
         <Field
@@ -637,12 +677,14 @@ function Field({
   type = 'text',
   defaultValue,
   required,
+  onValue,
 }: {
   label: string
   name: string
   type?: string
   defaultValue?: string
   required?: boolean
+  onValue?: (value: string) => void
 }) {
   return (
     <div className="space-y-1.5">
@@ -652,6 +694,7 @@ function Field({
       <input
         id={name}
         name={name}
+        onChange={onValue ? (e) => onValue(e.target.value) : undefined}
         type={type}
         defaultValue={defaultValue}
         required={required}

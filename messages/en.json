@@ -89,6 +89,38 @@
         "title": "Prize credited",
         "body": "{amount} has been approved for withdrawal."
       },
+      "matchReminderAt": {
+        "title": "Kick-off at {when} WAT",
+        "body": "{tournament} · vs {opponent}"
+      },
+      "matchDeadline": {
+        "title": "Play by {when} WAT",
+        "body": "{tournament} · vs {opponent}. Your match has not been played yet."
+      },
+      "noshowReported": {
+        "title": "Your opponent says you did not show",
+        "body": "{tournament}: contact them or an admin before {when} WAT."
+      },
+      "confirmToPlay": {
+        "title": "Are you still in for {tournament}?",
+        "body": "Confirm before {when} WAT or your spot is released."
+      },
+      "spotOffered": {
+        "title": "A spot is yours",
+        "body": "{tournament}: accept before {when} WAT."
+      },
+      "spotReleased": {
+        "title": "Your spot was released",
+        "body": "{tournament}: you did not confirm in time. Anything you paid is back in your wallet."
+      },
+      "matchTimeProposed": {
+        "title": "Pick a match time",
+        "body": "{fromName} suggested times for your {tournament} match — pick one"
+      },
+      "matchTimeAgreed": {
+        "title": "Match time agreed",
+        "body": "{tournament} · vs {opponent} · {when} WAT"
+      },
       "matchReminder": {
         "title": "Match in 1 hour",
         "body": "{tournament} · vs {opponent}"
@@ -940,5 +972,97 @@
     "linkingUnavailable": "This isn't available right now. Please contact support.",
     "genericError": "Something went wrong. Please try again.",
     "networkError": "No connection. Check your network and try again."
+  },
+  "matchScheduling": {
+    "title": "Agree a time",
+    "suggestIntro": "Pick up to three times.",
+    "custom": "Pick another time (WAT)",
+    "send": "Send to {opponent}",
+    "waiting": "You suggested these times. Waiting for {opponent}.",
+    "withdraw": "Withdraw",
+    "received": "{opponent} suggested these times. Pick one.",
+    "accept": "Accept",
+    "decline": "None work — suggest other times",
+    "agreed": "Kick-off {when} WAT",
+    "change": "Change time",
+    "locked": "Check-in has opened, so this time is fixed.",
+    "limit": "All suggestions for this match are used. Contact an admin to set the time.",
+    "captainOnly": "Only your squad captain can agree the time.",
+    "steps": {
+      "agree": "Agree time",
+      "checkIn": "Check in",
+      "play": "Play",
+      "submit": "Submit result"
+    },
+    "checkInOpens": "Check-in opens {time} WAT",
+    "checkInUntil": "Check-in is open until {time} WAT",
+    "checkInClosed": "Check-in has closed for this time. Contact an admin.",
+    "errors": {
+      "login_required": "Please log in first.",
+      "not_found": "Match not found.",
+      "not_participant": "You're not playing in this match.",
+      "not_captain": "Only your squad captain can do this.",
+      "not_schedulable": "This match cannot be scheduled.",
+      "locked": "Check-in has opened, so the time is fixed.",
+      "limit_reached": "You've used all your suggestions. Accept one of theirs or contact an admin.",
+      "bad_slots": "Pick one to three times inside the match window, at least 30 minutes from now.",
+      "not_pending": "Those times were already answered. Refresh the page.",
+      "expired": "Those times have expired.",
+      "own_proposal": "You can't accept your own suggestion.",
+      "failed": "Something went wrong. Please try again."
+    }
+  },
+  "noShow": {
+    "playBy": "Play by {when} WAT",
+    "report": "Report no-show",
+    "confirmText": "Only report if you checked in and your opponent did not come. An admin will check.",
+    "confirm": "Yes, my opponent did not show",
+    "reported": "Report sent. An admin will check it.",
+    "reportedTitle": "Your opponent has reported you",
+    "reportedBody": "Reply here or contact them and an admin.",
+    "reply": "Your reply",
+    "sendReply": "Send reply",
+    "replySent": "Your reply was sent.",
+    "error": "That did not work. Refresh the page and try again."
+  },
+  "confirmPlay": {
+    "title": "Are you still in for {tournament}?",
+    "body": "Confirm before {when} WAT or your spot is released and anything you paid goes back to your wallet.",
+    "confirm": "I'm in",
+    "done": "Confirmed. See you on the pitch.",
+    "error": "That did not work. Refresh the page and try again."
+  },
+  "waitlistSpot": {
+    "position": "You are #{position} on the waitlist for {tournament}.",
+    "title": "A spot is yours in {tournament}",
+    "body": "Accept before {when} WAT or it goes to the next player.",
+    "accept": "Take the spot",
+    "accepted": "You are in.",
+    "error": "That did not work. The offer may have expired."
+  },
+  "matchSafety": {
+    "consent": "Your opponent can see your WhatsApp number for this match.",
+    "report": "Report {opponent}",
+    "block": "Block {opponent}",
+    "reason": "Reason",
+    "note": "What happened? (optional)",
+    "sendReport": "Send report",
+    "reportSent": "Report sent. An admin will look at it.",
+    "blockExplain": "You will not see each other’s WhatsApp number and you can no longer message each other. The match still has to be played.",
+    "confirmBlock": "Block",
+    "blocked": "Blocked.",
+    "reasons": {
+      "harassment": "Harassment",
+      "spam": "Spam",
+      "inappropriate": "Inappropriate behaviour",
+      "other": "Other"
+    },
+    "errors": {
+      "login_required": "Please log in first.",
+      "not_participant": "You're not playing in this match.",
+      "bad_reason": "Pick a reason.",
+      "already_reported": "You already have an open report for this match.",
+      "failed": "Something went wrong. Please try again."
+    }
   }
 }

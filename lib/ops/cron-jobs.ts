@@ -16,6 +16,7 @@ const databaseOnly = (job: string, schedule: string, expectedEveryMinutes: numbe
 
 export const CRON_JOBS: readonly CronJob[] = [
   route('cascade-season-invitations', '5 * * * *', 60),
+  route('confirm-to-play', '15 * * * *', 60),
   route('execute-account-deletions', '30 2 * * *', 1440),
   route('fixture-reminders', '*/10 * * * *', 10),
   route('refund-abandoned-coin-discounts', '0 * * * *', 60),

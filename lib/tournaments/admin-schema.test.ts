@@ -236,3 +236,10 @@ describe('intergroup side names', () => {
     expect(parseForm(form({ sideBName: 'x'.repeat(41) })).success).toBe(false)
   })
 })
+
+describe('requiresConfirmation', () => {
+  it('is off unless the box is ticked', () => {
+    expect(tournamentSchema.parse(valid).requiresConfirmation).toBe(false)
+    expect(tournamentSchema.parse({ ...valid, requiresConfirmation: 'true' }).requiresConfirmation).toBe(true)
+  })
+})

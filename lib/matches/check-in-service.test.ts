@@ -56,3 +56,33 @@ describe('performCheckIn', () => {
     expect(result).toEqual({ ok: true })
   })
 })
+
+describe('performCheckIn with an agreed time', () => {
+  const base = { id: 'm1', status: 'scheduled', scheduled_at: past, player_a_id: 'p1', player_b_id: 'p2', team_a_id: null, team_b_id: null }
+  const inMinutes = (n: number) => new Date(Date.now() + n * 60_000).toISOString()
+  const on = (agreed_at: string) => ({ ...base, agreed_at, tournament: { use_agreed_time: true } })
+
+  it('is too early more than 15 minutes ahead, and says when it opens', async () => {
+    const agreedAt = inMinutes(60)
+    const admin = fakeAdmin()
+    const result = await performCheckIn(fakeSupabase({ match: on(agreedAt) }), admin, 'p1', 'm1')
+    expect(result).toEqual({ ok: false, errorCode: 'check_in_too_early', opensAt: new Date(new Date(agreedAt).getTime() - 15 * 60_000).toISOString() })
+    expect((admin as unknown as { __insert: ReturnType<typeof vi.fn> }).__insert).not.toHaveBeenCalled()
+  })
+
+  it('accepts inside the window and refuses after it', async () => {
+    expect(await performCheckIn(fakeSupabase({ match: on(inMinutes(10)) }), fakeAdmin(), 'p1', 'm1')).toEqual({ ok: true })
+    expect(await performCheckIn(fakeSupabase({ match: on(inMinutes(-31)) }), fakeAdmin(), 'p1', 'm1')).toEqual({ ok: false, errorCode: 'check_in_window_closed' })
+  })
+
+  it('ignores the agreed time while the cup has the rule switched off', async () => {
+    const match = { ...on(inMinutes(600)), tournament: { use_agreed_time: false } }
+    expect(await performCheckIn(fakeSupabase({ match }), fakeAdmin(), 'p1', 'm1')).toEqual({ ok: true })
+  })
+
+  it('keeps an earlier check-in as success, and reports a resolved match as closed', async () => {
+    expect(await performCheckIn(fakeSupabase({ match: on(inMinutes(60)), existing: { id: 'c' } }), fakeAdmin(), 'p1', 'm1')).toEqual({ ok: true })
+    const done = { ...on(inMinutes(10)), status: 'completed' }
+    expect(await performCheckIn(fakeSupabase({ match: done }), fakeAdmin(), 'p1', 'm1')).toEqual({ ok: false, errorCode: 'check_in_closed' })
+  })
+})

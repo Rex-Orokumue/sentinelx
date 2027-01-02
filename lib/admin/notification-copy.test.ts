@@ -1,3 +1,4 @@
+import { matchReportNotification } from './notification-copy'
 import { describe, it, expect } from 'vitest'
 import {
   exchangeListingNotification,
@@ -117,5 +118,12 @@ describe('countByHref', () => {
 
   it('returns an empty object for no items', () => {
     expect(countByHref([])).toEqual({})
+  })
+})
+
+describe('matchReportNotification', () => {
+  it('links the report to its match', () => {
+    expect(matchReportNotification({ matchId: 'm1', reporterName: 'Ada', reportedName: 'Bo', reasonCode: 'spam', createdAt: 'x' }))
+      .toMatchObject({ type: 'match_report_open', body: 'Ada reported Bo — spam', link: '/admin/matches/m1/review' })
   })
 })

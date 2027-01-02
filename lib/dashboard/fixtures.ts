@@ -1,5 +1,6 @@
 import { toDateTimeLocal, formatDate } from '@/lib/format'
 import { toWhatsAppNumber } from '@/lib/phone/number'
+import { PLATFORM_TIMEZONE } from '@/lib/time/zone'
 
 export interface DashboardMatchInput {
   id: string
@@ -13,6 +14,7 @@ export interface DashboardMatchInput {
   // `profiles.country` for the opponent, so a non-Nigerian number in national
   // format parses against its own numbering plan.
   opponentCountry?: string | null
+  agreedAt?: string | null
   tournamentTitle: string
   tournamentSlug: string
 }
@@ -114,9 +116,20 @@ export function buildOpponentWhatsAppUrl(args: {
   // The opponent's `profiles.country`, so a non-Nigerian number in national
   // format parses against its own numbering plan. See lib/phone/number.ts.
   opponentCountry?: string | null
+  agreedAt?: string | null
 }): string | null {
   const number = toWhatsAppNumber(args.opponentWhatsapp, { country: args.opponentCountry })
   if (!number) return null
-  const text = `Hey ${args.opponentName}! We're matched for ${args.tournamentTitle} on Sentinel X — let's coordinate on timing 👋`
+  const when = args.agreedAt
+    ? new Date(args.agreedAt).toLocaleString('en-GB', {
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: PLATFORM_TIMEZONE,
+      })
+    : null
+  const text = when
+    ? `Hey ${args.opponentName}! Our ${args.tournamentTitle} match on Sentinel X is set for ${when} WAT. See you then 👋`
+    : `Hey ${args.opponentName}! We're matched for ${args.tournamentTitle} on Sentinel X — let's coordinate on timing 👋`
   return `https://wa.me/${number}?text=${encodeURIComponent(text)}`
 }

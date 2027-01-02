@@ -71,7 +71,37 @@ export type GrowthSnapshot = {
   } | null
   hasPayoutRequests: boolean
   disputesThisWeek: number
+  agreement: {
+    weekStart: string
+    fixtures: number
+    agreed: number
+    agreedPct: number | null
+    medianHoursToAgree: number | null
+    checkinInWindowPct: number | null
+    noShowAgreedPct: number | null
+    noShowUnagreedPct: number | null
+    suggestionSets: number
+    acceptedSets: number
+  } | null
   cadence: { daysSinceLastCup: number | null; overdue: boolean }
+  running: CupRunning[]
+}
+
+export type CupRunning = {
+  id: string
+  title: string
+  overrunDays: number | null
+  fixtures: number
+  playedInTimePct: number | null
+  noShowPct: number | null
+  proposalsConfirmed: number
+  proposalsOverridden: number
+  hoursToResolve: number | null
+  asked: number
+  confirmedPct: number | null
+  released: number
+  refilled: number
+  offers: number
 }
 
 type TournamentRow = { id: string; title: string | null; status: string | null; tournament_start: string | null }
@@ -121,7 +151,7 @@ export async function loadGrowth(admin: SupabaseClient<Database>, now = new Date
   const today = lagosDay(now)
   const weekStart = mondayOf(today)
 
-  const [active, funnel, firstEvent, cups, repeat, gap, payout, disputes, cadence, totalsRow, tournaments] = await Promise.all([
+  const [active, funnel, firstEvent, cups, repeat, gap, payout, disputes, cadence, totalsRow, tournaments, agreements, running] = await Promise.all([
     read(admin.from('v_weekly_active_players').select('*').eq('week_start', weekStart)),
     read(admin.from('v_signup_funnel_weekly').select('*').order('week_start', { ascending: false }).limit(12)),
     read(admin.from('analytics_events').select('created_at').order('created_at', { ascending: true }).limit(1)),
@@ -141,6 +171,15 @@ export async function loadGrowth(admin: SupabaseClient<Database>, now = new Date
     // Totals come from a newer view; if the migration is not applied yet the rest of the page must still load.
     Promise.resolve(admin.from('v_user_totals').select('*').limit(1)).then((r) => (r.error ? { data: null } : r)),
     read(admin.from('tournaments').select('id, title, status, tournament_start').eq('is_test', false)),
+    read(
+      admin
+        .from('v_fixture_agreement_weekly')
+        .select('*')
+        .lte('week_start', weekStart)
+        .order('week_start', { ascending: false })
+        .limit(12),
+    ),
+    read(admin.from('v_cup_running').select('*').order('tournament_start', { ascending: false }).limit(CUPS_SHOWN)),
   ])
 
   const weeks = [...(funnel.data ?? [])].sort((a, b) => String(b.week_start).localeCompare(String(a.week_start)))
@@ -182,6 +221,8 @@ export async function loadGrowth(admin: SupabaseClient<Database>, now = new Date
 
   const payoutRows = [...(payout.data ?? [])].sort((a, b) => String(b.week_start).localeCompare(String(a.week_start)))
   const latestPayout = payoutRows.find((r) => r.pct_within_24h !== null)
+
+  const agreementRow = [...(agreements.data ?? [])].sort((a, b) => String(b.week_start).localeCompare(String(a.week_start)))[0]
 
   const sinceStart = (cadence.data ?? []).map((r) => r.days_since_start).filter((d): d is number => d !== null)
   const daysSinceLastCup = sinceStart.length ? Math.min(...sinceStart) : null
@@ -238,6 +279,38 @@ export async function loadGrowth(admin: SupabaseClient<Database>, now = new Date
       : null,
     hasPayoutRequests: payoutRows.length > 0,
     disputesThisWeek: disputes.count ?? 0,
+    agreement: agreementRow
+      ? {
+          weekStart: agreementRow.week_start ?? '',
+          fixtures: agreementRow.fixtures ?? 0,
+          agreed: agreementRow.agreed ?? 0,
+          agreedPct: agreementRow.agreed_pct,
+          medianHoursToAgree: agreementRow.median_hours_to_agree,
+          checkinInWindowPct: agreementRow.checkin_in_window_pct,
+          noShowAgreedPct: agreementRow.noshow_agreed_pct,
+          noShowUnagreedPct: agreementRow.noshow_unagreed_pct,
+          suggestionSets: agreementRow.suggestion_sets ?? 0,
+          acceptedSets: agreementRow.accepted_sets ?? 0,
+        }
+      : null,
     cadence: { daysSinceLastCup, overdue: daysSinceLastCup !== null && daysSinceLastCup > CADENCE_WARNING_DAYS },
+    running: [...(running.data ?? [])]
+      .sort((a, b) => String(b.tournament_start).localeCompare(String(a.tournament_start)))
+      .map((r) => ({
+        id: r.tournament_id ?? '',
+        title: r.title ?? 'Untitled cup',
+        overrunDays: r.overrun_days,
+        fixtures: r.fixtures ?? 0,
+        playedInTimePct: r.played_in_time_pct,
+        noShowPct: r.noshow_pct,
+        proposalsConfirmed: r.proposals_confirmed ?? 0,
+        proposalsOverridden: r.proposals_overridden ?? 0,
+        hoursToResolve: r.hours_to_resolve,
+        asked: r.asked ?? 0,
+        confirmedPct: r.confirmed_pct,
+        released: r.released ?? 0,
+        refilled: r.refilled ?? 0,
+        offers: r.offers ?? 0,
+      })),
   }
 }

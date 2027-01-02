@@ -51,6 +51,14 @@ const seeded = () => ({
     { id: 'm2', disputed_at: '2026-12-29T10:00:00Z', tournaments: { is_test: true } },
     { id: 'm3', disputed_at: '2026-12-20T10:00:00Z', tournaments: { is_test: false } },
   ],
+  v_fixture_agreement_weekly: [
+    { week_start: '2026-12-21', fixtures: 16, agreed: 12, agreed_pct: 75, median_hours_to_agree: 5.5, checkin_in_window_pct: 66.7, noshow_agreed_pct: 8, noshow_unagreed_pct: 25, suggestion_sets: 20, accepted_sets: 12 },
+    { week_start: '2027-01-04', fixtures: 4, agreed: 0, agreed_pct: 0, median_hours_to_agree: null, checkin_in_window_pct: null, noshow_agreed_pct: null, noshow_unagreed_pct: null, suggestion_sets: 0, accepted_sets: 0 },
+  ],
+  v_cup_running: [
+    { tournament_id: 't3', title: 'Cup 3', tournament_start: '2026-12-03T10:00:00Z', overrun_days: 2, fixtures: 10, played_in_time_pct: 80, noshow_pct: 20, proposals_confirmed: 3, proposals_overridden: 1, hours_to_resolve: 6, asked: 12, confirmed_pct: 75, released: 3, refilled: 2, offers: 3 },
+    { tournament_id: 't20', title: 'Cup 20', tournament_start: '2026-12-20T10:00:00Z', overrun_days: null, fixtures: 0, played_in_time_pct: null, noshow_pct: null, proposals_confirmed: 0, proposals_overridden: 0, hours_to_resolve: null, asked: 0, confirmed_pct: null, released: 0, refilled: 0, offers: 0 },
+  ],
   v_cup_cadence: [
     { tournament_id: 't3', title: 'Cup 3', tournament_start: '2026-12-03T10:00:00Z', days_since_previous: null, days_since_start: 27 },
     { tournament_id: 't20', title: 'Cup 20', tournament_start: '2026-12-20T10:00:00Z', days_since_previous: 10, days_since_start: 10 },
@@ -119,6 +127,25 @@ describe('loadGrowth', () => {
     expect(s.disputesThisWeek).toBe(1)
   })
 
+  it('reports agreement for the latest week up to this one that has fixtures', async () => {
+    expect((await load()).agreement).toEqual({
+      weekStart: '2026-12-21', fixtures: 16, agreed: 12, agreedPct: 75, medianHoursToAgree: 5.5,
+      checkinInWindowPct: 66.7, noShowAgreedPct: 8, noShowUnagreedPct: 25, suggestionSets: 20, acceptedSets: 12,
+    })
+    expect((await load({})).agreement).toBeNull()
+  })
+
+  it('reports how each cup ran, newest first', async () => {
+    const running = (await load()).running
+    expect(running.map((r) => r.id)).toEqual(['t20', 't3'])
+    expect(running[1]).toEqual({
+      id: 't3', title: 'Cup 3', overrunDays: 2, fixtures: 10, playedInTimePct: 80, noShowPct: 20,
+      proposalsConfirmed: 3, proposalsOverridden: 1, hoursToResolve: 6, asked: 12, confirmedPct: 75,
+      released: 3, refilled: 2, offers: 3,
+    })
+    expect((await load({})).running).toEqual([])
+  })
+
   it('warns when no cup has started in more than 7 days', async () => {
     expect((await load()).cadence).toEqual({ daysSinceLastCup: 10, overdue: true })
     const onDaySeven = { ...seeded(), v_cup_cadence: [{ tournament_id: 't', title: 'x', tournament_start: '2026-12-23T10:00:00Z', days_since_start: 7 }] }
@@ -140,7 +167,7 @@ describe('loadGrowth', () => {
     const chain: Record<string, unknown> = {
       then: (resolve: (v: unknown) => unknown) => resolve({ data: null, count: null, error: { message: 'permission denied' } }),
     }
-    for (const m of ['select', 'eq', 'gte', 'order', 'limit']) chain[m] = () => chain
+    for (const m of ['select', 'eq', 'gte', 'lte', 'order', 'limit']) chain[m] = () => chain
     await expect(loadGrowth({ from: () => chain } as never, NOW)).rejects.toThrow('permission denied')
   })
 })

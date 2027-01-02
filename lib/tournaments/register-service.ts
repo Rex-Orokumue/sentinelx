@@ -66,14 +66,31 @@ export async function performRegisterForTournament(
 
   const { data: existing } = await supabase
     .from('tournament_registrations')
-    .select('id, payment_status, coins_used, coin_discount_naira')
+    .select('id, status, payment_status, coins_used, coin_discount_naira')
     .eq('tournament_id', tournamentId)
     .eq('player_id', userId)
     .maybeSingle()
 
+  // A released or removed entry must not be paid back into the cup, and a
+  // waitlist entry is only filled by accepting an offer.
+  if (existing?.status === 'removed' || existing?.status === 'disqualified') return { ok: false, errorCode: 'registration_closed' }
+  if (existing?.status === 'waitlisted') return { ok: false, errorCode: 'tournament_full' }
+
+  // Spots held for the waitlist count as taken. Only free cups hold spots.
+  let held = 0
+  if (tournament.registration_fee === 0) {
+    const { count } = await admin
+      .from('tournament_registrations')
+      .select('id', { count: 'exact', head: true })
+      .eq('tournament_id', tournamentId)
+      .eq('status', 'waitlisted')
+      .gt('offer_expires_at', new Date().toISOString())
+    held = count ?? 0
+  }
+
   const guard = checkCanRegister({
     status: tournament.status,
-    paidCount: paidCount ?? 0,
+    paidCount: (paidCount ?? 0) + held,
     maxPlayers: tournament.max_players,
     existingStatus: existing?.payment_status ?? null,
     invitationOnly: tournament.invitation_only,

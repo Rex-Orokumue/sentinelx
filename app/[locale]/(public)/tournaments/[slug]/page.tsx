@@ -3,6 +3,10 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { SpotCard } from '@/components/tournament/SpotCard'
+import { loadMyWaitlist } from '@/lib/tournaments/waitlist-offer-service'
+import { ConfirmPlayCard } from '@/components/tournament/ConfirmPlayCard'
+import { loadPendingConfirmations } from '@/lib/tournaments/confirm-view'
 import { resolveRegistrationView } from '@/lib/tournaments/view'
 import { RegistrationPanel } from '@/components/tournament/RegistrationPanel'
 import { TrackOnMount } from '@/components/analytics/TrackOnMount'
@@ -291,6 +295,15 @@ export default async function TournamentDetailPage({
           <ReactMarkdown>{t.rules}</ReactMarkdown>
         </div>
       )}
+
+      {user &&
+        (await loadPendingConfirmations(admin, user.id, t.id)).map((c) => (
+          <ConfirmPlayCard key={c.registrationId} registrationId={c.registrationId} title={c.title} answerBy={c.answerBy} />
+        ))}
+
+      {user &&
+        view === 'waitlisted' &&
+        (await loadMyWaitlist(admin, user.id, t.id)).map((w) => <SpotCard key={w.registrationId} {...w} />)}
 
       <div className="mb-6">
         {(t.status === 'registration_open' || t.status === 'registration_closed') && (

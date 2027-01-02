@@ -62,3 +62,24 @@ describe('performJoinWaitlist — registration name', () => {
     expect(insert).toHaveBeenCalledWith(expect.objectContaining({ reg_display_name: 'ada' }))
   })
 })
+
+describe('performJoinWaitlist while registration is open', () => {
+  const cup = { id: 't1', slug: 'cup', status: 'registration_open', rules: null, registration_fee: 0, entry_unit: 'solo', max_players: 2 }
+  const admin = (paid: number) => {
+    const inserted: unknown[] = []
+    const count = { eq: () => count, then: (r: (v: unknown) => void) => r({ count: paid }) }
+    return { inserted, client: { from: () => ({ select: () => count, insert: async (row: unknown) => (inserted.push(row), { error: null }) }) } as never }
+  }
+
+  it('takes a player onto the waitlist of a full free cup, with no money', async () => {
+    const a = admin(2)
+    expect(await performJoinWaitlist(fakeSupabase({ tournament: cup }), a.client, 'u1', 't1', baseInput)).toEqual({ ok: true, tournamentSlug: 'cup' })
+    expect(a.inserted[0]).toMatchObject({ status: 'waitlisted', payment_status: 'pending' })
+  })
+  it('is not open while there is room, or for a paid or squad cup', async () => {
+    const closed = { ok: false, errorCode: 'waitlist_not_open' }
+    expect(await performJoinWaitlist(fakeSupabase({ tournament: cup }), admin(1).client, 'u1', 't1', baseInput)).toEqual(closed)
+    expect(await performJoinWaitlist(fakeSupabase({ tournament: { ...cup, registration_fee: 500 } }), admin(2).client, 'u1', 't1', baseInput)).toEqual(closed)
+    expect(await performJoinWaitlist(fakeSupabase({ tournament: { ...cup, entry_unit: 'squad' } }), admin(2).client, 'u1', 't1', baseInput)).toEqual(closed)
+  })
+})

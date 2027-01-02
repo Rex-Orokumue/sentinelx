@@ -89,6 +89,38 @@
         "title": "Dem credit your prize",
         "body": "Dem don approve {amount} for withdrawal."
       },
+      "matchReminderAt": {
+        "title": "Match dey start {when} WAT",
+        "body": "{tournament} · vs {opponent}"
+      },
+      "matchDeadline": {
+        "title": "Play am before {when} WAT",
+        "body": "{tournament} · vs {opponent}. Una never play the match."
+      },
+      "noshowReported": {
+        "title": "Your opponent talk say you no show",
+        "body": "{tournament}: contact am or admin before {when} WAT."
+      },
+      "confirmToPlay": {
+        "title": "You still dey for {tournament}?",
+        "body": "Confirm before {when} WAT or your spot go comot."
+      },
+      "spotOffered": {
+        "title": "One spot don open for you",
+        "body": "{tournament}: accept am before {when} WAT."
+      },
+      "spotReleased": {
+        "title": "Your spot don comot",
+        "body": "{tournament}: you no confirm on time. Wetin you pay don return to your wallet."
+      },
+      "matchTimeProposed": {
+        "title": "Pick match time",
+        "body": "{fromName} don suggest time for your {tournament} match — pick one"
+      },
+      "matchTimeAgreed": {
+        "title": "Match time don set",
+        "body": "{tournament} · vs {opponent} · {when} WAT"
+      },
       "matchReminder": {
         "title": "Match remain 1 hour",
         "body": "{tournament} · vs {opponent}"
@@ -940,5 +972,97 @@
     "linkingUnavailable": "This one no dey work now. Abeg contact support.",
     "genericError": "Something happen. Abeg try again.",
     "networkError": "No network. Check your connection and try again."
+  },
+  "matchScheduling": {
+    "title": "Agree time",
+    "suggestIntro": "Pick up to three time.",
+    "custom": "Pick another time (WAT)",
+    "send": "Send am to {opponent}",
+    "waiting": "You don suggest these time. We dey wait for {opponent}.",
+    "withdraw": "Withdraw",
+    "received": "{opponent} suggest these time. Pick one.",
+    "accept": "Accept",
+    "decline": "None dey work — suggest another time",
+    "agreed": "Match go start {when} WAT",
+    "change": "Change time",
+    "locked": "Check-in don open, so this time don fix.",
+    "limit": "Una don use all the suggestion for this match. Contact admin make e set the time.",
+    "captainOnly": "Na only your squad captain fit agree the time.",
+    "steps": {
+      "agree": "Agree time",
+      "checkIn": "Check in",
+      "play": "Play",
+      "submit": "Send result"
+    },
+    "checkInOpens": "Check-in go open {time} WAT",
+    "checkInUntil": "Check-in dey open until {time} WAT",
+    "checkInClosed": "Check-in don close for this time. Contact admin.",
+    "errors": {
+      "login_required": "Abeg log in first.",
+      "not_found": "We no see the match.",
+      "not_participant": "You no dey play this match.",
+      "not_captain": "Na only your squad captain fit do am.",
+      "not_schedulable": "You no fit schedule this match.",
+      "locked": "Check-in don open, so the time don fix.",
+      "limit_reached": "You don use all your suggestion. Accept one of their own or contact admin.",
+      "bad_slots": "Pick one to three time inside the match window, at least 30 minutes from now.",
+      "not_pending": "Dem don answer those time already. Refresh the page.",
+      "expired": "Those time don expire.",
+      "own_proposal": "You no fit accept your own suggestion.",
+      "failed": "Something spoil. Try again."
+    }
+  },
+  "noShow": {
+    "playBy": "Play am before {when} WAT",
+    "report": "Report say e no show",
+    "confirmText": "Report only if you don check in and your opponent no come. Admin go check am.",
+    "confirm": "Yes, my opponent no show",
+    "reported": "Report don go. Admin go check am.",
+    "reportedTitle": "Your opponent don report you",
+    "reportedBody": "Reply for here, or contact am and admin.",
+    "reply": "Your reply",
+    "sendReply": "Send reply",
+    "replySent": "Your reply don go.",
+    "error": "E no work. Refresh the page try again."
+  },
+  "confirmPlay": {
+    "title": "You still dey for {tournament}?",
+    "body": "Confirm before {when} WAT or your spot go comot, and wetin you pay go return to your wallet.",
+    "confirm": "I dey",
+    "done": "You don confirm. We go see for pitch.",
+    "error": "E no work. Refresh the page try again."
+  },
+  "waitlistSpot": {
+    "position": "You be #{position} for waitlist of {tournament}.",
+    "title": "One spot don open for you for {tournament}",
+    "body": "Accept am before {when} WAT or e go pass to the next player.",
+    "accept": "Take the spot",
+    "accepted": "You don enter.",
+    "error": "E no work. Maybe the offer don expire."
+  },
+  "matchSafety": {
+    "consent": "Your opponent fit see your WhatsApp number for this match.",
+    "report": "Report {opponent}",
+    "block": "Block {opponent}",
+    "reason": "Reason",
+    "note": "Wetin happen? (if you want)",
+    "sendReport": "Send report",
+    "reportSent": "Report don go. Admin go look am.",
+    "blockExplain": "Una no go see each other WhatsApp number again and you no fit message each other. Una still need play the match.",
+    "confirmBlock": "Block",
+    "blocked": "E don block.",
+    "reasons": {
+      "harassment": "Harassment",
+      "spam": "Spam",
+      "inappropriate": "Bad behaviour",
+      "other": "Another thing"
+    },
+    "errors": {
+      "login_required": "Abeg log in first.",
+      "not_participant": "You no dey play this match.",
+      "bad_reason": "Pick reason.",
+      "already_reported": "You get open report for this match already.",
+      "failed": "Something spoil. Try again."
+    }
   }
 }

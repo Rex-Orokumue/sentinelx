@@ -1,5 +1,6 @@
 import { PlayerName } from '@/components/shared/PlayerName'
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import {
   buildOpponentWhatsAppUrl,
   groupFixturesByDate,
@@ -7,7 +8,7 @@ import {
   type FixtureDateGroup,
 } from '@/lib/dashboard/fixtures'
 import { EmptyState } from '@/components/shared/EmptyState'
-import { formatFixtureDate } from '@/lib/format'
+import { formatDateTime, formatFixtureDate } from '@/lib/format'
 import { ROUND_LABELS } from '@/lib/tournaments/bracket'
 
 const STATUS: Record<string, { label: string; cls: string }> = {
@@ -20,6 +21,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
 }
 
 export function FixtureCard({ fixture }: { fixture: DashboardFixture }) {
+  const t = useTranslations('matchSafety')
   const s = STATUS[fixture.status] ?? { label: fixture.status, cls: 'text-slate-400' }
   const canMessageOpponent = fixture.status === 'live' || fixture.status === 'scheduled'
   const whatsappUrl = canMessageOpponent
@@ -28,6 +30,7 @@ export function FixtureCard({ fixture }: { fixture: DashboardFixture }) {
         opponentName: fixture.opponentName,
         tournamentTitle: fixture.tournamentTitle,
         opponentCountry: fixture.opponentCountry,
+        agreedAt: fixture.agreedAt,
       })
     : null
 
@@ -47,7 +50,9 @@ export function FixtureCard({ fixture }: { fixture: DashboardFixture }) {
             </p>
             <p className="mt-0.5 truncate text-xs text-slate-500">
               {fixture.tournamentTitle} · {ROUND_LABELS[fixture.round] ?? fixture.round} ·{' '}
-              {formatFixtureDate(fixture.scheduledAt, fixture.isFullDay) ?? 'Time TBD'}
+              {fixture.agreedAt
+                ? `${formatDateTime(fixture.agreedAt)} WAT`
+                : (formatFixtureDate(fixture.scheduledAt, fixture.isFullDay) ?? 'Time TBD')}
             </p>
           </div>
           {fixture.awaitingMyResult ? (
@@ -59,12 +64,13 @@ export function FixtureCard({ fixture }: { fixture: DashboardFixture }) {
           )}
         </div>
       </Link>
+      {whatsappUrl && <p className="mt-3 text-[11px] text-slate-500">{t('consent')}</p>}
       {whatsappUrl && (
         <a
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[#25D366]/30 px-3 py-1.5 text-xs font-bold text-[#25D366] transition-colors hover:bg-[#25D366]/10"
+          className="mt-1 inline-flex items-center gap-1.5 rounded-lg border border-[#25D366]/30 px-3 py-1.5 text-xs font-bold text-[#25D366] transition-colors hover:bg-[#25D366]/10"
         >
           Coordinate on WhatsApp
         </a>

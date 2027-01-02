@@ -6583,6 +6583,16 @@
                         "isFullDay": {
                           "type": "boolean"
                         },
+                        "agreedAt": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "isParticipant": {
                           "type": "boolean"
                         },

@@ -34,3 +34,12 @@ export type PushNotificationType =
   | 'result_needs_review'
   | 'result_disputed'
   | 'result_no_submission'
+  // Fixture scheduling. No pref key: always delivered.
+  | 'match_time_proposed'
+  | 'match_time_agreed'
+  // Deadlines and confirm-to-play. No pref key: always delivered.
+  | 'match_deadline'
+  | 'noshow_reported'
+  | 'confirm_to_play'
+  | 'spot_offered'
+  | 'spot_released'

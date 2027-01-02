@@ -55,3 +55,17 @@ describe('buildMatchCentre', () => {
     expect(result?.noShowEligible).toBe(false)
   })
 })
+
+describe('buildMatchCentre with an agreed time', () => {
+  const agreed = new Date(Date.now() + 3_600_000).toISOString()
+  const match = { ...scheduledMatch, scheduled_at: new Date(Date.now() - 3_600_000).toISOString(), agreed_at: agreed }
+
+  it('exposes the agreed time and applies the window only when the cup uses it', async () => {
+    const on = await buildMatchCentre(fakeSupabase({ match: { ...match, tournament: { use_agreed_time: true } } }), 'm1', 'p1')
+    expect(on?.agreedAt).toBe(agreed)
+    expect(on?.canCheckIn).toBe(false)
+    const off = await buildMatchCentre(fakeSupabase({ match: { ...match, tournament: { use_agreed_time: false } } }), 'm1', 'p1')
+    expect(off?.agreedAt).toBe(agreed)
+    expect(off?.canCheckIn).toBe(true)
+  })
+})

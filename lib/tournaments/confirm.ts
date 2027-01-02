@@ -38,7 +38,8 @@ export function decideConfirmation(args: {
   expectedKobo: number
 }): ConfirmResult {
   if (!args.existing) return 'not_found'
-  if (args.existing.payment_status === 'paid') return 'already_paid'
+  // A refunded entry was released: a replayed callback must not revive or re-announce it.
+  if (args.existing.payment_status === 'paid' || args.existing.payment_status === 'refunded') return 'already_paid'
   if (!args.verify) return 'not_successful'
   if (args.verify.status !== 'success') return 'not_successful'
   // Reject underpayment (partial/tampered), but not overpayment — Paystack
@@ -81,7 +82,7 @@ export async function confirmRegistration(reference: string): Promise<ConfirmRes
     .maybeSingle()
 
   if (!existing) return 'not_found'
-  if (existing.payment_status === 'paid') return 'already_paid'
+  if (existing.payment_status === 'paid' || existing.payment_status === 'refunded') return 'already_paid'
 
   const tv = existing.tournament as
     | { title: string; registration_fee: number }

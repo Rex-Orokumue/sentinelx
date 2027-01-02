@@ -67,3 +67,13 @@ describe('resolveRegistrationView', () => {
     expect(resolveRegistrationView({ ...base, existingStatus: 'pending', invitationOnly: true })).toBe('complete_payment')
   })
 })
+
+describe('a released entry', () => {
+  it('is not offered registration again', () => {
+    expect(
+      resolveRegistrationView({
+        status: 'registration_open', loggedIn: true, paidCount: 0, maxPlayers: 8, existingStatus: 'refunded', registrationStatus: 'removed',
+      }),
+    ).toBe('closed')
+  })
+})

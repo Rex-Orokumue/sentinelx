@@ -95,7 +95,7 @@ describe('registerForTournament — dynamic fields', () => {
     vi.mocked(createAdminClient).mockReturnValue({
       from: (table: string) => {
         if (table === 'tournament_fee_waivers') return { select: () => ({ eq: () => ({ eq: () => ({ is: () => ({ maybeSingle: async () => ({ data: null }) }) }) }) }) }
-        if (table === 'tournament_registrations') return { insert }
+        if (table === 'tournament_registrations') return { insert, select: () => { const held = { eq: () => held, gt: () => held, then: (r: (v: unknown) => void) => r({ count: 0 }) }; return held } }
         throw new Error(`unexpected admin table ${table}`)
       },
     } as never)

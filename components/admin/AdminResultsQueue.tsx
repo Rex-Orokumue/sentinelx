@@ -5,6 +5,7 @@ import Link from 'next/link'
 import type { ReviewMatchInput } from '@/lib/matches/review-queue'
 import { matchesPlayerQuery } from '@/lib/admin/search'
 import { PlayerSearch } from './PlayerSearch'
+import { ConfirmWalkoverButton } from './ConfirmWalkoverButton'
 
 function matchesEitherPlayer(m: ReviewMatchInput, query: string): boolean {
   return (
@@ -57,8 +58,8 @@ function Bucket({ title, items }: { title: string; items: ReviewMatchInput[] }) 
       </h3>
       <div className="space-y-2">
         {items.map((m) => (
+          <div key={m.id} className="space-y-2">
           <Link
-            key={m.id}
             href={`/admin/matches/${m.id}/review`}
             className={`block rounded-2xl border p-4 transition-colors hover:border-slate-600 ${
               m.hasMismatch ? 'border-amber-500/40 bg-amber-500/[0.06]' : 'border-slate-800 bg-slate-900'
@@ -78,6 +79,16 @@ function Bucket({ title, items }: { title: string; items: ReviewMatchInput[] }) 
               {m.tournamentTitle} · {m.round.replace(/_/g, ' ')}
             </p>
           </Link>
+          {m.proposal && (
+            <ConfirmWalkoverButton
+              matchId={m.id}
+              side={m.proposal.side}
+              reason={m.proposal.reason}
+              nameA={m.playerAName}
+              nameB={m.playerBName}
+            />
+          )}
+          </div>
         ))}
       </div>
     </div>
