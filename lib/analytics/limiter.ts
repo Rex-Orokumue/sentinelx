@@ -42,3 +42,41 @@ export function createLimiter({ global, windowMs }: { global: number; windowMs: 
     size: () => byKey.size,
   }
 }
+
+const DAY_MS = 86_400_000
+
+// A plain count per key per UTC day: keeping a timestamp for every hit of a day
+// would cost far more memory than this protects.
+export function createDailyCounter(limit: number) {
+  const counts = new Map<string, number>()
+  let day = -1
+  let timer: ReturnType<typeof setInterval> | null = null
+
+  function roll(now: number) {
+    const today = Math.floor(now / DAY_MS)
+    if (today === day) return
+    counts.clear()
+    day = today
+    if (timer) {
+      clearInterval(timer)
+      timer = null
+    }
+  }
+
+  return {
+    full(key: string, now = Date.now()): boolean {
+      roll(now)
+      return (counts.get(key) ?? 0) >= limit
+    },
+    hit(key: string, now = Date.now()): void {
+      roll(now)
+      counts.set(key, (counts.get(key) ?? 0) + 1)
+      // Yesterday's entries must go even if no further request ever arrives.
+      if (!timer) {
+        timer = setInterval(() => roll(Date.now()), 3_600_000)
+        timer.unref?.()
+      }
+    },
+    size: () => counts.size,
+  }
+}

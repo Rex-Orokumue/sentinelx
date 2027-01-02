@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CRON_JOBS } from '@/lib/ops/cron-jobs'
 
 let result: { data: unknown[] | null; error: unknown }
+let rows: number | null = 0
+vi.mock('@/lib/analytics/capacity', () => ({ MAX_EVENT_ROWS: 500_000, countEvents: async () => rows }))
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({ from: () => ({ select: async () => result }) }) }))
 
 import { GET } from './route'
@@ -15,6 +17,7 @@ const fresh = () => CRON_JOBS.filter((j) => j.route).map((j) => ({
 beforeEach(() => {
   vi.stubEnv('CRON_SECRET', 'sekret')
   result = { data: fresh(), error: null }
+  rows = 0
 })
 
 describe('GET /api/health/cron', () => {
@@ -38,6 +41,13 @@ describe('GET /api/health/cron', () => {
     const res = await get('Bearer sekret')
     expect(res.status).toBe(503)
     expect((await res.json()).status).toBe('degraded')
+  })
+
+  it('warns and reports degraded when the events table is full', async () => {
+    rows = 500_000
+    const res = await get('Bearer sekret')
+    expect(res.status).toBe(503)
+    expect((await res.json()).warnings).toEqual(['analytics_events_full'])
   })
 
   it('is 503 when the heartbeats cannot be read', async () => {

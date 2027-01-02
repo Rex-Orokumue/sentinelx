@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createLimiter } from './limiter'
+import { createDailyCounter, createLimiter } from './limiter'
 
 const options = { global: 5, windowMs: 1000 }
 const one = (key: string, limit = 3) => [[key, limit]] as const
@@ -38,5 +38,28 @@ describe('createLimiter', () => {
     expect(limiter.size()).toBe(1)
     vi.advanceTimersByTime(2000)
     expect(limiter.size()).toBe(0)
+  })
+})
+
+describe('createDailyCounter', () => {
+  const DAY = 86_400_000
+
+  it('is full after the limit and starts again the next day', () => {
+    const daily = createDailyCounter(2)
+    daily.hit('a', 0)
+    expect(daily.full('a', 1)).toBe(false)
+    daily.hit('a', 2)
+    expect(daily.full('a', 3)).toBe(true)
+    expect(daily.full('b', 3)).toBe(false)
+    expect(daily.full('a', DAY)).toBe(false)
+    expect(daily.size()).toBe(0)
+  })
+
+  it('forgets yesterday with no further traffic', () => {
+    vi.useFakeTimers({ now: 0 })
+    const daily = createDailyCounter(2)
+    daily.hit('a')
+    vi.advanceTimersByTime(DAY + 3_600_000)
+    expect(daily.size()).toBe(0)
   })
 })

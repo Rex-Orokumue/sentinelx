@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const insert = vi.fn(async (_row: unknown): Promise<{ error: unknown }> => ({ error: null }))
 let user: { id: string } | null = null
 
+let full = false
+const noteInserted = vi.fn()
+vi.mock('@/lib/analytics/capacity', () => ({ eventsFull: async () => full, noteInserted: () => noteInserted() }))
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({ from: () => ({ insert }) }) }))
 vi.mock('@/lib/supabase/server', () => ({
   createClient: () => ({ auth: { getUser: async () => ({ data: { user } }) } }),
@@ -14,7 +17,7 @@ const PHONE = 'Mozilla/5.0 (Linux; Android 13) Chrome/120 Mobile'
 const send = (payload: unknown, ua = PHONE, ip?: string) =>
   POST(new Request('http://localhost/api/events', {
     method: 'POST',
-    headers: { 'user-agent': ua, ...(ip ? { 'x-forwarded-for': ip } : {}) },
+    headers: { 'user-agent': ua, origin: 'http://localhost', ...(ip ? { 'x-forwarded-for': ip } : {}) },
     body: typeof payload === 'string' ? payload : JSON.stringify(payload),
   }))
 const event = (anon: string, over: Record<string, unknown> = {}) => ({ name: 'join_click', anon_id: anon, ...over })
@@ -23,6 +26,8 @@ beforeEach(() => {
   insert.mockClear()
   insert.mockResolvedValue({ error: null })
   user = null
+  full = false
+  vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'http://localhost')
 })
 
 describe('POST /api/events', () => {
@@ -80,6 +85,62 @@ describe('POST /api/events', () => {
     expect(flood.filter((status) => status === 429)).toHaveLength(580)
     expect((await send(event('anon-other-1'), PHONE, '102.89.1.1')).status).toBe(204)
   })
+
+  it('refuses a request from another site', async () => {
+    const res = await POST(new Request('http://localhost/api/events', {
+      method: 'POST',
+      headers: { 'user-agent': PHONE, origin: 'https://evil.example' },
+      body: JSON.stringify(event('anon-cross-1')),
+    }))
+    expect(res.status).toBe(403)
+    expect(insert).not.toHaveBeenCalled()
+  })
+
+  it('rejects a declared oversize without reading the body', async () => {
+    const request = new Request('http://localhost/api/events', {
+      method: 'POST',
+      headers: { 'user-agent': PHONE, origin: 'http://localhost', 'content-length': '999999' },
+      body: 'x',
+    })
+    expect((await POST(request)).status).toBe(400)
+    expect(request.bodyUsed).toBe(false)
+  })
+
+  it('stops reading an undeclared upload once it is too big', async () => {
+    let pulled = 0
+    const body = new ReadableStream({
+      pull(controller) {
+        if (++pulled > 1000) return controller.close()
+        controller.enqueue(new Uint8Array(1024))
+      },
+    })
+    const res = await POST(new Request('http://localhost/api/events', {
+      method: 'POST',
+      headers: { 'user-agent': PHONE, origin: 'http://localhost' },
+      body,
+      duplex: 'half',
+    } as RequestInit))
+    expect(res.status).toBe(400)
+    expect(pulled).toBeLessThan(10)
+  })
+
+  it('records nothing once the table is full, and tells the sender nothing', async () => {
+    full = true
+    expect((await send(event('anon-full-1'))).status).toBe(204)
+    expect(insert).not.toHaveBeenCalled()
+  })
+
+  it('stops one address after 20,000 events in a day', async () => {
+    vi.useFakeTimers({ now: Date.UTC(2030, 0, 5) })
+    let accepted = 0
+    for (let i = 0; i < 20_100; i++) {
+      if (i % 100 === 0) vi.setSystemTime(Date.UTC(2030, 0, 5) + (i / 100) * 61_000)
+      if ((await send(event(`anon-day-${i}`), PHONE, '41.58.1.1')).status === 204) accepted++
+    }
+    expect(accepted).toBe(20_000)
+    expect((await send(event('anon-day-other'), PHONE, '102.89.2.2')).status).toBe(204)
+    vi.useRealTimers()
+  }, 60_000)
 
   it('never stores or logs the address or its hash', async () => {
     const log = vi.spyOn(console, 'warn').mockImplementation(() => {})

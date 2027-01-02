@@ -4919,7 +4919,7 @@ export type Database = {
       }
       player_rank: { Args: { uname: string }; Returns: number }
       prune_analytics_events: {
-        Args: { max_rows?: number }
+        Args: never
         Returns: undefined
       }
       record_manual_invitation_payment: {
